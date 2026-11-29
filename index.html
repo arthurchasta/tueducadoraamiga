@@ -16,7 +16,7 @@
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="/img/icon-32.png">
   <link rel="apple-touch-icon" href="/img/icon-180.png">
-  <link rel="stylesheet" href="css/styles.css?v=20261124">
+  <link rel="stylesheet" href="css/styles.css?v=20261128">
 </head>
 <body>
 
@@ -147,8 +147,33 @@
         <p class="lm-para-quien">Para educadoras que acompañan a la infancia en el aula.</p>
         <input class="lm-input" type="text" id="ctName" name="name" placeholder="Nombre" autocomplete="given-name">
         <input class="lm-input" type="email" id="ctEmail" name="email" placeholder="Email" autocomplete="email" required>
+        <select class="lm-input lm-select" id="ctCountry" name="country" required>
+          <option value="" disabled selected>¿En qué país trabajas?</option>
+          <option value="Chile">Chile</option>
+          <option value="Argentina">Argentina</option>
+          <option value="Uruguay">Uruguay</option>
+          <option value="Perú">Perú</option>
+          <option value="Colombia">Colombia</option>
+          <option value="México">México</option>
+          <option value="España">España</option>
+          <option value="Estados Unidos">Estados Unidos</option>
+          <option value="Bolivia">Bolivia</option>
+          <option value="Costa Rica">Costa Rica</option>
+          <option value="Cuba">Cuba</option>
+          <option value="Ecuador">Ecuador</option>
+          <option value="El Salvador">El Salvador</option>
+          <option value="Guatemala">Guatemala</option>
+          <option value="Honduras">Honduras</option>
+          <option value="Nicaragua">Nicaragua</option>
+          <option value="Panamá">Panamá</option>
+          <option value="Paraguay">Paraguay</option>
+          <option value="Puerto Rico">Puerto Rico</option>
+          <option value="República Dominicana">República Dominicana</option>
+          <option value="Venezuela">Venezuela</option>
+          <option value="Otro país">Otro país</option>
+        </select>
         <button type="submit" class="lm-submit" id="ctBtn">Quiero recibir la carta</button>
-        <p class="lm-error" id="ctError" hidden>Escribe tu nombre y un email válido.</p>
+        <p class="lm-error" id="ctError" hidden>Escribe tu nombre, un email válido y elige tu país.</p>
         <p class="lm-fine">Te puedes dar de baja cuando quieras. <a href="/privacidad/">Así cuido tus datos</a>.</p>
       </form>
 
@@ -217,7 +242,8 @@
         if (enviando) return;
         var name = (document.getElementById('ctName').value || '').trim();
         var email = (document.getElementById('ctEmail').value || '').trim();
-        if (!name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+        var country = document.getElementById('ctCountry').value || '';
+        if (!name || !country || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
           err.textContent = TXT; err.hidden = false; return;
         }
         err.hidden = true; enviando = true;
@@ -226,6 +252,7 @@
         var body = new URLSearchParams();
         body.append('fields[name]', name);
         body.append('fields[email]', email);
+        body.append('fields[country]', country);
         body.append('ml-submit', '1');
         body.append('anticsrf', 'true');
         fetch(EP, { method: 'POST', body: body })
