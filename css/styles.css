@@ -1570,3 +1570,48 @@ a.card--bonus:hover .bonus-thumb img { transform: scale(1.05); }
   background: var(--color-white); color: var(--color-dark);
   font-size: 26px; line-height: 1; width: 34px; height: 34px; border-radius: 50%;
 }
+
+/* ---- Grabaciones de las masterclass (05/12/2026): todas del mismo tamano, la mas nueva arriba.
+   En grande va solo la proxima masterclass, en su propio bloque. ---- */
+.grab-lista { list-style: none; margin: 18px 20px 0; padding: 0; border-top: 1px solid var(--color-border); }
+.grab { display: flex; gap: 13px; align-items: flex-start; padding: 14px 0; border-bottom: 1px solid var(--color-border); }
+.grab:last-child { border-bottom: none; }
+.grab-foto { flex: 0 0 92px; }
+.grab-foto img { display: block; width: 92px; height: 92px; object-fit: cover; border-radius: 10px; }
+.grab-info { min-width: 0; }
+.grab-nueva {
+  display: inline-block; margin: 0 0 5px;
+  background: var(--color-cream); border: 1px solid var(--color-border);
+  color: var(--color-coral-dark); font-size: 10px; font-weight: 700;
+  letter-spacing: .08em; text-transform: uppercase;
+  padding: 2px 8px; border-radius: 999px;
+}
+.grab-tit { font-family: var(--font-heading); font-size: 15.5px; font-weight: 600; line-height: 1.25; margin: 0; }
+.grab-dato { font-size: 11px; font-weight: 600; color: var(--color-sage); margin: 4px 0 0; }
+.grab-desc { font-size: 12.5px; line-height: 1.5; color: var(--color-gray); margin: 5px 0 0; }
+.grab-btn {
+  display: inline-block; margin-top: 9px;
+  background: var(--color-coral); color: var(--color-white);
+  font-size: 12.5px; font-weight: 700; padding: 8px 14px; border-radius: 999px;
+}
+.grab-btn:hover { background: var(--color-coral-dark); }
+
+/* ---- Testimonios en carrusel (05/12/2026): se ve uno a la vez ---- */
+.test-pista {
+  position: relative;
+  display: flex; align-items: stretch;
+  overflow-x: auto; scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch; scrollbar-width: none;
+}
+.test-pista::-webkit-scrollbar { display: none; }
+.testimonios--carrusel blockquote { flex: 0 0 100%; box-sizing: border-box; margin: 0; scroll-snap-align: start; }
+.test-nav { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 10px; }
+.test-flecha {
+  width: 34px; height: 34px; border-radius: 50%;
+  border: 1px solid var(--color-border); background: var(--color-white); color: var(--color-dark);
+  font-size: 22px; line-height: 1; padding: 0 0 3px; cursor: pointer;
+}
+.test-flecha:disabled { opacity: .3; cursor: default; }
+.test-puntos { display: flex; gap: 7px; }
+.test-punto { width: 8px; height: 8px; border-radius: 50%; border: 0; padding: 0; background: var(--color-border); cursor: pointer; }
+.test-punto.activo { background: var(--color-coral); }
