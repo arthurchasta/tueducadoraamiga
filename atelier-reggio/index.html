@@ -2046,12 +2046,56 @@ function asiSeMuestra(n){
   </div>`;
 }
 
+/* ---- Intereses y preguntas (Dani 18/12): del grupo elegido, con lo que se sube de ese grupo: los intereses de sus registros
+   y las frases de sus informes que dicen qué disfruta o qué le interesa (tal cual, sin interpretar). Cada registro nuevo se suma solo. ---- */
+const INT_VERBO = /\b(disfruta|disfrutan|disfrutaba|disfrutando|disfrute|le gustan?|le encantan?|le interesan?|se interesa\w*|le llaman? la atencion|le apasionan?|prefiere|su interes|sus intereses|curiosidad|con entusiasmo)\b/;
+const INT_ACCION = /\b(disfruta|disfrutan|disfrutaba|le gustan?|le encantan?|le apasionan?|prefiere|le interesan?)\s+(mucho\s+|especialmente\s+|profundamente\s+|tambien\s+)?(de\s+)?([a-zñ]+(ar|er|ir)|la\s+construccion|los\s+\w+|las\s+\w+)\b/;
+const INT_TEMAS = /\b(pint|dibuj|canta|cancion|bail|music|sonid|instrument|constru|torre|bloque|agua|arena|tierra|barro|piedra|cuento|libro|leer|lectura|histori|explor|investig|naturaleza|insect|bich|personaje|disfraz|simbolic|cocin|masa|greda|arcilla|luz|sombra|color|mezcl|plant|semilla|hoja|flor|trasvas|movimiento|correr|saltar|trepar|escal|yoga|rompecabeza|encaj|autos)/;
+const INT_VINCULO = /(compania|cercania|abrazo|contacto|contenid|nuestra presencia|busca nuestr|nos busca|regazo|consuelo|apego)/;
+function frasesInteres(texto, max, nombre){
+  let t = String(texto || '').normalize('NFC').replace(/(\p{L})[­‐-]\s+(?=\p{Ll})/gu, '$1').replace(/\s+/g, ' ');
+  t = t.replace(/(?:\p{Lu}[\p{L}'’-]+\s){1,4}·\s[^.·]{1,40}?\s\d{1,3}\b/gu, ' ');   /* pies de página: «Nombre Apellido · Mis cien lenguajes 4» */
+  t = t.replace(/(?:\b\p{Lu}{1,2}\s){3,}\p{Lu}{1,2}\b/gu, ' ').replace(/\s+/g, ' ').trim();
+  if (!t) return [];
+  const vistas = new Set();
+  return t.split(/(?<=[.!?…])\s+(?=[¿¡«"“\p{Lu}])/u).map((f, i) => {
+    const x = sinTildes(f);
+    if (f.length < 25 || f.length > 320 || !INT_VERBO.test(x)) return null;
+    const m = INT_VERBO.exec(x), generico = /^(su interes|sus intereses|curiosidad|con entusiasmo)$/.test(m[1]);
+    /* «despertó su interés…» solo cuenta si después dice en qué */
+    const puntos = (generico ? (INT_TEMAS.test(x.slice(m.index + m[0].length)) ? 2 : 0) : (INT_ACCION.test(x) ? 3 : 0) + (INT_TEMAS.test(x) ? 2 : 0)) - (INT_VINCULO.test(x) ? 3 : 0);
+    const k = x.slice(0, 60); if (puntos < 1 || vistas.has(k)) return null; vistas.add(k);
+    return {f:f.trim(), puntos, i};
+  }).filter(Boolean).sort((a, b) => b.puntos - a.puntos || a.i - b.i).slice(0, max || 4).sort((a, b) => a.i - b.i).map(x => x.f);
+}
+/* lo que viene después de "disfruta…", para buscar el tema del banco sin confundirse con "ha crecido" o "construyendo vínculos" */
+function trasVerbo(f){ const x = sinTildes(f), m = INT_VERBO.exec(x); return m ? x.slice(m.index + m[0].length, m.index + m[0].length + 110) : ''; }
+function interesesInfo(g){
+  const ns = ordenar(db.ninos.filter(n => n.grupo === g)), con = [], sin = [];
+  ns.forEach(n => {
+    const ints = interesesConteo(regsDeNino(n), n.id), frases = [];
+    diags().filter(d => d.nino === n.id).forEach(d => [d.texto].concat((d.docs || []).map(dc => dc.texto)).forEach(t => frasesInteres(t, 6, n.nombre).forEach(f => { if (!frases.includes(f)) frases.push(f); })));
+    if (ints.length || frases.length) con.push({n, ints, frases:frases.slice(0, 4)}); else sin.push(n);
+  });
+  return {ns, con, sin};
+}
+function bancoDelGrupo(info){
+  const hits = new Map(), marca = (b, n) => { if (!hits.has(b.id)) hits.set(b.id, {b, ns:[]}); const h = hits.get(b.id); if (!h.ns.includes(n.nombre)) h.ns.push(n.nombre); };
+  info.con.forEach(x => {
+    x.ints.forEach(i => { const t = sinTildes(i.t); BANCO.filter(b => b.claves.some(c => t.includes(c))).forEach(b => marca(b, x.n)); });
+    x.frases.forEach(f => { const t = trasVerbo(f); BANCO.filter(b => b.claves.some(c => t.includes(c))).forEach(b => marca(b, x.n)); });
+  });
+  return [...hits.values()].sort((a, b) => b.ns.length - a.ns.length);
+}
+function bancoCard(b, ns){
+  return `<div class="card" style="margin-bottom:12px"><div class="row" style="gap:8px;align-items:baseline;flex-wrap:wrap;margin-bottom:6px"><span class="chip acc static">${esc(b.titulo)}</span>${ns && ns.length ? `<span class="tiny">por ${esc(joinY(ordenar(ns.map(nombre => ({nombre}))).map(x => x.nombre)))}</span>` : ''}</div>
+    ${b.preguntas.map(q => `<div style="padding:4px 0"><span class="quote" style="font-size:15px">${esc(q.q)}</span> <span class="tiny">· ${esc(q.l)}</span></div>`).join('')}</div>`;
+}
 SCREENS.proyectos = () => {
-  const gs = gruposVisibles();
-  const mine = db.proyectos.filter(p => gs.includes(p.grupo));
-  const otros = db.proyectos.filter(p => !gs.includes(p.grupo));
+  const g = MI_GRUPO, G = GRUPOS[g] || {nombre:g}, conPilares = G.centro === 'Bianca Stella';
+  const mine = db.proyectos.filter(p => p.grupo === g || (p.pilar && conPilares));
   const card = (p, own) => `<div class="card" style="margin-bottom:12px">
-    <div class="chips" style="margin-bottom:10px"><span class="chip acc static">Interés: ${esc(p.interes)}</span>${isDir() || !own ? `<span class="chip static">${esc(p.pilar ? 'Pilar de Bianca Stella' : (GRUPOS[p.grupo] || {}).nombre || '')}</span>` : ''}</div>
+    <div class="chips" style="margin-bottom:10px">${p.interes ? `<span class="chip acc static">Interés: ${esc(p.interes)}</span>` : ''}${p.pilar ? `<span class="chip static">Pilar de Bianca Stella</span>` : ''}</div>
     <div class="tiny" style="font-weight:700;text-transform:uppercase;letter-spacing:.06em">Hilo conductor</div>
     <h3 style="font-size:19px;margin:2px 0 6px">${esc(p.hilo)}</h3>
     ${p.nota ? `<div class="note yellow small" style="margin-bottom:10px">${esc(p.nota)}</div>` : ''}
@@ -2062,14 +2106,23 @@ SCREENS.proyectos = () => {
     ${own ? `<div class="row noprint" style="margin-top:8px;gap:8px"><input class="inp" id="nq-${p.id}" placeholder="Escribe tu propia pregunta…"><button class="btn btn-ghost" data-act="addq" data-p="${p.id}">Agregar</button></div>` : ''}
     ${p.lenguajes && Object.keys(p.lenguajes).length ? `<details style="margin-top:12px"><summary>Cómo lo llevas a los lenguajes (${Object.keys(p.lenguajes).length})</summary><div class="ld-list" style="margin-top:8px">${Object.entries(p.lenguajes).map(([l, t]) => `<div class="ld"><span class="chip static">${esc(l)}</span>${t ? `<span class="ld-t">${esc(t)}</span>` : ''}</div>`).join('')}</div></details>` : ''}
   </div>`;
-  return `<div class="eyebrow">Proyectar</div><h1 class="h1">Intereses y preguntas</h1>
+  const info = interesesInfo(g), hits = bancoDelGrupo(info), resto = BANCO.filter(b => !hits.some(h => h.b.id === b.id));
+  return `<div class="eyebrow">Proyectar · ${esc(G.nombre)}</div><h1 class="h1">Intereses y preguntas</h1>
     <p class="lead">Del interés que observas sale el hilo conductor, y de ahí las preguntas abiertas que invitan a investigar desde los cien lenguajes. Proyectar es crear condiciones para que algo suceda.</p>
     <div class="card" style="margin-bottom:16px;background:var(--cream)"><div class="small" style="margin-bottom:8px"><b>Yo lo veo como una espiral</b>: la pregunta va cambiando y cada una abre la siguiente. <span class="tiny">· Dani</span></div>
       <div class="spiral"><span><i>1</i>observar</span><span><i>2</i>registrar</span><span><i>3</i>fotografiar</span><span><i>4</i>documentar</span><span><i>5</i>“evaluar” (solo si te lo piden)</span><span><i>6</i>proyectar</span><span><i>↻</i>y otra vuelta</span></div></div>
-    <div class="sec" style="margin-top:6px"><h2>${isDir() ? 'Proyectos del centro' : 'Tus proyectos'}</h2></div>
-    ${mine.map(p => card(p, true)).join('')}
-    ${otros.length ? `<div class="sec"><h2>Banco de preguntas</h2><span class="tiny">otros intereses</span></div><p class="small muted" style="margin-bottom:10px">¿Tus niños están con otro interés? Aquí hay preguntas para empezar. El banco lo arma Dani y va creciendo.</p>${otros.map(p => card(p, false)).join('')}` : ''}
-    <div class="note">Crear las experiencias queda para una etapa siguiente de la app.</div>`;
+    <div class="sec" style="margin-top:6px"><h2>Lo que les interesa</h2><span class="tiny">${esc(G.nombre)}</span></div>
+    <p class="small muted" style="margin-bottom:10px">Sale de lo que se registra en ${esc(G.nombre)} y de los informes que se suben en la ficha de cada niño. Cada registro nuevo se suma solo. Las frases de los informes van tal cual: el interés lo lees tú.</p>
+    ${info.con.map(x => `<div class="card" style="margin-bottom:10px"><div class="row" style="gap:10px;align-items:center">${avatar(x.n)}<div style="min-width:0"><a class="link" data-go="nino" data-nino="${x.n.id}"><b>${esc(x.n.nombre)}</b></a> <span class="tiny">${esc(edadDe(x.n))}</span></div></div>
+      ${x.ints.length ? `<div class="tiny" style="font-weight:700;margin-top:10px">De sus registros</div><div class="chips" style="margin-top:4px">${x.ints.map(i => `<span class="chip acc static">${esc(i.t)} · ${i.n}</span>`).join('')}</div>` : ''}
+      ${x.frases.length ? `<div class="tiny" style="font-weight:700;margin-top:10px">De su informe</div>${x.frases.map(f => `<p class="small" style="margin:4px 0">«${esc(f)}»</p>`).join('')}` : ''}</div>`).join('')
+      || `<div class="note yellow">Todavía no hay registros ni informes en ${esc(G.nombre)}. Sube el informe de cada niño en su ficha (Diagnósticos y documentaciones › + Agregar) y registra: aquí van apareciendo sus intereses.</div>`}
+    ${info.sin.length && info.con.length ? `<p class="small muted" style="margin:6px 0 4px">Sin registros ni informe todavía: ${esc(joinY(info.sin.map(n => n.nombre)))}.</p>` : ''}
+    ${hits.length ? `<div class="sec"><h2>Preguntas para lo que les interesa</h2></div><p class="small muted" style="margin-bottom:10px">Del banco de preguntas, según los intereses de arriba.</p>${hits.map(h => bancoCard(h.b, h.ns)).join('')}` : ''}
+    <div class="sec"><h2>Proyectos de ${esc(G.nombre)}</h2></div>
+    ${mine.map(p => card(p, true)).join('') || `<p class="small muted">Todavía no hay proyectos en ${esc(G.nombre)}. Nacen de los intereses: <a class="link" data-go="delinteres">Del interés al proyecto</a>.</p>`}
+    <details class="card" style="margin-top:14px"><summary>Banco de preguntas: otros intereses (${resto.length})</summary><p class="small muted" style="margin:8px 0 10px">¿Tus niños están con otro interés? Aquí hay preguntas para empezar. El banco lo arma Dani y va creciendo.</p>${resto.map(b => bancoCard(b)).join('')}</details>
+    <div class="note" style="margin-top:14px">Crear las experiencias queda para una etapa siguiente de la app.</div>`;
 };
 
 /* ---- Del interés al proyecto ----
@@ -2118,7 +2171,7 @@ const BANCO = [
     {q:'¿Cómo se equilibra nuestro cuerpo?', l:'Cuerpo/Movimiento/Gestual', por:'se investiga con el cuerpo'},
     {q:'¿Cómo suena una torre cuando se cae?', l:'Sonido/Música', por:'lleva la investigación a otro lenguaje'},
     {q:'¿Quién podría vivir en lo que construimos?', l:'Simbólico/Dramático', por:'abre el juego y las historias'}]},
-  {id:'sonidos', titulo:'Los sonidos', claves:['sonid', 'music', 'ruido'], nombres:['Escuchar el mundo', 'Buscar el sonido de las cosas', 'Jugar con el silencio'], preguntas:[
+  {id:'sonidos', titulo:'Los sonidos', claves:['sonid', 'music', 'ruido', 'cantar', 'cancion', 'instrument'], nombres:['Escuchar el mundo', 'Buscar el sonido de las cosas', 'Jugar con el silencio'], preguntas:[
     {q:'¿Cómo suenan las cosas que nos rodean?', l:'Sonido/Música', por:'cada objeto da una respuesta nueva'},
     {q:'¿Dónde se esconde el silencio?', l:'Luz/Sombra/Espacio', por:'se responde buscando lugares'},
     {q:'¿Cómo dibujamos un sonido?', l:'Gráfica/Dibujo/Plástica/Visual', por:'cada niño lo ve distinto'},
