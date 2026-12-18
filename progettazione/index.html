@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Progettazione: proyectar no es lo mismo que planificar | Tu Educadora Amiga</title>
+  <meta name="description" content="Curso grabado de Dani Meniconi sobre la progettazione inspirada en la filosofía Reggio Emilia. Abre en Hotmart el miércoles 13 de enero de 2027: déjame tu correo y te aviso.">
+  <meta property="og:title" content="Progettazione: proyectar no es lo mismo que planificar">
+  <meta property="og:description" content="Curso grabado con 8 plantillas. Abre el 13 de enero de 2027.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://tueducadoraamiga.com/progettazione">
+  <meta property="og:image" content="https://tueducadoraamiga.com/img/cover_progettazione.jpg">
+  <meta name="theme-color" content="#FDF6F0">
+  <!-- LISTA DE ESPERA (dic 2026). En enero, cuando abra la venta, esta página
+       se reemplaza por una redirección a Hotmart (go.hotmart.com/E109035642W):
+       la guía "Tu camino para documentar" apunta aquí para siempre. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400;1,600&family=Raleway:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/img/icon-32.png">
+  <link rel="apple-touch-icon" href="/img/icon-180.png">
+  <link rel="stylesheet" href="../css/styles.css">
+</head>
+<body>
+
+  <main class="page page--vuelta">
+
+    <header class="lockup">
+      <a href="../" style="display:flex;align-items:center;gap:11px;">
+        <img class="lockup-avatar" src="../img/foto_dani_bio.jpg" alt="Dani Meniconi">
+        <div class="lockup-txt">
+          <h1>Tu Educadora Amiga</h1>
+          <p class="tagline">Presencia y asombro</p>
+        </div>
+      </a>
+    </header>
+
+    <section class="lmh">
+      <span class="chip">Abre el 13 de enero</span>
+
+      <img class="lmh-cover" src="../img/cover_progettazione.jpg" alt="Progettazione, curso grabado con 8 plantillas, de Tu Educadora Amiga" fetchpriority="high">
+
+      <h2 class="hero-titulo">Progettazione: proyectar no es lo mismo que planificar</h2>
+
+      <p class="hero-bajada">
+        Curso grabado para equipos de educación inicial. Te muestro cómo llevo la
+        progettazione inspirada en la filosofía Reggio Emilia: cómo pasar del interés
+        sostenido de los niños y niñas a un proyecto, cómo preparar el espacio desde
+        una pregunta, qué observar y qué registrar, y cómo llevarlo con tu equipo cada semana.
+      </p>
+
+      <ul class="trae">
+        <li>22 clases cortas (menos de una hora en total)</li>
+        <li>8 plantillas para usar desde el primer día</li>
+        <li>La diferencia entre planificar y proyectar, con un ejemplo</li>
+        <li>Los cien lenguajes: una sola pregunta investigada desde muchos lenguajes</li>
+      </ul>
+
+      <form class="lm-form" id="lmForm" novalidate>
+        <p class="lm-para-quien">Abre en Hotmart el miércoles 13 de enero de 2027. Déjame tu correo y te aviso un día antes que en Instagram.</p>
+        <input class="lm-input" type="text" id="lmName" name="name" placeholder="Nombre" autocomplete="given-name">
+        <input class="lm-input" type="email" id="lmEmail" name="email" placeholder="Email" autocomplete="email" required>
+        <button type="submit" class="lm-submit" id="lmBtn">Avísame cuando abra</button>
+        <p class="lm-error" id="lmError" hidden>Escribe un email válido.</p>
+        <p class="lm-fine">
+          US$29 + impuestos, pagas una vez. Solo te escribo para avisarte cuando abra.
+          <a href="/privacidad/">Así cuido tus datos</a>.
+        </p>
+      </form>
+
+      <div class="lm-success" id="lmSuccess" hidden>
+        <h4>¡Listo!</h4>
+        <p>Te aviso por correo un día antes que en Instagram.</p>
+      </div>
+
+      <p class="lm-fine" style="margin:16px 20px 0;text-align:center;font-size:12px">
+        ¿No quieres esperar? Ya está en el Atelier Reggio, desde el nivel 2.
+        <a href="https://www.skool.com/tu-educadora-amiga-9257/about">Conocer el Atelier Reggio</a>
+      </p>
+    </section>
+
+    <footer class="footer">
+      <p>
+        <a href="https://instagram.com/tueducadoraamiga" target="_blank" rel="noopener">@tueducadoraamiga</a>
+        <span class="dot">·</span>
+        <a href="mailto:tueducadoraamiga@gmail.com">tueducadoraamiga@gmail.com</a>
+        <span class="dot">·</span>
+        <a href="/privacidad/">Privacidad</a>
+      </p>
+      <p class="footer-fine">Tu Educadora Amiga · Por Dani Meniconi</p>
+    </footer>
+
+  </main>
+
+  <script>
+    /* ---- Envío directo a MailerLite (mismo patrón que guias/no-intervenir) ----
+       Form "Lista de espera Progettazione" -> solo el grupo del mismo nombre
+       (id 207230055398507687), sin carta semanal. */
+    (function () {
+      var EP = "https://assets.mailerlite.com/jsonp/2268802/forms/207230277464884750/subscribe";
+      var form = document.getElementById('lmForm');
+      if (!form) return;
+      var btn = document.getElementById('lmBtn');
+      var err = document.getElementById('lmError');
+      var TXT_VALIDA = err.textContent;
+      var TXT_FALLO = 'No pudimos anotarte. Inténtalo de nuevo o escríbeme a tueducadoraamiga@gmail.com';
+
+      function post(action, name, email) {
+        var body = new URLSearchParams();
+        body.append('fields[name]', name);
+        body.append('fields[email]', email);
+        body.append('ml-submit', '1');
+        body.append('anticsrf', 'true');
+        return fetch(action, { method: 'POST', body: body })
+          .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
+          .then(function (d) { if (!d || d.success !== true) return Promise.reject(d); });
+      }
+
+      var enviando = false;
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (enviando) return;
+        var email = (document.getElementById('lmEmail').value || '').trim();
+        var name = (document.getElementById('lmName').value || '').trim();
+        if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+          err.textContent = TXT_VALIDA;
+          err.hidden = false;
+          return;
+        }
+        err.hidden = true;
+        enviando = true;
+        var textoBtn = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = 'Enviando…';
+        post(EP, name, email).then(function () {
+          form.hidden = true;
+          document.getElementById('lmSuccess').hidden = false;
+        }).catch(function () {
+          enviando = false;
+          btn.disabled = false;
+          btn.textContent = textoBtn;
+          err.textContent = TXT_FALLO;
+          err.hidden = false;
+        });
+      });
+    })();
+  </script>
+
+</body>
+</html>
