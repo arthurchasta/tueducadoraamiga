@@ -2070,22 +2070,58 @@ function frasesInteres(texto, max, nombre){
 }
 /* lo que viene después de "disfruta…", para buscar el tema del banco sin confundirse con "ha crecido" o "construyendo vínculos" */
 function trasVerbo(f){ const x = sinTildes(f), m = INT_VERBO.exec(x); return m ? x.slice(m.index + m[0].length, m.index + m[0].length + 110) : ''; }
+function frasesDeNino(n, max){
+  const out = [];
+  diags().filter(d => d.nino === n.id).forEach(d => [d.texto].concat((d.docs || []).map(dc => dc.texto)).forEach(t => frasesInteres(t, max, n.nombre).forEach(f => { if (!out.includes(f)) out.push(f); })));
+  return out;
+}
 function interesesInfo(g){
   const ns = ordenar(db.ninos.filter(n => n.grupo === g)), con = [], sin = [];
   ns.forEach(n => {
-    const ints = interesesConteo(regsDeNino(n), n.id), frases = [];
-    diags().filter(d => d.nino === n.id).forEach(d => [d.texto].concat((d.docs || []).map(dc => dc.texto)).forEach(t => frasesInteres(t, 6, n.nombre).forEach(f => { if (!frases.includes(f)) frases.push(f); })));
-    if (ints.length || frases.length) con.push({n, ints, frases:frases.slice(0, 4)}); else sin.push(n);
+    const ints = interesesConteo(regsDeNino(n), n.id), frases = frasesDeNino(n, 6).slice(0, 4);
+    if (ints.length || frases.length) con.push({n, ints, frases}); else sin.push(n);
   });
   return {ns, con, sin};
 }
-function bancoDelGrupo(info){
-  const hits = new Map(), marca = (b, n) => { if (!hits.has(b.id)) hits.set(b.id, {b, ns:[]}); const h = hits.get(b.id); if (!h.ns.includes(n.nombre)) h.ns.push(n.nombre); };
-  info.con.forEach(x => {
-    x.ints.forEach(i => { const t = sinTildes(i.t); BANCO.filter(b => b.claves.some(c => t.includes(c))).forEach(b => marca(b, x.n)); });
-    x.frases.forEach(f => { const t = trasVerbo(f); BANCO.filter(b => b.claves.some(c => t.includes(c))).forEach(b => marca(b, x.n)); });
+/* Por grupo (Dani 18/12: "necesito por grupo para poder ver qué proyectos trabajaremos el mes de enero"):
+   los intereses se juntan por tema, con cuántos niños lo comparten. Un tema calza con la frase entera del informe
+   o con el interés del registro (texto sin tildes). banco = su tema del banco de preguntas, si hay. */
+const TEMAS = [
+  {id:'construir', titulo:'Las construcciones y el equilibrio', banco:'construir', re:/\b(construccion|construir|torres?\b|bloques\b|equilibr|apilar|plataformas)/},
+  {id:'mov', titulo:'El movimiento y el cuerpo', re:/\b(correr|carreras?\b|saltar|trepar|escal|yoga|movimiento|moverse|bailar|ballet|giros\b|girar|deslizarse|futbol|pelotas?\b)/},
+  {id:'sonidos', titulo:'La música y los sonidos', banco:'sonidos', re:/\b(cantar|canta\b|cantando|canciones|cancion\b|music|melodias?\b|ritmos?\b|sonid|sonor|instrumento|ruidos?\b)/},
+  {id:'simbolico', titulo:'El juego simbólico', re:/\b(personajes?\b|disfra|simbolic|supermercado|casitas?\b|cocina\b|cocinar|alimentos\b|el rol\b|roles\b|representar situaciones)/},
+  {id:'cuentos', titulo:'Los cuentos y las historias', re:/\b(cuentos?\b|libros?\b|paginas\b|lectura|leer\b|escuchar historias|narrar)/},
+  {id:'pintura', titulo:'El color, la pintura y el dibujo', banco:'mezclas', re:/\b(pint|dibuj|colores\b|temperas?\b|pincel|crayon|lapices)/},
+  {id:'mezclas', titulo:'Las mezclas', banco:'mezclas', re:/\b(mezcl|trasvas|ingredientes)/},
+  {id:'luz', titulo:'La luz y la sombra', banco:'luz', re:/\b(luz\b|luces\b|sombras?\b|linternas?\b|reflej|proyectarse)/},
+  {id:'agua', titulo:'El agua', banco:'agua', re:/\b(agua\b|charcos?\b)/},
+  {id:'tierra', titulo:'La tierra, la arena y el barro', banco:'tierra', re:/\b(tierra\b|barro\b|piedras?\b|arena\b|semola)/},
+  {id:'crece', titulo:'Lo que crece', banco:'crece', re:/\b(semillas?\b|hojas\b|plantas?\b|flores\b|jardin\b|huerto|regar\b|crecimiento de)/},
+  {id:'insectos', titulo:'Los insectos', banco:'insectos', re:/\b(insect|bich|hormig|chanchito|mariposa|caracol|lombri)/},
+  {id:'animales', titulo:'Los animales', re:/\b(animal|caball|perros?\b|gatos?\b|pajar|aves\b|ardilla|peces\b|vacas?\b|ovejas?\b|conejo)/},
+  {id:'dinos', titulo:'Los dinosaurios', banco:'dinos', re:/\bdinosaur/},
+  {id:'cielo', titulo:'El cielo', banco:'cielo', re:/\b(nubes?\b|lluvia|viento\b|cielo\b|estrellas\b)/},
+  {id:'autos', titulo:'Los autos', re:/\b(autos?\b|vehiculos?\b|camion|ruedas\b|pistas\b)/},
+  {id:'masas', titulo:'Las masas y la greda', re:/\b(masas?\b|greda|arcilla|plasticina|amasar)/},
+  {id:'rompe', titulo:'Los rompecabezas y los encajes', re:/\b(rompecabezas|encaj|puzzle)/}
+];
+const edadCorta = n => edadDe(n).split(' y ')[0];
+function temasDelGrupo(g){
+  const ns = ninosDe(g), m = new Map(), otros = new Map(), sin = [];
+  const marca = (t, n, ev) => { if (!m.has(t.id)) m.set(t.id, {t, ns:[], ev:[]}); const x = m.get(t.id); if (!x.ns.includes(n)) x.ns.push(n); x.ev.push(Object.assign({n}, ev)); };
+  ns.forEach(n => {
+    const ints = interesesConteo(regsDeNino(n), n.id), frases = frasesDeNino(n, 12);
+    if (!ints.length && !frases.length) { sin.push(n); return; }
+    ints.forEach(i => {
+      const s = sinTildes(i.t), ts = TEMAS.filter(t => t.re.test(s));
+      ts.forEach(t => marca(t, n, {reg:i.t, veces:i.n}));
+      if (!ts.length) { const k = normTxt(i.t); if (!otros.has(k)) otros.set(k, {t:i.t, ns:[]}); const o = otros.get(k); if (!o.ns.includes(n)) o.ns.push(n); }
+    });
+    frases.forEach(f => { const s = sinTildes(f); TEMAS.filter(t => t.re.test(s)).forEach(t => marca(t, n, {frase:f})); });
   });
-  return [...hits.values()].sort((a, b) => b.ns.length - a.ns.length);
+  const temas = [...m.values()].sort((a, b) => b.ns.length - a.ns.length || b.ev.length - a.ev.length);
+  return {ns, conInfo:ns.length - sin.length, sin, temas, otros:[...otros.values()].sort((a, b) => b.ns.length - a.ns.length)};
 }
 function bancoCard(b, ns){
   return `<div class="card" style="margin-bottom:12px"><div class="row" style="gap:8px;align-items:baseline;flex-wrap:wrap;margin-bottom:6px"><span class="chip acc static">${esc(b.titulo)}</span>${ns && ns.length ? `<span class="tiny">por ${esc(joinY(ordenar(ns.map(nombre => ({nombre}))).map(x => x.nombre)))}</span>` : ''}</div>
@@ -2106,19 +2142,32 @@ SCREENS.proyectos = () => {
     ${own ? `<div class="row noprint" style="margin-top:8px;gap:8px"><input class="inp" id="nq-${p.id}" placeholder="Escribe tu propia pregunta…"><button class="btn btn-ghost" data-act="addq" data-p="${p.id}">Agregar</button></div>` : ''}
     ${p.lenguajes && Object.keys(p.lenguajes).length ? `<details style="margin-top:12px"><summary>Cómo lo llevas a los lenguajes (${Object.keys(p.lenguajes).length})</summary><div class="ld-list" style="margin-top:8px">${Object.entries(p.lenguajes).map(([l, t]) => `<div class="ld"><span class="chip static">${esc(l)}</span>${t ? `<span class="ld-t">${esc(t)}</span>` : ''}</div>`).join('')}</div></details>` : ''}
   </div>`;
-  const info = interesesInfo(g), hits = bancoDelGrupo(info), resto = BANCO.filter(b => !hits.some(h => h.b.id === b.id));
+  const info = interesesInfo(g), T = temasDelGrupo(g), usados = new Set(T.temas.map(x => x.t.banco).filter(Boolean)), resto = BANCO.filter(b => !usados.has(b.id));
+  const temaCard = x => {
+    const b = x.t.banco && BANCO.find(y => y.id === x.t.banco), pct = T.conInfo ? Math.round(100 * x.ns.length / T.conInfo) : 0;
+    return `<div class="card" style="margin-bottom:12px">
+      <div class="row" style="justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap"><h3 style="font-size:18px;margin:0">${esc(x.t.titulo)}</h3><span class="small"><b>${pl(x.ns.length, 'niño', 'niños')}</b> <span class="tiny">de ${T.conInfo}</span></span></div>
+      <div style="height:6px;border-radius:3px;background:var(--green-soft);margin:8px 0 10px;overflow:hidden"><div style="height:100%;width:${pct}%;background:var(--green-deco)"></div></div>
+      <div class="chips">${x.ns.map(n => `<a class="chip" data-go="nino" data-nino="${n.id}">${esc(n.nombre)} <span class="tiny">${esc(edadCorta(n))}</span></a>`).join('')}</div>
+      <details style="margin-top:10px"><summary>De dónde sale (${x.ev.length})</summary><div style="margin-top:6px">${x.ev.map(e => `<p class="small" style="margin:5px 0"><b>${esc(e.n.nombre)}</b> · ${e.frase ? '«' + esc(e.frase) + '»' : 'en sus registros: ' + esc(e.reg) + (e.veces > 1 ? ' (' + e.veces + ' veces)' : '')}</p>`).join('')}</div></details>
+      ${b ? `<details style="margin-top:6px"><summary>Preguntas del banco para partir · ${esc(b.titulo)} (${b.preguntas.length})</summary><div style="margin-top:6px">${b.preguntas.map(q => `<div style="padding:4px 0"><span class="quote" style="font-size:15px">${esc(q.q)}</span> <span class="tiny">· ${esc(q.l)}</span></div>`).join('')}</div></details>` : ''}
+      <div class="row noprint" style="margin-top:10px"><button class="btn btn-ghost" data-act="ideaproy" data-v="${esc(x.t.titulo)}">Armar un proyecto con esto</button></div>
+    </div>`;
+  };
   return `<div class="eyebrow">Proyectar · ${esc(G.nombre)}</div><h1 class="h1">Intereses y preguntas</h1>
     <p class="lead">Del interés que observas sale el hilo conductor, y de ahí las preguntas abiertas que invitan a investigar desde los cien lenguajes. Proyectar es crear condiciones para que algo suceda.</p>
     <div class="card" style="margin-bottom:16px;background:var(--cream)"><div class="small" style="margin-bottom:8px"><b>Yo lo veo como una espiral</b>: la pregunta va cambiando y cada una abre la siguiente. <span class="tiny">· Dani</span></div>
       <div class="spiral"><span><i>1</i>observar</span><span><i>2</i>registrar</span><span><i>3</i>fotografiar</span><span><i>4</i>documentar</span><span><i>5</i>“evaluar” (solo si te lo piden)</span><span><i>6</i>proyectar</span><span><i>↻</i>y otra vuelta</span></div></div>
-    <div class="sec" style="margin-top:6px"><h2>Lo que les interesa</h2><span class="tiny">${esc(G.nombre)}</span></div>
-    <p class="small muted" style="margin-bottom:10px">Sale de lo que se registra en ${esc(G.nombre)} y de los informes que se suben en la ficha de cada niño. Cada registro nuevo se suma solo. Las frases de los informes van tal cual: el interés lo lees tú.</p>
-    ${info.con.map(x => `<div class="card" style="margin-bottom:10px"><div class="row" style="gap:10px;align-items:center">${avatar(x.n)}<div style="min-width:0"><a class="link" data-go="nino" data-nino="${x.n.id}"><b>${esc(x.n.nombre)}</b></a> <span class="tiny">${esc(edadDe(x.n))}</span></div></div>
+    <div class="sec" style="margin-top:6px"><h2>Lo que le interesa a ${esc(G.nombre)}</h2><span class="tiny">${T.conInfo} de ${pl(T.ns.length, 'niño', 'niños')} con información</span></div>
+    <p class="small muted" style="margin-bottom:10px">Los intereses del grupo juntados por tema, primero los que comparten más niños: de ahí salen sus proyectos. Sale de lo que se registra en ${esc(G.nombre)} y de los informes subidos en la ficha de cada niño, y cada registro nuevo se suma solo. En «De dónde sale» están las frases tal cual: el interés lo lees tú.</p>
+    ${T.temas.map(temaCard).join('')}
+    ${T.otros.length ? `<div class="card" style="margin-bottom:12px"><h3 style="font-size:17px;margin:0 0 8px">Otros intereses de sus registros</h3><div class="chips">${T.otros.map(o => `<span class="chip static">${esc(o.t)} <span class="tiny">· ${esc(joinY(o.ns.map(n => n.nombre)))}</span></span>`).join('')}</div></div>` : ''}
+    ${!T.conInfo ? `<div class="note yellow">Todavía no hay registros ni informes en ${esc(G.nombre)}. Sube el informe de cada niño en su ficha (Diagnósticos y documentaciones › + Agregar) y registra: aquí van apareciendo sus intereses.</div>`
+      : !T.temas.length && !T.otros.length ? `<p class="small muted">Todavía no se juntan temas: míralo niño por niño aquí abajo.</p>` : ''}
+    ${T.sin.length && T.conInfo ? `<p class="small muted" style="margin:6px 0 4px">Sin registros ni informe todavía: ${esc(joinY(T.sin.map(n => n.nombre)))}.</p>` : ''}
+    ${info.con.length ? `<details class="card" style="margin-top:12px"><summary>Niño por niño (${info.con.length})</summary><div style="margin-top:10px">${info.con.map(x => `<div class="card" style="margin-bottom:10px"><div class="row" style="gap:10px;align-items:center">${avatar(x.n)}<div style="min-width:0"><a class="link" data-go="nino" data-nino="${x.n.id}"><b>${esc(x.n.nombre)}</b></a> <span class="tiny">${esc(edadDe(x.n))}</span></div></div>
       ${x.ints.length ? `<div class="tiny" style="font-weight:700;margin-top:10px">De sus registros</div><div class="chips" style="margin-top:4px">${x.ints.map(i => `<span class="chip acc static">${esc(i.t)} · ${i.n}</span>`).join('')}</div>` : ''}
-      ${x.frases.length ? `<div class="tiny" style="font-weight:700;margin-top:10px">De su informe</div>${x.frases.map(f => `<p class="small" style="margin:4px 0">«${esc(f)}»</p>`).join('')}` : ''}</div>`).join('')
-      || `<div class="note yellow">Todavía no hay registros ni informes en ${esc(G.nombre)}. Sube el informe de cada niño en su ficha (Diagnósticos y documentaciones › + Agregar) y registra: aquí van apareciendo sus intereses.</div>`}
-    ${info.sin.length && info.con.length ? `<p class="small muted" style="margin:6px 0 4px">Sin registros ni informe todavía: ${esc(joinY(info.sin.map(n => n.nombre)))}.</p>` : ''}
-    ${hits.length ? `<div class="sec"><h2>Preguntas para lo que les interesa</h2></div><p class="small muted" style="margin-bottom:10px">Del banco de preguntas, según los intereses de arriba.</p>${hits.map(h => bancoCard(h.b, h.ns)).join('')}` : ''}
+      ${x.frases.length ? `<div class="tiny" style="font-weight:700;margin-top:10px">De su informe</div>${x.frases.map(f => `<p class="small" style="margin:4px 0">«${esc(f)}»</p>`).join('')}` : ''}</div>`).join('')}</div></details>` : ''}
     <div class="sec"><h2>Proyectos de ${esc(G.nombre)}</h2></div>
     ${mine.map(p => card(p, true)).join('') || `<p class="small muted">Todavía no hay proyectos en ${esc(G.nombre)}. Nacen de los intereses: <a class="link" data-go="delinteres">Del interés al proyecto</a>.</p>`}
     <details class="card" style="margin-top:14px"><summary>Banco de preguntas: otros intereses (${resto.length})</summary><p class="small muted" style="margin:8px 0 10px">¿Tus niños están con otro interés? Aquí hay preguntas para empezar. El banco lo arma Dani y va creciendo.</p>${resto.map(b => bancoCard(b)).join('')}</details>
@@ -2210,7 +2259,7 @@ const sinTildes = s => String(s == null ? '' : s).normalize('NFD').replace(/[̀-
 const normTxt = s => String(s == null ? '' : s).trim().replace(/\s+/g, ' ').toLocaleLowerCase('es');
 const slug = s => sinTildes(s).replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'x';
 /* los intereses salen de lo observado en los registros (cada acción con su interés), con cuántas veces apareció cada uno */
-function interesesGrupo(g){ return interesesConteo(regsGrupo(g)).map(x => x.t); }
+function interesesGrupo(g){ const T = temasDelGrupo(g); return T.temas.map(x => x.t.titulo).concat(T.otros.map(o => o.t)); }
 function dipInit(){ state.dip = {paso:1, intereses:interesesGrupo(MI_GRUPO), nuevoInt:'', elegidos:[], custom:{}, otras:{}, borr:{}, sel:{}, parte:{}, leng:{}, otroNom:{}}; }
 const dipLenguajes = () => [...new Set(LENGUAJES.concat(['Otro']))];
 /* propuestas: los nombres del banco para cada interés que calza, y una línea para escribir donde no hay ejemplos */
@@ -2243,15 +2292,15 @@ function dipDesde(p, l){
 }
 
 function dipPaso1(){
-  const d = state.dip, cuenta = interesesConteo(regsGrupo(MI_GRUPO)), desdeRegs = cuenta.length;
-  const veces = t => { const x = cuenta.find(c => normTxt(c.t) === normTxt(t)); return x ? x.n : 0; };
+  const d = state.dip, T = temasDelGrupo(MI_GRUPO), desdeRegs = T.temas.length + T.otros.length;
+  const veces = t => { const x = T.temas.find(c => normTxt(c.t.titulo) === normTxt(t)) || T.otros.find(c => normTxt(c.t) === normTxt(t)); return x ? x.ns.length : 0; };
   const porNino = ninosDe(MI_GRUPO).map(n => ({n, ints:interesesConteo(regsDeNino(n), n.id)})).filter(x => x.ints.length);
   return `<h2 class="dip-h">1. Los intereses de tus niños</h2>
-    <p class="small muted" style="margin-bottom:10px">${desdeRegs ? 'Los traje de lo que observaste en tus registros, con cuántas veces apareció cada uno. Agrega los que falten y saca los que no.' : 'Todavía no hay intereses en tus registros. Puedes escribir aquí los que observaste.'}</p>
+    <p class="small muted" style="margin-bottom:10px">${desdeRegs ? 'Los traje de tus registros y de los informes de tus niños, primero los que comparten más niños. Agrega los que falten y saca los que no.' : 'Todavía no hay intereses en tus registros ni en los informes de tus niños. Puedes escribir aquí los que observaste.'}</p>
     <div class="note" style="margin-bottom:12px">Los proyectos nacen de lo que observas. Si todavía no tienes registros, registra primero sin proyecto.${desdeRegs ? '' : ' <a class="link" data-act="dipregsin">Registrar sin proyecto</a>'}</div>
-    ${d.foco && d.intereses.some(t => normTxt(t) === normTxt(d.foco)) ? `<div class="note yellow small dip-foco-n" style="margin-bottom:12px">Partimos de <b>«${esc(d.foco)}»</b>, un interés que se repite en tus registros. Ya está marcado aquí abajo.</div>` : ''}
+    ${d.foco && d.intereses.some(t => normTxt(t) === normTxt(d.foco)) ? `<div class="note yellow small dip-foco-n" style="margin-bottom:12px">Partimos de <b>«${esc(d.foco)}»</b>, un interés de tus niños. Ya está marcado aquí abajo.</div>` : ''}
     <div class="card">
-      <div class="chips">${d.intereses.map((t, i) => `<span class="chip static dip-int${d.foco && normTxt(t) === normTxt(d.foco) ? ' on dip-foco' : ''}">${d.foco && normTxt(t) === normTxt(d.foco) ? '✓ ' : ''}${esc(t)}${veces(t) ? ` <span class="dip-n">· ${veces(t)}</span>` : ''}<button type="button" class="dip-x" data-act="dipquita" data-i="${i}" aria-label="Sacar «${esc(t)}»" title="Sacar">×</button></span>`).join('') || '<span class="small muted">Todavía ninguno.</span>'}</div>
+      <div class="chips">${d.intereses.map((t, i) => `<span class="chip static dip-int${d.foco && normTxt(t) === normTxt(d.foco) ? ' on dip-foco' : ''}">${d.foco && normTxt(t) === normTxt(d.foco) ? '✓ ' : ''}${esc(t)}${veces(t) ? ` <span class="dip-n">· ${pl(veces(t), 'niño', 'niños')}</span>` : ''}<button type="button" class="dip-x" data-act="dipquita" data-i="${i}" aria-label="Sacar «${esc(t)}»" title="Sacar">×</button></span>`).join('') || '<span class="small muted">Todavía ninguno.</span>'}</div>
       <div class="row dip-add"><input class="inp" id="dip-nuevo" placeholder="Agregar otro interés, ej.: el agua" value="${esc(d.nuevoInt)}" autocomplete="off"><button class="btn btn-ghost" data-act="dipagrega">Agregar</button></div>
       ${porNino.length ? `<details style="margin-top:14px"><summary>Los intereses de cada niño o niña</summary><div style="margin-top:8px">${porNino.map(x => `<p class="small" style="margin:4px 0"><b>${esc(x.n.nombre)}:</b> ${esc(x.ints.map(i => i.t + ' (' + i.n + ')').join(', '))}</p>`).join('')}</div></details>` : ''}
     </div>`;
