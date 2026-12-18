@@ -1170,7 +1170,7 @@ SCREENS.ninos = () => {
   if (!isDir()) html += `<div class="card noprint" style="margin-top:16px"><div class="sec" style="margin-top:0"><h2>Pasar a otro computador</h2></div>
     <p class="small">La maqueta guarda todo en el computador donde la abres. Para que otra educadora trabaje ${esc(GRUPOS[g].nombre)} en su computador: guarda los datos en un archivo, mándaselo junto con la maqueta, y ella lo carga aquí mismo, en Mi grupo. Viajan los niños con su foto, cumpleaños y jornada, los registros y los diagnósticos con su texto. Los documentos (PDF, Word) no viajan: se los mandas aparte.</p>
     <p class="small muted" style="margin-top:6px">Desde ahí cada computador sigue por su lado: lo que anote ella no aparece en el tuyo hasta que te mande su archivo y lo cargues.</p>
-    <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn btn-ghost" data-act="exportar" data-g="${g}">Guardar ${esc(GRUPOS[g].nombre)} en un archivo</button><button type="button" class="btn btn-ghost" data-act="importar">Cargar un archivo de otro computador</button><input type="file" id="imp-file" accept=".json,application/json" hidden></div></div>`;
+    <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn btn-ghost" data-act="exportar" data-g="${g}">Guardar ${esc(GRUPOS[g].nombre)} en un archivo</button><button type="button" class="btn btn-ghost" data-act="importar">Cargar un archivo de otro computador</button><input type="file" id="imp-file" hidden></div></div>`;
   return html;
 };
 
@@ -1425,8 +1425,11 @@ function exportarGrupo(g){
   toast('Listo: el archivo de ' + d.nombre + ' quedó en Descargas');
 }
 async function importarGrupo(file){
-  let d; try { d = JSON.parse(await file.text()); } catch (e) { return toast('Ese archivo no es de la maqueta'); }
-  if (!d || d.tipo !== 'atelier-reggio-grupo' || !GRUPOS[d.grupo] || !Array.isArray(d.ninos)) return toast('Ese archivo no es de la maqueta');
+  const malo = 'Ese no es el archivo del grupo. Elige el que se llama «Atelier Reggio - <grupo> - datos …» (termina en .json).';
+  const cab = new Uint8Array(await file.slice(0, 2).arrayBuffer());
+  if (cab[0] === 0x50 && cab[1] === 0x4B) return toast('Ese archivo es un .zip. Ábrelo primero con doble clic y elige el .json que sale adentro.');
+  let d; try { d = JSON.parse(await file.text()); } catch (e) { return toast(malo); }
+  if (!d || d.tipo !== 'atelier-reggio-grupo' || !GRUPOS[d.grupo] || !Array.isArray(d.ninos)) return toast(malo);
   const g = d.grupo, actuales = db.ninos.filter(n => n.grupo === g);
   const msg = 'Vas a cargar ' + d.nombre + ' del ' + nacDMA(d.fecha) + ': ' + pl(d.ninos.length, 'niño o niña', 'niños') + ', ' + pl((d.registros || []).length, 'registro', 'registros') + ' y ' + pl((d.diagnosticos || []).length, 'diagnóstico o informe', 'diagnósticos o informes') + '.'
     + (actuales.length ? '\n\nOjo: lo que hay de ' + d.nombre + ' en este computador (' + pl(actuales.length, 'niño o niña', 'niños') + ') se reemplaza por lo del archivo.' : '') + '\n\n¿Seguir?';
