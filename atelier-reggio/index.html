@@ -1448,7 +1448,8 @@ function datosGrupo(g){
     ninos:ns, registros:db.registros.filter(x => !x.ejemplo && x.ninos.some(id => ids.has(id))),
     comunicaciones:db.comunicaciones.filter(c => ids.has(c.nino)), diagnosticos:diags().filter(x => ids.has(x.nino)),
     situaciones:sits().filter(x => (x.ninos || []).some(id => ids.has(id))), personalidad:pers().filter(x => ids.has(x.nino)),
-    proyectos:db.proyectos.filter(pp => pp.grupo === g && !pp.pilar), py:(r.g || {})[g] || null, pyGrupo:(r.grupos || []).find(x => x.id === g) || null, centro:(r.centros || {})[pyCentroDe(g)] || null};
+    proyectos:db.proyectos.filter(pp => pp.grupo === g && !pp.pilar), py:(r.g || {})[g] || null, pyGrupo:(r.grupos || []).find(x => x.id === g) || null, centro:(r.centros || {})[pyCentroDe(g)] || null,
+    pilares:db.proyectos.filter(pp => pp && pp.pilar && pp.porGrupo && pp.porGrupo[g]).map(pp => ({id:pp.id, preguntas:pp.porGrupo[g].preguntas, elegida:pp.porGrupo[g].elegida}))};
 }
 function exportarGrupo(g){
   const d = datosGrupo(g), u = URL.createObjectURL(new Blob([JSON.stringify(d)], {type:'application/json'})), a = document.createElement('a');
@@ -1479,6 +1480,7 @@ async function importarGrupo(file){
   diags().push(...(d.diagnosticos || [])); db.proyectos.push(...(d.proyectos || []));
   sits().push(...(d.situaciones || [])); pers().push(...(d.personalidad || []));
   const r = pyRaiz(); if (d.py) r.g[g] = d.py; if (d.pyGrupo && !r.grupos.some(x => x.id === g)) r.grupos.push(d.pyGrupo);
+  if (Array.isArray(d.pilares) && d.pilares.length) { pyAsegurarPilares(); d.pilares.forEach(x => { const pp = db.proyectos.find(q => q && q.pilar && q.id === x.id); if (!pp || !Array.isArray(x.preguntas) || !x.preguntas.length) return; if (!pp.porGrupo || typeof pp.porGrupo !== 'object') pp.porGrupo = {}; pp.porGrupo[g] = {preguntas:x.preguntas.slice(), elegida:Number.isInteger(x.elegida) ? Math.min(x.elegida, x.preguntas.length - 1) : 0}; }); }
   if (d.centro && typeof d.centro === 'object') { const c = pyCentroDe(g); if (!r.centros || typeof r.centros !== 'object') r.centros = {}; if (!r.centros[c]) r.centros[c] = d.centro; }
   for (const x of diags()) if (nuevos.has(x.nino)) for (const dc of (x.docs || [])) { let b = null; try { b = await idbGet(dc.id); } catch (e) {} dc.sinArchivo = !b; }
   save(); state.view = 'educadora'; miGrupoA(g); save(); go('ninos', {grupo:g});
