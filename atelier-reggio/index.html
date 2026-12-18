@@ -668,6 +668,26 @@ hr.soft{border:none;border-top:1px solid var(--border);margin:14px 0}
 .py-prev .hoja{min-width:900px}
 .py-prev .hoja-page{border-bottom:2px dashed var(--border);padding-bottom:18px;margin-bottom:18px}
 .py-print{display:none}
+/* 18/12: espacios de cada día y experiencias */
+.py-esp{overflow-x:auto}
+.py-esp-t{width:100%;border-collapse:collapse;font-size:13.5px}
+.py-esp-t th,.py-esp-t td{padding:6px 4px;border-bottom:1px solid var(--border);text-align:center;vertical-align:middle}
+.py-esp-t thead th{font-size:12px;font-weight:700;color:var(--sage)}
+.py-esp-t th small{display:block;font-weight:500;font-size:11px;color:var(--gray)}
+.py-esp-t tbody th{text-align:left;font-weight:600;min-width:120px}
+.py-esp-t input{width:20px;height:20px;accent-color:var(--sage);cursor:pointer}
+.py-esp-t tr.py-esp-sec td{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.08em;font-weight:700;color:var(--sage);padding-top:14px;border-bottom:none}
+.py-esp-t tr.py-esp-sala td{font-size:12.5px;color:var(--gray)}
+.py-centro{margin-top:10px}
+.py-esp-ed{padding:10px 0;border-bottom:1px dashed var(--border)}
+.py-esp-ed .chip{font-size:12px;padding:5px 10px}
+.py-exp-h{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:2px 0 4px}
+.py-exp-h .quote{flex-basis:100%;font-size:14px;margin:2px 0 0}
+.py-choque{margin-top:4px;font-size:12.5px;font-weight:600;color:#8a3b12;background:#fbe9dd;border-radius:6px;padding:5px 8px}
+.py-cambiar{font-size:12.5px;padding:6px 8px;max-width:240px}
+.py-ideas{display:grid;gap:10px}
+@media(min-width:760px){.py-ideas{grid-template-columns:1fr 1fr}}
+.py-ideas .card+.card{margin-top:0}
 /* la hoja: igual a la plantilla Agenda semanal de Dani */
 .hoja{font-family:'Raleway',sans-serif;color:#2b2a26;font-size:10.5px;line-height:1.35}
 .hoja-h{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:1.5px solid #2b2a26;padding-bottom:6px;margin-bottom:8px}
@@ -1428,7 +1448,7 @@ function datosGrupo(g){
     ninos:ns, registros:db.registros.filter(x => !x.ejemplo && x.ninos.some(id => ids.has(id))),
     comunicaciones:db.comunicaciones.filter(c => ids.has(c.nino)), diagnosticos:diags().filter(x => ids.has(x.nino)),
     situaciones:sits().filter(x => (x.ninos || []).some(id => ids.has(id))), personalidad:pers().filter(x => ids.has(x.nino)),
-    proyectos:db.proyectos.filter(pp => pp.grupo === g && !pp.pilar), py:(r.g || {})[g] || null, pyGrupo:(r.grupos || []).find(x => x.id === g) || null};
+    proyectos:db.proyectos.filter(pp => pp.grupo === g && !pp.pilar), py:(r.g || {})[g] || null, pyGrupo:(r.grupos || []).find(x => x.id === g) || null, centro:(r.centros || {})[pyCentroDe(g)] || null};
 }
 function exportarGrupo(g){
   const d = datosGrupo(g), u = URL.createObjectURL(new Blob([JSON.stringify(d)], {type:'application/json'})), a = document.createElement('a');
@@ -1459,6 +1479,7 @@ async function importarGrupo(file){
   diags().push(...(d.diagnosticos || [])); db.proyectos.push(...(d.proyectos || []));
   sits().push(...(d.situaciones || [])); pers().push(...(d.personalidad || []));
   const r = pyRaiz(); if (d.py) r.g[g] = d.py; if (d.pyGrupo && !r.grupos.some(x => x.id === g)) r.grupos.push(d.pyGrupo);
+  if (d.centro && typeof d.centro === 'object') { const c = pyCentroDe(g); if (!r.centros || typeof r.centros !== 'object') r.centros = {}; if (!r.centros[c]) r.centros[c] = d.centro; }
   for (const x of diags()) if (nuevos.has(x.nino)) for (const dc of (x.docs || [])) { let b = null; try { b = await idbGet(dc.id); } catch (e) {} dc.sinArchivo = !b; }
   save(); state.view = 'educadora'; miGrupoA(g); save(); go('ninos', {grupo:g});
   toast(d.nombre + ' quedó en este computador');
@@ -2470,6 +2491,8 @@ function dipGuardar(){
   if (db.py && db.py.g && db.py.g[MI_GRUPO] && Array.isArray(db.py.g[MI_GRUPO].proyectos)) nuevos.forEach(x => { if (!db.py.g[MI_GRUPO].proyectos.includes(x.id)) db.py.g[MI_GRUPO].proyectos.push(x.id); });
   save();
   state.dip = null;
+  /* 18/12 (Dani: "proyectar la semana debería partir desde los proyectos"): en un grupo que proyecta, sigue ahí */
+  if (pyRaiz().grupos.some(g => g.id === MI_GRUPO)) { pyRaiz().cur = MI_GRUPO; const pst = pyEstado(); pst.tab = 'semana'; pst.sem = ''; save(); go('proyectar'); window.scrollTo(0, 0); toast('Listo: ' + pl(nuevos.length, 'proyecto nuevo', 'proyectos nuevos') + '. Ahora, la semana'); return; }
   go('hoy', {dipNuevos:nuevos.map(x => x.id)});
   const h = document.getElementById('hoy-proy'); if (h) h.scrollIntoView({block:'start'});
   toast('Listo: ' + pl(nuevos.length, 'proyecto nuevo', 'proyectos nuevos'));
@@ -3221,9 +3244,10 @@ SCREENS.autocuidado = () => `<div class="eyebrow">Acompañarte</div><h1 class="h
    "Protocolo reunión semanal" y "Ficha de espiral". Todo se guarda aparte, en db.py: no toca los registros ni lo demás. */
 I.agenda = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M7.5 14h3M13.5 14h3M7.5 17h3"/></svg>';
 const PY_DIAS = [['lun', 'Lunes'], ['mar', 'Martes'], ['mie', 'Miércoles'], ['jue', 'Jueves'], ['vie', 'Viernes']];
-const PY_BLOQ = [['m', 'Mañana'], ['t', 'Tarde']];
+const PY_BLOQ = [['m', 'Mañana'], ['t', 'Tarde']]; /* hasta el 18/12: desde ahí, experiencias del día (pyBloq) */
 const PY_DONDE = ['Sala', 'Gran atelier', 'Atelier de luz', 'Atelier del movimiento', 'Patio', 'Huerto', 'Exterior'];
-const PY_TABS = [['observar', '1. Lo que te mostró tu grupo'], ['proyectos', '2. Proyectos'], ['semana', '3. Proyectar la semana'], ['reunion', '4. Reunión semanal']];
+/* 18/12 (Dani): Proyectar parte de los proyectos, que nacieron en Intereses y preguntas y Del interés al proyecto */
+const PY_TABS = [['semana', 'Proyectar la semana'], ['reunion', 'Reunión semanal']];
 /* las 6 cajas del Protocolo reunión semanal de Dani, con su título y su bajada tal cual */
 const PY_REU = [
   {k:'observamos', t:'¿Qué observamos esta semana?', h:'¿Qué repite el grupo? (gestos, materiales, palabras, lugares)'},
@@ -3248,6 +3272,78 @@ function pyLunes(iso){ const d = pyD(iso); if (!d) return ''; d.setDate(d.getDat
 function pyCorta(iso){ const d = pyD(iso); return d ? d.getDate() + ' ' + PY_MES[d.getMonth()] : ''; }
 function pyDia(iso){ const d = pyD(iso); return d ? PY_DSEM[d.getDay()] + ' ' + d.getDate() + '/' + (d.getMonth() + 1) : ''; }
 function pyDM(iso){ const d = pyD(iso); return d ? d.getDate() + '/' + (d.getMonth() + 1) : ''; }
+
+/* 18/12: los espacios los pone cada centro una vez (Dani: "cada centro pone sus espacios disponibles") y cada grupo marca
+   cuáles tiene cada día. No incluyen las salas: cada grupo tiene además la suya, siempre. Los lenguajes de cada espacio son
+   propuesta de Claude (Dani corrige): con ellos cada idea va al espacio que le calza. */
+const PY_ESP_BS = [
+  ['atelier', 'Atelier de luz', ['Luz/Sombra/Espacio', 'Digital/Tecnología']],
+  ['atelier', 'Atelier del cuerpo', ['Cuerpo/Movimiento/Gestual', 'Sonido/Música', 'Simbólico/Dramático']],
+  ['atelier', 'Atelier del gusto', ['Materia/Sensorial', 'Matemática/Lógica']],
+  ['atelier', 'Atelier de arte', ['Gráfica/Dibujo/Plástica/Visual', 'Materia/Sensorial', 'Construcción/Bi-tridimensionalidad']],
+  ['atelier', 'Gran atelier', ['Construcción/Bi-tridimensionalidad', 'Simbólico/Dramático', 'Narración/Palabra', 'Gráfica/Dibujo/Plástica/Visual']],
+  ['patio', 'Patio techado', ['Cuerpo/Movimiento/Gestual', 'Construcción/Bi-tridimensionalidad', 'Sonido/Música']],
+  ['patio', 'Patio de ruedas', ['Cuerpo/Movimiento/Gestual']],
+  ['patio', 'Patio rojo', ['Cuerpo/Movimiento/Gestual', 'Materia/Sensorial']],
+  ['patio', 'Patio azul', ['Cuerpo/Movimiento/Gestual', 'Materia/Sensorial']],
+  ['patio', 'Patio verde', ['Naturaleza', 'Cuerpo/Movimiento/Gestual']],
+  ['patio', 'Terraza', ['Luz/Sombra/Espacio', 'Gráfica/Dibujo/Plástica/Visual', 'Naturaleza']],
+  ['patio', 'Huerto', ['Naturaleza']],
+  ['patio', 'Puente', ['Cuerpo/Movimiento/Gestual']],
+  ['patio', 'Granjita', ['Naturaleza']]
+].map(([tipo, nombre, lengs]) => ({id:slug(nombre), tipo, nombre, lengs}));
+const PY_ESP_TIPOS = [['atelier', 'Ateliers'], ['patio', 'Patios y otros espacios']];
+const pyCentroDe = gid => (GRUPOS[gid] || {}).centro || 'Bianca Stella';
+function pyCentroCfg(c){
+  const r = pyRaiz(); c = c || pyCentroDe(r.cur);
+  if (!r.centros || typeof r.centros !== 'object') r.centros = {};
+  let x = r.centros[c];
+  if (!x || typeof x !== 'object') x = r.centros[c] = {espacios:c === 'Bianca Stella' ? JSON.parse(JSON.stringify(PY_ESP_BS)) : [], exps:2};
+  if (!Array.isArray(x.espacios)) x.espacios = [];
+  x.espacios.forEach((e, i) => { if (e && !e.id) e.id = 'e' + i + '-' + slug(e.nombre || ''); if (e && !Array.isArray(e.lengs)) e.lengs = []; });
+  if (![2, 3, 4].includes(x.exps)) x.exps = 2;
+  return x;
+}
+const pyEspacios = () => pyCentroCfg().espacios.filter(e => e && conTexto(e.nombre));
+const pyEspacio = id => pyEspacios().find(e => e.id === id);
+const pySalaNombre = () => { const p = pyP().periodo; return conTexto(p.sala) ? String(p.sala).trim() : 'Sala ' + pyGrupoNombre(); };
+/* la sala de un grupo (la propia o la de otro): no choca con nadie. Un espacio del centro que se llame «Sala de…» no es sala de grupo */
+const pyEsSala = n => { const t = normTxt(n); if (!t) return true; if (pyEspacios().some(e => normTxt(e.nombre) === t)) return false; return t === 'sala' || t.startsWith('sala ') || t === normTxt(pySalaNombre()); };
+const pyEspDia = (s, d) => (s && s.esp && Array.isArray(s.esp[d]) ? s.esp[d] : []).map(pyEspacio).filter(Boolean);
+const pyCalza = (i, e) => (e.lengs || []).includes(i.leng) || (conTexto(i.donde) && normTxt(i.donde) === normTxt(e.nombre));
+/* las experiencias del día (Dani: "2 por día, o más adelante serán 4"). La experiencia 1 es a la misma hora en todos los grupos
+   del centro. Si el centro baja el número, las que ya tienen algo anotado se siguen viendo. */
+function pyBloq(s){
+  let n = pyCentroCfg().exps;
+  if (s && s.agenda) Object.keys(s.agenda).forEach(k => { const m = /-e(\d+)$/.exec(k); if (m && +m[1] > n && (s.agenda[k] || []).length) n = +m[1]; });
+  return Array.from({length:n}, (_, i) => ['e' + (i + 1), 'Experiencia ' + (i + 1)]);
+}
+/* lo anotado antes en mañana y tarde pasa a la experiencia 1 y 2 (queda una copia en agendaAntes) */
+function pyMigSem(s){
+  if (!s || !s.agenda || typeof s.agenda !== 'object') return;
+  if (!PY_DIAS.some(([d]) => PY_BLOQ.some(([b]) => (d + '-' + b) in s.agenda))) return;
+  if (!s.agendaAntes) s.agendaAntes = JSON.parse(JSON.stringify(s.agenda));
+  PY_DIAS.forEach(([d]) => PY_BLOQ.forEach(([b], i) => {
+    const k = d + '-' + b; if (!(k in s.agenda)) return;
+    const arr = s.agenda[k], nk = d + '-e' + (i + 1);
+    if (Array.isArray(arr) && arr.length) s.agenda[nk] = (Array.isArray(s.agenda[nk]) ? s.agenda[nk] : []).concat(arr);
+    delete s.agenda[k];
+  }));
+}
+/* el mismo espacio, en la misma experiencia del mismo día, en otro grupo del mismo centro */
+function pyOcupado(l, k, nombre){
+  const r = pyRaiz(), c = pyCentroDe(r.cur), t = normTxt(nombre), out = [];
+  if (pyEsSala(nombre)) return out;
+  r.grupos.forEach(g => {
+    if (g.id === r.cur || pyCentroDe(g.id) !== c) return;
+    const sg = r.g && r.g[g.id] && r.g[g.id].semanas && r.g[g.id].semanas[l];
+    if (!sg || typeof sg !== 'object') return;
+    pyMigSem(sg);
+    if (((sg.agenda || {})[k] || []).some(x => x && normTxt(x.donde) === t)) out.push(g.nombre);
+  });
+  return out;
+}
+const pyLleno = x => !!x && (!!x.idea || [x.prop, x.donde, x.mat].some(conTexto));
 
 /* 18/12: el Taller de Verano se proyecta con los 3 pilares de Bianca Stella (Dani: "porque no hay proyectos específicos a partir
    del grupo curso, incluso hay niños que vienen 2 semanas"). Las preguntas de cada pilar y las ideas abiertas son propuesta de Claude: Dani corrige.
@@ -3320,37 +3416,100 @@ function pilaresPorEdad(){
   });
 }
 const pyConPilares = () => pyProys().some(p => p.pilar);
-function pyIdeas(l, s){
-  const st = pyEstado(), g = pyGrupoDef() || {}, pil = st.ideaPil || 'todos';
-  const lista = PY_IDEAS.filter(x => (!g.tramo || x.edad === g.tramo) && (pil === 'todos' || x.pilar === pil));
-  const pilN = k => (PY_PILARES.find(p => p.k === k) || {}).corto || '';
-  let h = `<h2 class="py-h">Ideas abiertas de investigación</h2><p class="py-sub">Para ${esc(g.nombre || 'tu grupo')}${g.edades ? ' (' + esc(g.edades) + ')' : ''}. Son para abrir una investigación, no actividades para cumplir: elige pocas, prepara el espacio y observa qué hacen los niños.</p>`;
-  h += `<div class="card"><label class="py-fl" for="py-info">Lo que saben de sus niños esta semana</label>${pyCampo(['semanas', l, 'info'], s.info || '', {id:'py-info', area:true, rows:3, ph:'Quiénes vienen y qué edades tienen, qué les gusta, qué les cuesta, y lo que creen que puede funcionar', aria:'Lo que saben de sus niños esta semana'})}
-    <div class="row noprint" style="gap:10px;margin-top:8px;flex-wrap:wrap;align-items:center"><button class="btn btn-ghost" data-pya="copiar-claude">Copiar para pedirle ideas a Claude</button><span class="tiny">La maqueta no piensa sola: lo copias, lo pegas en el chat con Claude y te propone ideas para estos niños. Va con los niños del grupo (edad y jornada) y lo que dicen sus diagnósticos e informes.</span></div></div>`;
-  h += `<div class="chips noprint" style="margin:12px 0">${[['todos', 'Todos los pilares']].concat(PY_PILARES.map(p => [p.k, p.corto])).map(([k, t]) => `<span class="chip ${pil === k ? 'on' : ''}" data-pya="idea-pil" data-v="${k}">${esc(t)}</span>`).join('')}</div>`;
-  h += `<div class="py-ideas">${lista.map(x => {
-    const enR = s.rincones.some(r => normTxt(r.nombre) === normTxt(x.t));
-    const enA = Object.values(s.agenda).flat().some(r => r && normTxt(r.prop).startsWith(normTxt(x.t)));
-    return `<div class="card py-idea"><div class="eyebrow">${esc(pilN(x.pilar))} · ${esc(x.edad.replace('-', ' a '))} años</div><b style="font-size:15.5px">${esc(x.t)}</b>
-      <div class="tiny" style="margin-top:2px">${esc(x.donde)} · ${esc(LENG_CORTO(x.leng))}</div>
-      <p class="quote" style="font-size:14px;margin:6px 0">${esc(x.preg)}</p>
-      <p class="small" style="margin:4px 0"><b>Materiales:</b> ${esc(x.mat)}</p>
-      <p class="tiny" style="margin:4px 0"><b>Qué observar:</b> ${esc(x.obs)}</p>
-      <div class="row noprint" style="gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn btn-ghost" data-pya="idea-rinc" data-id="${x.id}">${enR ? '✓ En tus rincones' : 'Usar como rincón'}</button><button class="btn btn-ghost" data-pya="idea-ag" data-id="${x.id}">${enA ? '✓ En la agenda · otra vez…' : 'Poner en la agenda…'}</button></div>
-      ${st.ideaAg === x.id ? `<div class="chips noprint" style="margin-top:8px">${PY_DIAS.flatMap(([d, D]) => PY_BLOQ.map(([b, B]) => `<span class="chip" data-pya="idea-ag-k" data-id="${x.id}" data-k="${d}-${b}">${esc(D.slice(0, 3))} · ${esc(B.toLowerCase())}</span>`)).join('')}</div>` : ''}</div>`;
-  }).join('')}</div>`;
+/* 18/12 (Dani: "si la idea ya te la dieron, solo falta escribirla en orden, 2 por día"): cada lenguaje de un proyecto, con lo que
+   escribieron en «¿Cómo lo llevarías?», es una idea de experiencia; en los pilares, además, las ideas abiertas del pilar para la
+   edad del grupo. Lo de la semana (s.leng) parte de lo del proyecto y se puede ajustar solo para esa semana. */
+function pyLengSem(l, p){
+  const s = pySem(l);
+  if (!s.leng[p.id] || typeof s.leng[p.id] !== 'object') {
+    if (p.lenguajes && typeof p.lenguajes === 'object' && Object.keys(p.lenguajes).length) s.leng[p.id] = Object.assign({}, p.lenguajes);
+    else return {};
+  }
+  return s.leng[p.id];
+}
+const pyPilarCorto = id => (PY_PILARES.find(z => z.id === id) || {}).corto || '';
+function pyIdeasSemana(l){
+  const g = pyGrupoDef() || {}, out = [];
+  pyProys().forEach(p => {
+    const q = pyPreg(l, p).texto, m = pyLengSem(l, p), pk = p.pilar ? (PY_PILARES.find(z => z.id === p.id) || {}).k : '';
+    Object.keys(m).forEach(lg => out.push({key:'l:' + p.id + ':' + lg, proy:p.id, hilo:p.hilo, pilar:!!p.pilar, leng:lg, preg:q, prop:String(m[lg] || '').trim(), mat:'', mirar:'', donde:''}));
+    if (pk) PY_IDEAS.filter(x => x.pilar === pk && (!g.tramo || x.edad === g.tramo)).forEach(x => out.push({key:'i:' + x.id, proy:p.id, hilo:p.hilo, pilar:true, leng:x.leng, preg:x.preg, prop:x.t, mat:x.mat, mirar:x.obs, donde:x.donde}));
+  });
+  return out;
+}
+const pyIdeaNombre = z => (z.pilar ? 'Pilar ' + pyPilarCorto(z.proy) : z.hilo) + ' · ' + LENG_CORTO(z.leng) + (conTexto(z.prop) ? ': ' + (z.prop.length > 48 ? z.prop.slice(0, 46) + '…' : z.prop) : '');
+const pyFilaCorta = x => { const pr = x.proy ? proyecto(x.proy) : null; return pr ? (pr.pilar ? pyPilarCorto(pr.id) || pr.hilo : pr.hilo) + (x.leng ? ' · ' + LENG_CORTO(x.leng) : '') : String(x.prop || ''); };
+/* una idea hecha fila de la semana, en el primer espacio libre que le calza ese día (o en su sala) */
+function pyFilaIdea(l, k, i, viejo){
+  const s = pySem(l), d = k.split('-')[0], o = viejo || {};
+  const esp = pyEspDia(s, d).filter(e => !pyOcupado(l, k, e.nombre).length).find(e => pyCalza(i, e));
+  return Object.assign({}, o, {idea:i.key, proy:i.proy, leng:i.leng, preg:i.preg, prop:i.prop, mat:i.mat || '', mirar:i.mirar || '',
+    donde:esp ? esp.nombre : pySalaNombre(), edu:conTexto(o.edu) ? o.edu : (pyP().periodo.educadoras || ''), n:o.n || '', obs:!!o.obs});
+}
+/* ordenar la semana: llena las experiencias vacías. Cada día, ideas de proyectos distintos; cada idea, en un espacio que el grupo
+   tiene ese día, que le calza por su lenguaje y que otro grupo del centro no usa en esa misma experiencia. Primero las de sus
+   proyectos, después las de los pilares; una idea se repite solo cuando ya se usaron las demás. */
+function pyOrdenar(l){
+  const s = pySem(l), ideas = pyIdeasSemana(l), B = pyBloq(s), sala = pySalaNombre();
+  if (!ideas.length) { toast('Primero, los lenguajes de sus proyectos: de ahí salen las ideas'); return 0; }
+  const uso = {}, usoP = {};
+  PY_DIAS.forEach(([d]) => B.forEach(([b]) => (s.agenda[d + '-' + b] || []).forEach(x => { if (x && x.idea) uso[x.idea] = (uso[x.idea] || 0) + 1; if (x && x.proy) usoP[x.proy] = (usoP[x.proy] || 0) + 1; })));
+  let n = 0;
+  PY_DIAS.forEach(([d], di) => {
+    const hoyP = new Set(), hoyE = new Set(), despues = PY_DIAS.slice(di + 1).flatMap(([d2]) => pyEspDia(s, d2));
+    B.forEach(([b]) => (s.agenda[d + '-' + b] || []).forEach(x => { if (x && x.proy) hoyP.add(x.proy); if (x && conTexto(x.donde)) hoyE.add(normTxt(x.donde)); }));
+    B.forEach(([b]) => {
+      const k = d + '-' + b;
+      if ((s.agenda[k] || []).some(pyLleno)) return;
+      const libres = pyEspDia(s, d).filter(e => !pyOcupado(l, k, e.nombre).length);
+      let best = null;
+      ideas.forEach((i, idx) => {
+        const calzan = libres.filter(e => pyCalza(i, e)), nuevo = calzan.find(e => !hoyE.has(normTxt(e.nombre))), esp = nuevo || calzan[0] || null;
+        let sc = (esp ? 100 : 0) + (hoyP.has(i.proy) ? 0 : 50) - (uso[i.key] || 0) * 120 - (usoP[i.proy] || 0) * 15 - (i.pilar ? 40 : 0) - idx * 0.01;
+        if (esp && !nuevo) sc -= 10;
+        if (!esp && despues.some(e => pyCalza(i, e))) sc -= 40;
+        if (!best || sc > best.sc) best = {i, esp, sc};
+      });
+      const fila = pyFilaIdea(l, k, best.i);
+      fila.donde = best.esp ? best.esp.nombre : sala;
+      s.agenda[k] = [fila];
+      uso[best.i.key] = (uso[best.i.key] || 0) + 1; usoP[best.i.proy] = (usoP[best.i.proy] || 0) + 1;
+      hoyP.add(best.i.proy); hoyE.add(normTxt(fila.donde)); n++;
+    });
+  });
+  return n;
+}
+/* todas las ideas de la semana, para verlas y ponerlas a mano */
+function pyIdeasLista(l, s, ideas, B){
+  const st = pyEstado(), g = pyGrupoDef() || {}, E = pyEspacios();
+  let h = `<details class="card py-ideas-d" ${st.ideasAbierto ? 'open' : ''} style="margin-top:12px"><summary>Todas las ideas de la semana (${ideas.length})</summary>
+    <p class="small muted" style="margin:8px 0">Salen de sus proyectos: cada lenguaje con su «cómo»${ideas.some(i => i.key.startsWith('i:')) ? ', y en los pilares, las ideas abiertas para ' + esc(g.edades || 'su grupo') : ''}. Para poner una a mano: «Poner en…».</p>
+    <div class="py-ideas">${ideas.map(i => {
+      const banco = i.key.startsWith('i:'), calza = E.filter(e => pyCalza(i, e)).map(e => e.nombre);
+      const enSem = PY_DIAS.flatMap(([d, D]) => B.filter(([b]) => (s.agenda[d + '-' + b] || []).some(x => x && x.idea === i.key)).map(([b]) => D.slice(0, 3).toLowerCase() + ' ' + b.slice(1)));
+      return `<div class="card py-idea"><div class="eyebrow">${esc(i.pilar ? 'Pilar · ' + pyPilarCorto(i.proy) : i.hilo)}</div><b style="font-size:15px">${esc(LENG_CORTO(i.leng))}${banco ? ' · ' + esc(i.prop) : ''}</b>
+        ${conTexto(i.preg) ? `<p class="quote" style="font-size:14px;margin:6px 0">${esc(i.preg)}</p>` : ''}
+        ${banco ? `<p class="small" style="margin:4px 0"><b>Materiales:</b> ${esc(i.mat)}</p><p class="tiny" style="margin:4px 0"><b>Qué observar:</b> ${esc(i.mirar)}</p>` : conTexto(i.prop) ? `<p class="small" style="margin:4px 0">${esc(i.prop)}</p>` : '<p class="small muted" style="margin:4px 0">Falta escribir cómo lo llevan.</p>'}
+        <div class="tiny" style="margin-top:4px">Le calza: ${esc(calza.length ? calza.join(' · ') : 'su sala')}${enSem.length ? ` · <b>En la semana: ${esc(enSem.join(', '))}</b>` : ''}</div>
+        <div class="row noprint" style="gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn btn-ghost" data-pya="idea-ag" data-id="${esc(i.key)}">Poner en…</button>${banco ? `<button class="btn btn-ghost" data-pya="idea-rinc" data-id="${esc(i.key)}">${s.rincones.some(r => normTxt(r.nombre) === normTxt(i.prop)) ? '✓ En tus rincones' : 'Usar como rincón'}</button>` : ''}</div>
+        ${st.ideaAg === i.key ? `<div class="chips noprint" style="margin-top:8px">${PY_DIAS.flatMap(([d, D]) => B.map(([b]) => `<span class="chip" data-pya="idea-ag-k" data-id="${esc(i.key)}" data-k="${d}-${b}">${esc(D.slice(0, 3))} · exp. ${b.slice(1)}</span>`)).join('')}</div>` : ''}</div>`;
+    }).join('') || '<p class="small muted">Todavía no hay ideas: escriban cómo llevan sus proyectos a los lenguajes.</p>'}</div>
+    <div class="card" style="margin-top:12px"><label class="py-fl" for="py-info" style="margin-top:0">¿Quieren más ideas? Lo que saben de sus niños esta semana</label>${pyCampo(['semanas', l, 'info'], s.info || '', {id:'py-info', area:true, rows:3, ph:'Quiénes vienen y qué edades tienen, qué les gusta, qué les cuesta, y lo que creen que puede funcionar', aria:'Lo que saben de sus niños esta semana'})}
+      <div class="row noprint" style="gap:10px;margin-top:8px;flex-wrap:wrap;align-items:center"><button class="btn btn-ghost" data-pya="copiar-claude">Copiar para pedirle ideas a Claude</button><span class="tiny">La maqueta no piensa sola: lo copias, lo pegas en el chat con Claude y te propone ${B.length} experiencias por día con sus proyectos y sus espacios. Va con los niños del grupo (edad y jornada) y lo que dicen sus diagnósticos e informes.</span></div></div></details>`;
   return h;
 }
 function pyTextoClaude(l, s){
-  const y = pyP(), g = pyGrupoDef() || {}, p = y.periodo;
-  const pregs = pyPregsSemana(l).map(({p: pr, q}) => '- ' + pr.hilo + ': ' + q.texto).join('\n');
+  const y = pyP(), g = pyGrupoDef() || {}, p = y.periodo, B = pyBloq(s);
+  const proys = pyProys().map(pr => { const q = pyPreg(l, pr).texto, m = pyLengSem(l, pr), ls = Object.keys(m); return '- ' + (pr.pilar ? 'Pilar de Bianca Stella: ' : '') + pr.hilo + (conTexto(q) ? '. Pregunta de esta semana: ' + q : '') + (ls.length ? '\n' + ls.map(lg => '  · ' + lg + (conTexto(m[lg]) ? ': ' + m[lg] : '')).join('\n') : ''); }).join('\n');
+  const esp = PY_DIAS.map(([d, D]) => '- ' + D + ': ' + [pySalaNombre()].concat(pyEspDia(s, d).map(e => e.nombre + ' (' + (e.lengs || []).map(LENG_CORTO).join(', ') + ')')).join(', ')).join('\n');
   const rinc = s.rincones.filter(r => conTexto(r.nombre)).map(r => '- ' + r.nombre + (conTexto(r.materiales) ? ' (' + r.materiales + ')' : '')).join('\n');
   return 'Hola Claude. Estamos proyectando la semana del ' + pyDia(l) + ' al ' + pyDia(pyMas(l, 4)) + ' del ' + (p.nombre || 'periodo') + ', grupo ' + (g.nombre || '') + (g.edades ? ' (' + g.edades + ')' : '') + (conTexto(p.educadoras) ? ', con ' + p.educadoras : '') + '.\n\n'
-    + 'Los proyectos son los pilares de Bianca Stella. Las preguntas de esta semana:\n' + (pregs || '- (todavía sin preguntas)') + '\n\n'
+    + 'Nuestros proyectos (se trabajan todos a la vez), con la pregunta de esta semana y cómo los llevamos a los lenguajes:\n' + (proys || '- (todavía sin proyectos)') + '\n\n'
+    + 'Los espacios que tenemos cada día (con los lenguajes que les calzan):\n' + esp + '\n\n'
     + 'Lo que sabemos de los niños y lo que creemos que puede funcionar:\n' + (conTexto(s.info) ? s.info : '(todavía nada)') + '\n\n'
     + (ninosParaClaude(pyGid()) ? ninosParaClaude(pyGid()) + '\n\n' : '')
     + 'Rincones que ya pensamos:\n' + (rinc || '- (ninguno todavía)') + '\n\n'
-    + 'Te pedimos ideas abiertas de investigación para estos niños, como en Progettazione: para cada una, el espacio, los materiales elegidos y por qué, la pregunta que hace y qué observar. Pocas y bien elegidas, sin actividades dirigidas.';
+    + 'Te pedimos ' + B.length + ' experiencias por día, de lunes a viernes, con las ideas de estos proyectos: cada una en un espacio que tengamos ese día y que le calce por su lenguaje, con los materiales elegidos y por qué, la pregunta que hace y qué observar. Como en Progettazione: experiencias abiertas, sin actividades dirigidas.';
 }
 function pyCopiar(txt){
   const ok = () => toast('Copiado: pégalo en el chat con Claude');
@@ -3398,7 +3557,9 @@ function pySemanas(){
   return out;
 }
 function pyCorto(){ const p = pyP().periodo, a = pyD(p.inicio), b = pyD(p.fin); return !!(a && b) && (b - a) / 864e5 <= 45; }
-const pyProys = () => pyP().proyectos.map(proyecto).filter(p => p && (p.pilar || p.grupo === pyGid()));
+/* 18/12: en curso = los proyectos del grupo (de Del interés al proyecto) y los pilares, menos los que se sacan (y.fuera) */
+const pyTodosProys = () => db.proyectos.filter(p => p && !p.pilar && p.grupo === pyGid()).concat(db.proyectos.filter(p => p && p.pilar));
+const pyProys = () => { const f = Array.isArray(pyP().fuera) ? pyP().fuera : []; return pyTodosProys().filter(p => !f.includes(p.id)); };
 /* la semana: la primera vez que se abre, los rincones vienen de la semana anterior (se nombran una vez) */
 function pySem(l){
   const y = pyP();
@@ -3411,7 +3572,10 @@ function pySem(l){
   ['preg', 'leng', 'agenda'].forEach(k => { if (!s[k] || typeof s[k] !== 'object') s[k] = {}; });
   if (!Array.isArray(s.rincones)) s.rincones = [];
   if (!Array.isArray(s.tareasHechas)) s.tareasHechas = [];
-  PY_DIAS.forEach(([d]) => PY_BLOQ.forEach(([b]) => { const k = d + '-' + b; if (!Array.isArray(s.agenda[k])) s.agenda[k] = []; }));
+  pyMigSem(s);
+  /* los espacios de cada día: se marcan una vez y vienen de la semana anterior */
+  if (!s.esp || typeof s.esp !== 'object') { const pk = Object.keys(y.semanas).filter(k => k < l && y.semanas[k] && y.semanas[k].esp && Object.values(y.semanas[k].esp).some(a => Array.isArray(a) && a.length)).sort().pop(); s.esp = pk ? JSON.parse(JSON.stringify(y.semanas[pk].esp)) : {}; }
+  PY_DIAS.forEach(([d]) => { if (!Array.isArray(s.esp[d])) s.esp[d] = []; pyBloq(s).forEach(([b]) => { const k = d + '-' + b; if (!Array.isArray(s.agenda[k])) s.agenda[k] = []; }); });
   return s;
 }
 function pySemTiene(s){ return !!s && (Object.values(s.agenda || {}).some(a => Array.isArray(a) && a.length) || (s.rincones || []).length || conTexto(s.notas)); }
@@ -3427,7 +3591,7 @@ function pyPreg(l, p){
   return q;
 }
 const pyPregsSemana = l => pyProys().map(p => ({p, q:pyPreg(l, p)})).filter(x => conTexto(x.q.texto));
-function pyEstado(){ if (!state.py) state.py = {tab:'observar', sem:'', ver:false, editPeriodo:false, nuevo:{hilo:'', interes:'', q1:''}, q:{}, deshacer:null, obs:null}; return state.py; }
+function pyEstado(){ if (!state.py) state.py = {tab:'semana', sem:'', ver:false, editPeriodo:false, nuevo:{hilo:'', interes:'', q1:''}, q:{}, deshacer:null, obs:null}; return state.py; }
 function pySemActual(){
   const st = pyEstado(), ws = pySemanas();
   if (st.sem && ws.includes(st.sem)) return st.sem;
@@ -3546,22 +3710,34 @@ function pyTabProyectos(){
 }
 
 /* ---------- 3. Proyectar la semana ---------- */
-function pyRow(l, k, i, x, dlPreg){
-  const base = ['semanas', l, 'agenda', k, i];
-  return `<div class="py-row-w"><div class="py-row">
-      <div><label class="py-fl">Propuesta / pregunta</label>${pyCampo(base.concat('prop'), x.prop || '', {list:dlPreg, ph:'Ej.: ¿Qué le pasa a la luz cuando atraviesa el agua?', aria:'Propuesta o pregunta'})}</div>
-      <div><label class="py-fl">Dónde</label>${pyCampo(base.concat('donde'), x.donde || '', {list:'py-dl-donde', ph:'Ej.: Atelier de luz', aria:'Dónde'})}</div>
+function pyRow(l, k, i, x, dlPreg, ctx){
+  const base = ['semanas', l, 'agenda', k, i], c = ctx || {}, s = c.s || pySem(l), d = k.split('-')[0], b = k.split('-')[1] || '';
+  const D = ((PY_DIAS.find(z => z[0] === d) || [])[1] || '').toLowerCase(), bn = b[0] === 'e' ? 'experiencia ' + b.slice(1) : ((PY_BLOQ.find(z => z[0] === b) || [])[1] || '').toLowerCase();
+  const pr = x.proy ? proyecto(x.proy) : null;
+  const cab = x.proy ? `<div class="py-exp-h"><span class="chip static acc">${esc(pr && pr.pilar ? 'Pilar · ' + pyPilarCorto(pr.id) : pr ? pr.hilo : 'Proyecto')}</span>${x.leng ? `<span class="chip static">${esc(LENG_CORTO(x.leng))}</span>` : ''}${conTexto(x.preg) ? `<p class="quote">${esc(x.preg)}</p>` : ''}</div>` : '';
+  const dia = pyEspDia(s, d), todos = pyEspacios(), sala = pySalaNombre(), cur = String(x.donde || '').trim();
+  const opts = [sala].concat(dia.map(e => e.nombre)), otros = todos.filter(e => !dia.includes(e)).map(e => e.nombre);
+  const op = t => `<option value="${esc(t)}" ${normTxt(t) === normTxt(cur) ? 'selected' : ''}>${esc(t)}</option>`;
+  const conocido = opts.concat(otros).some(o => normTxt(o) === normTxt(cur));
+  const sel = `<select class="inp" data-pydonde="${esc(k)}|${i}" aria-label="Dónde"><option value="" ${cur ? '' : 'selected'}>Elegir…</option>${opts.map(op).join('')}${otros.length ? `<optgroup label="No los tienen marcados este día">${otros.map(op).join('')}</optgroup>` : ''}${cur && !conocido ? op(cur) : ''}</select>`;
+  const oc = pyOcupado(l, k, cur), nomarc = !!cur && !pyEsSala(cur) && otros.some(o => normTxt(o) === normTxt(cur));
+  const aviso = oc.length ? `<div class="py-choque">⚠ ${esc(joinY(oc))} ya tiene ${esc(cur)} en la ${esc(bn)} del ${esc(D)}. Elige otro espacio o pásalo a otra experiencia del día.</div>` : nomarc ? '<div class="tiny" style="margin-top:3px">Este día no lo tienen marcado en sus espacios.</div>' : '';
+  const ideas = c.ideas || [];
+  return `<div class="py-row-w">${cab}<div class="py-row">
+      <div><label class="py-fl">${x.proy ? 'La experiencia' : 'Propuesta / pregunta'}</label>${x.proy ? pyCampo(base.concat('prop'), x.prop || '', {area:true, rows:2, ph:'Cómo la llevan: qué ofrecen y cómo preparan el espacio', aria:'La experiencia'}) : pyCampo(base.concat('prop'), x.prop || '', {list:dlPreg, ph:'Ej.: ¿Qué le pasa a la luz cuando atraviesa el agua?', aria:'Propuesta o pregunta'})}</div>
+      <div><label class="py-fl">Dónde</label>${sel}${aviso}</div>
       <div><label class="py-fl">Materiales</label>${pyCampo(base.concat('mat'), x.mat || '', {ph:'Pocos y bien elegidos', aria:'Materiales'})}</div>
       <div><label class="py-fl">Educadora/s</label>${pyCampo(base.concat('edu'), x.edu || '', {ph:'Quién acompaña', aria:'Educadora o educadoras'})}</div>
       <div><label class="py-fl">N° niños/as</label>${pyCampo(base.concat('n'), x.n || '', {ph:'Todos', aria:'Número de niños y niñas'})}</div>
     </div>
-    <div class="row py-row-a noprint"><label class="check" style="padding:0"><input type="checkbox" data-pya="obs" data-k="${k}" data-i="${i}" ${x.obs ? 'checked' : ''}><span class="small"><b>Aquí observamos y registramos</b></span></label><a class="link small" data-pya="ag-del" data-k="${k}" data-i="${i}">Quitar</a></div>
+    ${conTexto(x.mirar) ? `<p class="tiny" style="margin:6px 0 0"><b>Qué observar:</b> ${esc(x.mirar)}</p>` : ''}
+    <div class="row py-row-a noprint" style="gap:10px;flex-wrap:wrap"><label class="check" style="padding:0"><input type="checkbox" data-pya="obs" data-k="${k}" data-i="${i}" ${x.obs ? 'checked' : ''}><span class="small"><b>Aquí observamos y registramos</b></span></label><span class="row" style="gap:10px;align-items:center;flex-wrap:wrap">${ideas.length ? `<select class="inp py-cambiar" data-pyidea="${esc(k)}|${i}" aria-label="Cambiar por otra idea"><option value="">${x.proy ? 'Cambiar por otra idea…' : 'Poner una idea…'}</option>${ideas.map(z => `<option value="${esc(z.key)}">${esc(pyIdeaNombre(z))}</option>`).join('')}</select>` : ''}<a class="link small" data-pya="ag-del" data-k="${k}" data-i="${i}">Quitar</a></span></div>
     ${x.obs ? `<div class="py-obs"><div class="py-obs-g">
         <div><label class="py-fl">Quién observa</label>${pyCampo(base.concat('quien'), x.quien || '', {ph:'Ej.: Vale', aria:'Quién observa'})}</div>
         <div><label class="py-fl">A quiénes (4 a 8)</label>${pyCampo(base.concat('grupo'), x.grupo || '', {ph:'Nombres o cuántos', aria:'A quiénes observa'})}</div>
         <div><label class="py-fl">Cuánto rato</label>${pyCampo(base.concat('rato'), x.rato || '', {ph:'Ej.: 10 minutos sin intervenir', aria:'Cuánto rato'})}</div>
         <div><label class="py-fl">Quién saca las fotos</label>${pyCampo(base.concat('fotos'), x.fotos || '', {ph:'Ej.: la otra educadora', aria:'Quién saca las fotos'})}</div></div>
-      <label class="py-fl">Foco: con esta pregunta, ¿qué miro y qué no?</label>${pyCampo(base.concat('foco'), x.foco || '', {area:true, rows:2, ph:'Ej.: cómo mezcla, si nombra el color nuevo, si repite la acción, si se sorprende. No: si toma bien el pincel.', aria:'Foco de observación'})}
+      <label class="py-fl">Foco: con esta pregunta, ¿qué miro y qué no?</label>${pyCampo(base.concat('foco'), x.foco || '', {area:true, rows:2, ph:conTexto(x.mirar) ? 'Ej.: ' + x.mirar : 'Ej.: cómo mezcla, si nombra el color nuevo, si repite la acción, si se sorprende. No: si toma bien el pincel.', aria:'Foco de observación'})}
       <p class="tiny" style="margin-top:4px">«La pregunta de tu proyecto es tu filtro» (Dani). Esa semana, al registrar, el foco sale arriba.</p></div>` : ''}</div>`;
 }
 function pyTabSemana(){
@@ -3571,18 +3747,21 @@ function pyTabSemana(){
   const prevL = pyMas(l, -7), reu = y.reuniones[prevL];
   const pregs = prs.map(p => ({p, q:pyPreg(l, p)}));
   const dlPreg = 'py-dl-preg';
+  let N = 0; const nh = () => ++N;
   let html = '';
   html += `<p class="py-sub">Solo la semana que viene. Las preguntas no se programan en orden: «no se avanza hasta que la observación que tú hiciste de tus niños te diga que es el momento de cambiarla» (Dani).</p>`;
   if (reu && (conTexto(reu.vivas) || conTexto(reu.preparamos))) html += `<div class="note" style="margin-bottom:12px"><b>De la reunión de la semana pasada:</b>${conTexto(reu.vivas) ? `<div style="margin-top:4px"><i>Preguntas más vivas:</i> ${esc(reu.vivas)}</div>` : ''}${conTexto(reu.preparamos) ? `<div style="margin-top:4px"><i>Qué preparamos:</i> ${esc(reu.preparamos)}</div>` : ''}</div>`;
   if (st.deshacer) html += `<div class="note yellow noprint" style="margin-bottom:12px">${esc(st.deshacer.msg)} <a class="link" data-pya="deshacer">Deshacer</a></div>`;
 
-  /* 1. preguntas de la semana (+ ficha de espiral si cambia) */
-  html += `<h2 class="py-h"><span class="n">1</span>Las preguntas de la semana</h2><p class="py-sub">Una por cada proyecto en curso. ¿Sigue la misma o cambia?</p>`;
-  if (!prs.length) html += `<div class="note small">Sin proyectos en curso: proyecta la semana con propuestas abiertas (paso 4) y observa. Cuando tu grupo te muestre sus intereses, escoges en «2. Proyectos». <a class="link" data-pya="tab" data-v="proyectos">Ir a Proyectos</a></div>`;
+  /* 1. sus proyectos, todos a la vez, cada uno con su pregunta (+ ficha de espiral si cambia) */
+  const todos = pyTodosProys(), fuera = Array.isArray(y.fuera) ? y.fuera : [];
+  html += `<h2 class="py-h"><span class="n">${nh()}</span>Sus proyectos y la pregunta de la semana</h2><p class="py-sub">Nacieron de los intereses de sus niños, en <a class="link" data-go="delinteres">Del interés al proyecto</a>. Se trabajan todos a la vez, cada uno con su pregunta: ¿sigue la misma o cambia?</p>`;
+  if (todos.length) html += `<div class="row noprint" style="gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:10px"><span class="tiny">En curso:</span>${todos.map(p => { const on = !fuera.includes(p.id); return `<span class="chip ${on ? 'on' : ''}" data-pya="proy" data-p="${esc(p.id)}" title="${on ? 'Tocar para sacarlo' : 'Tocar para trabajarlo'}">${on ? '✓ ' : ''}${esc(p.pilar ? 'Pilar · ' + pyPilarCorto(p.id) : p.hilo)}</span>`; }).join('')}</div>`;
+  if (!prs.some(p => !p.pilar)) html += `<div class="note small" style="margin-bottom:10px">Todavía no tienen proyectos propios: ármenlos en <a class="link" data-go="delinteres">Del interés al proyecto</a>, desde los intereses de sus niños. Las ideas de la semana salen de ahí.</div>`;
   html += pregs.map(({p, q}) => {
     const prev = pyPrevPreg(l, p), enLista = p.preguntas.indexOf(q.texto), cambia = !!prev && normTxt(prev.texto) !== normTxt(q.texto);
     const val = q.otra || (enLista < 0 && conTexto(q.texto)) ? 'otra' : String(enLista);
-    return `<div class="card py-q"><div class="eyebrow">${esc(p.hilo)}</div>
+    return `<div class="card py-q"><div class="eyebrow">${esc(p.pilar ? 'Pilar · ' + p.hilo : p.hilo)}</div>
       ${prev ? `<p class="small muted">La semana del ${esc(pyDM(prev.semana))}: <span class="quote" style="font-size:14px">${esc(prev.texto)}</span></p>` : ''}
       <label class="py-fl" for="pysel-${esc(p.id)}">${prev ? 'Esta semana' : 'La pregunta con que parten'}</label>
       <select class="inp" id="pysel-${esc(p.id)}" data-pysel="${esc(p.id)}">${p.preguntas.map((t, i) => `<option value="${i}" ${val === String(i) ? 'selected' : ''}>${prev && normTxt(t) === normTxt(prev.texto) ? 'Sigue la misma: ' : ''}${esc(t)}</option>`).join('')}<option value="otra" ${val === 'otra' ? 'selected' : ''}>Una nueva (escribirla)…</option></select>
@@ -3592,23 +3771,48 @@ function pyTabSemana(){
         <label class="py-fl">¿Qué ideas guiaron esta etapa?</label>${pyCampo(['semanas', l, 'preg', p.id, 'ideas'], q.ideas || '', {area:true, rows:2, aria:'Qué ideas guiaron esta etapa'})}</div>` : ''}</div>`;
   }).join('');
 
-  /* 2. la pregunta en los lenguajes (Mapa 100 lenguajes) */
+  /* 2. cómo los llevan a los lenguajes: de aquí salen las ideas */
   const conQ = pregs.filter(x => conTexto(x.q.texto));
   if (conQ.length) {
-    html += `<h2 class="py-h"><span class="n">2</span>La pregunta en los lenguajes</h2><p class="py-sub">¿Desde qué materiales, espacios o propuestas invito a explorar esta pregunta a través de este lenguaje? No hace falta cubrirlos todos.</p>`;
+    html += `<h2 class="py-h"><span class="n">${nh()}</span>Cómo los llevan a los lenguajes</h2><p class="py-sub">Viene de lo que escribieron en Del interés al proyecto: cada lenguaje, con su «cómo», es una idea de experiencia para la semana. Pueden ajustarlo solo para esta semana. No hace falta cubrirlos todos.${prs.some(p => p.pilar) ? ' En los pilares, además, van las ideas abiertas de cada pilar.' : ''}</p>`;
     html += conQ.map(({p, q}) => {
-      const m = s.leng[p.id] && typeof s.leng[p.id] === 'object' ? s.leng[p.id] : {};
-      return `<div class="card"><div class="eyebrow">${esc(p.hilo)}</div><p class="quote" style="margin-bottom:8px">${esc(q.texto)}</p>
-        <div class="chips">${LENG12.map((lg, i) => { const on = Object.prototype.hasOwnProperty.call(m, lg); return `<span class="chip ${on ? 'on' : ''}" data-pya="leng" data-p="${esc(p.id)}" data-l="${i}">${on ? '✓ ' : ''}${esc(LENG_CORTO(lg))}</span>`; }).join('')}</div>
-        ${LENG12.filter(lg => Object.prototype.hasOwnProperty.call(m, lg)).map(lg => `<label class="py-fl">${esc(lg === 'Otro' ? 'Otro lenguaje (¿cuál?)' : lg)}</label>${pyCampo(['semanas', l, 'leng', p.id, lg], m[lg] || '', {area:true, rows:2, ph:(p.lenguajes && p.lenguajes[lg]) ? 'Lo que pensaste para el proyecto: ' + p.lenguajes[lg] : 'Materiales, espacio o propuesta para investigar esta pregunta desde ' + (lg === 'Otro' ? 'otro lenguaje' : LENG_CORTO(lg).toLowerCase()), aria:lg})}`).join('')}</div>`;
+      const m = pyLengSem(l, p), has = lg => Object.prototype.hasOwnProperty.call(m, lg), extra = Object.keys(m).filter(lg => !LENG12.includes(lg));
+      return `<div class="card"><div class="eyebrow">${esc(p.pilar ? 'Pilar · ' + p.hilo : p.hilo)}</div><p class="quote" style="margin-bottom:8px">${esc(q.texto)}</p>
+        <div class="chips">${LENG12.map((lg, i) => { const on = has(lg); return `<span class="chip ${on ? 'on' : ''}" data-pya="leng" data-p="${esc(p.id)}" data-l="${i}">${on ? '✓ ' : ''}${esc(LENG_CORTO(lg))}</span>`; }).join('')}${extra.map(lg => `<span class="chip on" data-pya="leng" data-p="${esc(p.id)}" data-c="${esc(lg)}">✓ ${esc(lg)}</span>`).join('')}</div>
+        ${LENG12.filter(has).concat(extra).map(lg => `<label class="py-fl">${esc(lg === 'Otro' ? 'Otro lenguaje (¿cuál?)' : lg)}</label>${pyCampo(['semanas', l, 'leng', p.id, lg], m[lg] || '', {area:true, rows:2, ph:'Cómo lo llevan: materiales, espacio o propuesta para investigar esta pregunta desde ' + (lg === 'Otro' ? 'otro lenguaje' : LENG_CORTO(lg).toLowerCase()), aria:lg})}`).join('')}</div>`;
     }).join('');
   }
 
-  /* ideas abiertas de investigación (18/12) */
-  html += pyIdeas(l, s);
+  /* 3. los espacios que tienen cada día */
+  const E = pyEspacios(), cfg = pyCentroCfg(), centro = pyCentroDe(pyGid()), nEsp = nh();
+  html += `<h2 class="py-h"><span class="n">${nEsp}</span>¿Qué espacios tienen cada día?</h2><p class="py-sub">Marquen los espacios de ${esc(centro)} que le tocan a ${esc(pyGrupoNombre())} cada día. Su sala está siempre. Se marcan una vez: la semana siguiente vienen puestos.</p>`;
+  html += `<div class="card py-esp"><table class="py-esp-t"><thead><tr><th scope="col" style="text-align:left">Espacio</th>${PY_DIAS.map(([d, D], di) => `<th scope="col">${esc(D.slice(0, 3))}<small>${esc(pyDM(pyMas(l, di)))}</small></th>`).join('')}</tr></thead><tbody>
+    ${PY_ESP_TIPOS.map(([t, T]) => { const es = E.filter(e => (e.tipo === 'atelier' ? 'atelier' : 'patio') === t); return es.length ? `<tr class="py-esp-sec"><td colspan="6">${esc(T)}</td></tr>` + es.map(e => `<tr><th scope="row">${esc(e.nombre)}<small>${esc((e.lengs || []).map(LENG_CORTO).join(' · ') || 'Sin lenguajes')}</small></th>${PY_DIAS.map(([d, D]) => `<td><input type="checkbox" data-pyesp="${d}" value="${esc(e.id)}" ${(s.esp[d] || []).includes(e.id) ? 'checked' : ''} aria-label="${esc(e.nombre)}, ${esc(D.toLowerCase())}"></td>`).join('')}</tr>`).join('') : ''; }).join('')}
+    <tr class="py-esp-sala"><th scope="row">${esc(pySalaNombre())}<small>Su sala</small></th><td colspan="5">Siempre</td></tr></tbody></table></div>`;
+  html += `<details class="card py-centro noprint" ${st.centroAbierto ? 'open' : ''}><summary>Los espacios de ${esc(centro)} (${E.length}): los pone la dirección una vez, para todos los grupos</summary>
+    <p class="small" style="margin:8px 0">Cada espacio con los lenguajes que le calzan: así cada idea va al espacio que le corresponde. Las salas de cada grupo no van aquí. <span class="tiny">(Los lenguajes de cada espacio son una propuesta mía: corrígelos.)</span></p>
+    <label class="py-fl">Experiencias por día</label><div class="chips">${[2, 3, 4].map(n => `<span class="chip ${cfg.exps === n ? 'on' : ''}" data-pya="exps" data-v="${n}">${cfg.exps === n ? '✓ ' : ''}${n}</span>`).join('')}</div>
+    <p class="tiny" style="margin-top:4px">La experiencia 1 es a la misma hora en todos los grupos de ${esc(centro)}: un espacio no puede estar en dos grupos en la misma experiencia, pero sí en otro momento del día.</p>
+    ${cfg.espacios.map((e, i) => `<div class="py-esp-ed"><div class="row" style="gap:8px;align-items:center"><input class="inp" data-pyc="${i}" value="${esc(e.nombre || '')}" placeholder="Nombre del espacio" aria-label="Nombre del espacio" autocomplete="off" style="flex:1;min-width:0"><select class="inp" data-pyct="${i}" aria-label="Tipo de espacio" style="max-width:150px"><option value="atelier" ${e.tipo === 'atelier' ? 'selected' : ''}>Atelier</option><option value="patio" ${e.tipo !== 'atelier' ? 'selected' : ''}>Patio u otro</option></select><a class="link small" data-pya="esp-del" data-i="${i}">Quitar</a></div>
+      <div class="chips" style="margin-top:6px">${LENGUAJES.map((lg, j) => { const on = (e.lengs || []).includes(lg); return `<span class="chip ${on ? 'on' : ''}" data-pya="esp-leng" data-i="${i}" data-l="${j}">${on ? '✓ ' : ''}${esc(LENG_CORTO(lg))}</span>`; }).join('')}</div></div>`).join('')}
+    <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn btn-ghost" data-pya="esp-add" data-v="atelier">+ Agregar atelier</button><button class="btn btn-ghost" data-pya="esp-add" data-v="patio">+ Agregar patio u otro espacio</button></div></details>`;
 
-  /* 3. mi aula/atelier con intención */
-  html += `<h2 class="py-h"><span class="n">${conQ.length ? 3 : 2}</span>Mi aula/atelier con intención</h2><p class="py-sub">Cada rincón o zona, con su lenguaje y sus materiales. Se nombran una vez: la semana siguiente vienen puestos.</p>
+  /* 4. la semana: las experiencias de cada día */
+  const B = pyBloq(s), ideas = pyIdeasSemana(l), ctx = {s, ideas};
+  const hayAg = PY_DIAS.some(([d]) => B.some(([b]) => (s.agenda[d + '-' + b] || []).some(pyLleno)));
+  const sinEsp = E.length && !PY_DIAS.some(([d]) => (s.esp[d] || []).length);
+  const prevS = y.semanas[prevL];
+  html += `<h2 class="py-h"><span class="n">${nh()}</span>La semana: ${B.length} experiencias por día</h2><p class="py-sub">Con las ideas de todos sus proyectos, que se trabajan a la vez. Cada idea va al día en que tienen el espacio que le calza por su lenguaje. Se prepara el espacio: el ambiente es el tercer educador.</p>`;
+  if (sinEsp) html += `<div class="note yellow small noprint" style="margin-bottom:10px">Marquen primero sus espacios de cada día (paso ${nEsp}): sin eso, todas las experiencias quedan en su sala.</div>`;
+  html += `<div class="row noprint" style="gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px"><button class="btn btn-primary" data-pya="ordenar">${hayAg ? 'Completar las experiencias vacías' : 'Ordenar la semana'}</button>${hayAg ? '<a class="link small" data-pya="ag-vaciar">Ordenar de nuevo toda la semana</a>' : ''}<span class="tiny">${pl(ideas.length, 'idea', 'ideas')} de ${pl(new Set(ideas.map(i => i.proy)).size, 'proyecto', 'proyectos')}</span></div>`;
+  if (!hayAg && prevS && pySemTiene(prevS)) html += `<div class="note small noprint" style="margin-bottom:10px">¿Parten de la semana pasada? <a class="link" data-pya="ag-copiar">Copiarla y ajustarla</a></div>`;
+  html += PY_DIAS.map(([d, D], di) => `<div class="card py-day"><h3>${D} <span class="tiny">${esc(pyDM(pyMas(l, di)))}</span></h3><p class="tiny" style="margin:2px 0 0">Espacios: ${esc([pySalaNombre()].concat(pyEspDia(s, d).map(e => e.nombre)).join(' · '))}</p>
+      ${B.map(([b, Bn]) => { const k = d + '-' + b, arr = s.agenda[k] || []; return `<div class="py-bl"><div class="py-bl-t">${Bn}</div>${arr.map((x, i) => pyRow(l, k, i, x, dlPreg, ctx)).join('') || '<p class="tiny" style="margin:4px 0">Sin experiencia todavía.</p>'}<a class="link small noprint" data-pya="ag-add" data-k="${k}">+ ${arr.length ? 'Otro espacio a la vez' : 'Agregar a mano'}</a></div>`; }).join('')}</div>`).join('');
+  html += pyIdeasLista(l, s, ideas, B);
+  html += `<label class="py-fl" for="py-notas" style="margin-top:14px">Notas de la semana</label>${pyCampo(['semanas', l, 'notas'], s.notas || '', {id:'py-notas', area:true, rows:3, aria:'Notas de la semana'})}`;
+
+  /* 5. mi aula/atelier con intención */
+  html += `<h2 class="py-h"><span class="n">${nh()}</span>Mi aula/atelier con intención</h2><p class="py-sub">Cada rincón o zona de su sala, con su lenguaje y sus materiales. Se nombran una vez: la semana siguiente vienen puestos.</p>
     <div class="note yellow small" style="margin-bottom:10px">¿Estoy intencionando mucho que vaya a este resultado? Menos es más: pocos materiales bien elegidos. El espacio es el que pregunta.</div>`;
   html += s.rincones.map((x, i) => {
     const base = ['semanas', l, 'rincones', i];
@@ -3620,47 +3824,37 @@ function pyTabSemana(){
   }).join('');
   html += `<button class="btn btn-ghost noprint" style="margin-top:10px" data-pya="rinc-add">+ Agregar rincón o zona</button>`;
 
-  /* 4. la agenda (Agenda semanal) */
-  const n4 = conQ.length ? 4 : 3;
-  const hayAg = PY_DIAS.some(([d]) => PY_BLOQ.some(([b]) => s.agenda[d + '-' + b].length));
-  const prevS = y.semanas[prevL];
-  html += `<h2 class="py-h"><span class="n">${n4}</span>La agenda de la semana</h2><p class="py-sub">Mañana y tarde de cada día: qué propones, dónde, con qué materiales y quién acompaña. Se prepara el espacio: el ambiente es el tercer educador.</p>`;
-  if (!hayAg && prevS && pySemTiene(prevS)) html += `<div class="note small noprint" style="margin-bottom:10px">¿Partes de la agenda de la semana pasada? <a class="link" data-pya="ag-copiar">Copiarla y ajustarla</a></div>`;
-  html += PY_DIAS.map(([d, D], di) => `<div class="card py-day"><h3>${D} <span class="tiny">${esc(pyDM(pyMas(l, di)))}</span></h3>
-      ${PY_BLOQ.map(([b, B]) => { const k = d + '-' + b, arr = s.agenda[k]; return `<div class="py-bl"><div class="py-bl-t">${B}</div>${arr.map((x, i) => pyRow(l, k, i, x, dlPreg)).join('') || '<p class="tiny" style="margin:4px 0">Sin propuesta todavía.</p>'}<a class="link small noprint" data-pya="ag-add" data-k="${k}">+ ${arr.length ? 'Otro espacio a la vez' : 'Agregar propuesta'}</a></div>`; }).join('')}</div>`).join('');
-  html += `<label class="py-fl" for="py-notas" style="margin-top:14px">Notas de la semana</label>${pyCampo(['semanas', l, 'notas'], s.notas || '', {id:'py-notas', area:true, rows:3, aria:'Notas de la semana'})}`;
-
-  /* 5. lo que hay que preparar -> Tareas */
-  html += `<h2 class="py-h"><span class="n">${n4 + 1}</span>Lo que hay que preparar</h2><p class="py-sub">Una cosa por línea (conseguir materiales, armar un rincón). Pasan a Tareas con fecha del viernes anterior.</p>
+  /* 6. lo que hay que preparar -> Tareas */
+  html += `<h2 class="py-h"><span class="n">${nh()}</span>Lo que hay que preparar</h2><p class="py-sub">Una cosa por línea (conseguir materiales, armar un rincón). Pasan a Tareas con fecha del viernes anterior.</p>
     ${pyCampo(['semanas', l, 'preparar'], s.preparar || '', {id:'py-prep', area:true, rows:3, ph:'Ej.: conseguir celofanes de colores\nArmar el rincón de la luz', aria:'Lo que hay que preparar'})}
     <div class="row noprint" style="margin-top:8px;gap:10px;flex-wrap:wrap"><button class="btn btn-ghost" data-pya="tareas">Pasar a Tareas</button>${s.tareasHechas.length ? `<span class="tiny">Ya pasaste ${pl(s.tareasHechas.length, 'tarea', 'tareas')} de esta semana.</span>` : ''}</div>`;
 
-  /* 6. la hoja para la sala */
-  html += `<h2 class="py-h"><span class="n">${n4 + 2}</span>La hoja para la sala</h2><p class="py-sub">Igual a la Agenda semanal de Dani, con las preguntas, los lenguajes y los rincones al final. Para pegarla en la sala y que todo el equipo sepa qué pregunta se está investigando.</p>
+  /* 7. la hoja para la sala */
+  html += `<h2 class="py-h"><span class="n">${nh()}</span>La hoja para la sala</h2><p class="py-sub">Igual a la Agenda semanal de Dani, con las experiencias de cada día, y al final las preguntas, los lenguajes y los rincones. Para pegarla en la sala y que todo el equipo sepa qué pregunta se está investigando.</p>
     <div class="row noprint" style="gap:10px;flex-wrap:wrap"><button class="btn btn-primary" data-pya="imprimir">Imprimir o guardar en PDF</button><button class="btn btn-ghost" data-pya="ver">${st.ver ? 'Ocultar la hoja' : 'Ver la hoja'}</button></div>
     ${st.ver ? `<div class="py-prev">${pyHoja(l)}</div>` : ''}
     <div class="row noprint" style="margin-top:18px;gap:10px;flex-wrap:wrap">${iw >= 0 && iw < ws.length - 1 ? `<button class="btn btn-ghost" data-pya="reunion-de" data-v="${l}">Al terminar la semana: Reunión semanal</button>` : `<button class="btn btn-ghost" data-pya="reunion-de" data-v="${l}">Reunión de cierre</button>`}</div>`;
 
   html += `<datalist id="${dlPreg}">${conQ.map(x => `<option value="${esc(x.q.texto)}">`).join('')}${s.rincones.filter(x => conTexto(x.pregunta)).map(x => `<option value="${esc(x.pregunta)}">`).join('')}</datalist>
-    <datalist id="py-dl-donde">${[...new Set(s.rincones.map(x => nombreLimpio(x.nombre)).filter(Boolean).concat(PY_DONDE))].map(t => `<option value="${esc(t)}">`).join('')}</datalist>
     <datalist id="py-dl-leng">${LENG12.map(t => `<option value="${esc(t)}">`).join('')}</datalist>`;
   return html;
 }
 
 /* la hoja imprimible: el formato de la plantilla Agenda semanal (2 días por hoja), y al final preguntas, lenguajes y rincones */
+const pyHojaProp = r => { const pr = r.proy ? proyecto(r.proy) : null; return (pr ? `<b>${esc(pr.pilar ? 'Pilar · ' + pyPilarCorto(pr.id) : pr.hilo)}</b>${r.leng ? ' · ' + esc(LENG_CORTO(r.leng)) : ''}${conTexto(r.preg) ? '<br><i>' + esc(r.preg) + '</i>' : ''}${conTexto(r.prop) ? '<br>' : ''}` : '') + esc(r.prop || ''); };
 function pyHoja(l){
   const y = pyP(), s = pySem(l), p = y.periodo, sala = p.sala || pyGrupoNombre();
   const head = `<div class="hoja-h"><div class="hoja-brand"><b>Atelier Reggio</b><br>de Tu Educadora Amiga</div><b>AGENDA SEMANAL</b></div>
     <div class="hoja-meta"><div>Sala / sección<span>${esc(sala)}</span></div><div>Semana del<span>${esc(pyDM(l))}</span></div><div>al<span>${esc(pyDM(pyMas(l, 4)))}</span></div><div>Educadora/s<span>${esc(p.educadoras || '')}</span></div></div>`;
   const pie = t => `<div class="hoja-pie"><span>Atelier Reggio · ${esc(p.nombre || '')}</span><span>${t}</span></div>`;
   const filas = (d, D) => {
-    const bl = PY_BLOQ.map(([b, B]) => { const arr = s.agenda[d + '-' + b].filter(x => [x.prop, x.donde, x.mat, x.edu, x.n].some(conTexto) || x.obs); const n = Math.max(arr.length, 3); return {B, arr, n}; });
+    const bl = pyBloq(s).map(([b, B]) => { const arr = (s.agenda[d + '-' + b] || []).filter(x => [x.prop, x.donde, x.mat, x.edu, x.n].some(conTexto) || x.obs || x.proy); const n = Math.max(arr.length, 2); return {B:B.replace('Experiencia', 'Exp.'), arr, n}; });
     const tot = bl.reduce((a, x) => a + x.n, 0);
     let out = '';
     bl.forEach((x, bi) => {
       for (let i = 0; i < x.n; i++) {
         const r = x.arr[i], obs = r && r.obs ? `<div class="hoja-obs">Observamos${conTexto(r.quien) ? ': ' + esc(r.quien) : ''}${conTexto(r.grupo) ? ' · ' + esc(r.grupo) : ''}${conTexto(r.rato) ? ' · ' + esc(r.rato) : ''}${conTexto(r.fotos) ? ' · fotos: ' + esc(r.fotos) : ''}${conTexto(r.foco) ? '<br>Foco: ' + esc(r.foco) : ''}</div>` : '';
-        out += `<tr>${bi === 0 && i === 0 ? `<td class="dia" rowspan="${tot}"><span>${D}</span></td>` : ''}${i === 0 ? `<td class="bl" rowspan="${x.n}"><span>${x.B}</span></td>` : ''}<td>${r ? esc(r.prop || '') + obs : ''}</td><td>${r ? esc(r.donde || '') : ''}</td><td>${r ? esc(r.mat || '') : ''}</td><td>${r ? esc([r.edu, conTexto(r.n) ? r.n + ' niños/as' : ''].filter(conTexto).join(' · ')) : ''}</td></tr>`;
+        out += `<tr>${bi === 0 && i === 0 ? `<td class="dia" rowspan="${tot}"><span>${D}</span></td>` : ''}${i === 0 ? `<td class="bl" rowspan="${x.n}"><span>${x.B}</span></td>` : ''}<td>${r ? pyHojaProp(r) + obs : ''}</td><td>${r ? esc(r.donde || '') : ''}</td><td>${r ? esc(r.mat || '') : ''}</td><td>${r ? esc([r.edu, conTexto(r.n) ? r.n + ' niños/as' : ''].filter(conTexto).join(' · ')) : ''}</td></tr>`;
       }
     });
     return out;
@@ -3669,7 +3863,7 @@ function pyHoja(l){
   const pregs = pyPregsSemana(l);
   const pag4 = `<div class="hoja-page">${head}
     <div class="hoja-sec">Preguntas de la semana y lenguajes</div>
-    ${pregs.length ? pregs.map(({p: pr, q}) => { const m = s.leng[pr.id] || {}; const ls = Object.keys(m); return `<div class="hoja-q"><b>${esc(pr.hilo)}:</b> <i>${esc(q.texto)}</i>${ls.length ? `<ul>${ls.map(lg => `<li><b>${esc(lg)}:</b> ${esc(m[lg] || '')}</li>`).join('')}</ul>` : ''}</div>`; }).join('') : '<p class="hoja-vacio">Sin proyecto todavía: semana de propuestas abiertas para observar.</p>'}
+    ${pregs.length ? pregs.map(({p: pr, q}) => { const m = pyLengSem(l, pr); const ls = Object.keys(m); return `<div class="hoja-q"><b>${esc(pr.hilo)}:</b> <i>${esc(q.texto)}</i>${ls.length ? `<ul>${ls.map(lg => `<li><b>${esc(lg)}:</b> ${esc(m[lg] || '')}</li>`).join('')}</ul>` : ''}</div>`; }).join('') : '<p class="hoja-vacio">Sin proyecto todavía: semana de propuestas abiertas para observar.</p>'}
     <div class="hoja-sec">Mi aula/atelier con intención</div>
     ${s.rincones.length ? `<table><thead><tr><th>Rincón / zona</th><th>Lenguaje que trabaja</th><th>Materiales elegidos y por qué</th><th>¿Qué pregunta hace este rincón?</th></tr></thead><tbody>${s.rincones.map(x => `<tr><td>${esc(x.nombre || '')}</td><td>${esc(x.lenguaje || '')}</td><td>${esc(x.materiales || '')}</td><td>${esc(x.pregunta || '')}</td></tr>`).join('')}</tbody></table>` : '<p class="hoja-vacio">Sin rincones anotados.</p>'}
     ${pie('La infancia no se acelera. Se honra.')}</div>`;
@@ -3708,9 +3902,11 @@ function pyTabReunion(){
 
 /* ---------- la pantalla ---------- */
 SCREENS.proyectar = () => {
+  { const r0 = pyRaiz(); if (r0.grupos.some(g => g.id === MI_GRUPO) && r0.cur !== MI_GRUPO) { r0.cur = MI_GRUPO; pyEstado().sem = ''; } }
   const y = pyP(), st = pyEstado(), p = y.periodo, ws = pySemanas(), l = pySemActual(), corto = pyCorto();
+  if (!PY_TABS.some(([k]) => k === st.tab)) st.tab = 'semana';
   let html = `<div class="eyebrow">Proyectar</div><h1 class="h1">Proyectar la semana</h1>
-    <p class="lead">De lo que observaste a los proyectos, y de los proyectos a la semana que viene: con las plantillas de Progettazione de Dani.</p>`;
+    <p class="lead">De sus proyectos a la semana que viene: las ideas de cada proyecto, en los espacios que tienen cada día. Con las plantillas de Progettazione de Dani.</p>`;
   if (isDir()) html += `<div class="note yellow small" style="margin-bottom:12px">Así ve la directora lo que proyecta cada grupo: lo ve y lo comenta, no lo edita. En la maqueta se puede tocar para probar.</div>`;
   const raiz = pyRaiz();
   html += `<div class="row noprint py-grupos" role="tablist" aria-label="Grupo" style="gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px"><span class="small muted">Grupo:</span>${raiz.grupos.map(g => `<span class="chip ${g.id === raiz.cur ? 'on' : ''}" role="tab" aria-selected="${g.id === raiz.cur}" data-pya="grupo" data-v="${esc(g.id)}">${esc(g.nombre)}${g.edades ? ` <small>${esc(g.edades)}</small>` : ''}</span>`).join('')}<span class="tiny">Cada grupo tiene su semana, su reunión y sus proyectos.</span></div>`;
@@ -3723,7 +3919,7 @@ SCREENS.proyectar = () => {
       <p class="tiny" style="margin-top:8px">${pyConPilares() ? 'Taller de Verano: se proyecta desde la primera semana con los 3 pilares de Bianca Stella.' : corto ? 'Periodo corto (como el Taller de Verano): la primera semana se observa y después se escoge.' : 'Año escolar: el primer mes se observa y después se escogen los proyectos.'}</p>` : ''}</div>`;
   html += `<div class="py-tabs noprint" role="tablist">${PY_TABS.map(([k, t]) => `<button role="tab" aria-selected="${st.tab === k}" class="${st.tab === k ? 'on' : ''}" data-pya="tab" data-v="${k}">${t}</button>`).join('')}</div>`;
   if ((st.tab === 'semana' || st.tab === 'reunion') && ws.length) html += `<div class="py-weeks noprint">${ws.map((w, i) => { const sw = y.semanas[w]; return `<span class="chip ${w === l ? 'on' : ''}" data-pya="sem" data-v="${w}">Semana ${i + 1} <small>${esc(pyCorta(w))} al ${esc(pyCorta(pyMas(w, 4)))}</small>${sw && pySemTiene(sw) ? ' ·' : ''}</span>`; }).join('')}</div>`;
-  html += st.tab === 'proyectos' ? pyTabProyectos() : st.tab === 'semana' ? pyTabSemana() : st.tab === 'reunion' ? pyTabReunion() : pyTabObservar();
+  html += st.tab === 'reunion' ? pyTabReunion() : pyTabSemana();
   if (st.tab === 'semana' && l) html += `<div class="py-print">${pyHoja(l)}</div>`;
   return html;
 };
@@ -3734,10 +3930,11 @@ function pyHoyCard(){
   let det = '';
   if (ws.includes(l)) {
     const s = y.semanas[l], di = ((pyD(hoy).getDay() + 6) % 7);
-    const hoyAg = s && di < 5 ? PY_BLOQ.flatMap(([b, B]) => ((s.agenda || {})[PY_DIAS[di][0] + '-' + b] || []).filter(x => conTexto(x.prop)).map(x => B + ': ' + x.prop + (conTexto(x.donde) ? ' (' + x.donde + ')' : ''))) : [];
+    if (s) pyMigSem(s);
+    const hoyAg = s && di < 5 ? pyBloq(s).flatMap(([b, B]) => ((s.agenda || {})[PY_DIAS[di][0] + '-' + b] || []).filter(x => x && (conTexto(x.prop) || x.proy)).map(x => B + ': ' + pyFilaCorta(x) + (conTexto(x.donde) ? ' (' + x.donde + ')' : ''))) : [];
     det = hoyAg.length ? 'Hoy: ' + hoyAg.join(' · ') : 'Semana ' + (ws.indexOf(l) + 1) + ' de ' + ws.length + (s && pySemTiene(s) ? '' : ': todavía sin proyectar');
-  } else if (ws.length && ws[0] > hoy) det = 'Parte el ' + pyDia(y.periodo.inicio) + '. ' + (pyConPilares() ? 'Se proyecta con los 3 pilares de Bianca Stella.' : 'La primera semana se observa.');
-  else det = 'Lo que te mostró tu grupo, tus proyectos y la agenda de la semana.';
+  } else if (ws.length && ws[0] > hoy) det = 'Parte el ' + pyDia(y.periodo.inicio) + '. ' + (pyConPilares() ? 'Se proyecta con sus proyectos y los 3 pilares de Bianca Stella.' : 'Se proyecta con sus proyectos.');
+  else det = 'Sus proyectos, en las experiencias de cada día.';
   return `<div class="card click py-hoy" data-go="proyectar"><div class="row" style="gap:12px;align-items:flex-start"><div class="why-ico">${I.agenda}</div><div style="flex:1;min-width:0"><div class="eyebrow">Proyectar la semana · ${esc(y.periodo.nombre || '')} · ${esc(pyGrupoNombre())}</div><p class="small" style="margin-top:2px">${esc(det)}</p></div></div></div>`;
 }
 function pyFocoReg(pSel, fecha){
@@ -3775,7 +3972,12 @@ document.addEventListener('click', e => {
   if (act === 'periodo') { st.editPeriodo = !st.editPeriodo; st.obs = null; return keepScroll(); }
   if (act === 'obs-todo') { st.obs = {desde:'', hasta:''}; return keepScroll(); }
   if (act === 'guardar-cierre') { const r = pyRangoObs(), c = pyCierre(r.desde, r.hasta); y.cierres.push({fecha:hoyISO(), desde:r.desde || (c.regs.length ? c.regs.map(fechaClave).sort()[0] : ''), hasta:r.hasta || hoyISO(), items:c.items.map(x => ({t:x.t, ninos:x.ninos.size, dias:x.dias.size, estado:x.estado}))}); save(); keepScroll(); toast('Resumen guardado'); return; }
-  if (act === 'proy') { const i = y.proyectos.indexOf(a.dataset.p); i >= 0 ? y.proyectos.splice(i, 1) : y.proyectos.push(a.dataset.p); save(); return keepScroll(); }
+  if (act === 'proy') { const id = a.dataset.p; y.fuera = Array.isArray(y.fuera) ? y.fuera : []; const i = y.fuera.indexOf(id); if (i >= 0) { y.fuera.splice(i, 1); if (!y.proyectos.includes(id)) y.proyectos.push(id); } else { y.fuera.push(id); const j = y.proyectos.indexOf(id); if (j >= 0) y.proyectos.splice(j, 1); } save(); return keepScroll(); }
+  /* los espacios del centro */
+  if (act === 'exps') { const c = pyCentroCfg(), n = +v; if ([2, 3, 4].includes(n)) { c.exps = n; st.centroAbierto = true; save(); } return keepScroll(); }
+  if (act === 'esp-add') { const c = pyCentroCfg(); c.espacios.push({id:'e' + Date.now().toString(36), tipo:v === 'atelier' ? 'atelier' : 'patio', nombre:'', lengs:[]}); st.centroAbierto = true; save(); keepScroll(); const ins = document.querySelectorAll('[data-pyc]'); if (ins.length) ins[ins.length - 1].focus(); return; }
+  if (act === 'esp-del') { const c = pyCentroCfg(), i = +a.dataset.i, x = c.espacios[i]; if (!x) return; c.espacios.splice(i, 1); st.centroAbierto = true; st.deshacer = {msg:'Quitaste ' + (conTexto(x.nombre) ? '«' + x.nombre + '»' : 'un espacio') + ' de los espacios del centro.', fn:() => c.espacios.splice(i, 0, x)}; save(); keepScroll(); toast('Quitado (arriba puedes deshacerlo)'); return; }
+  if (act === 'esp-leng') { const c = pyCentroCfg(), x = c.espacios[+a.dataset.i], lg = LENGUAJES[+a.dataset.l]; if (!x || !lg) return; x.lengs = Array.isArray(x.lengs) ? x.lengs : []; const j = x.lengs.indexOf(lg); j >= 0 ? x.lengs.splice(j, 1) : x.lengs.push(lg); st.centroAbierto = true; save(); return keepScroll(); }
   if (act === 'addq') return pyAgregarPregunta(a.dataset.p);
   if (act === 'nuevo') {
     const n = st.nuevo, hilo = nombreLimpio(n.hilo);
@@ -3787,17 +3989,20 @@ document.addEventListener('click', e => {
   if (!l) return;
   const s = pySem(l);
   if (act === 'copiar-claude') { const el = document.getElementById('py-info'); if (el) s.info = el.value; save(); return pyCopiar(pyTextoClaude(l, s)); }
+  if (act === 'ordenar') { const antes = JSON.parse(JSON.stringify(s.agenda)), n = pyOrdenar(l); if (n) { st.deshacer = {msg:'Ordené ' + pl(n, 'experiencia', 'experiencias') + ' en la semana.', fn:() => { s.agenda = antes; }}; save(); keepScroll(); toast('Listo: ' + pl(n, 'experiencia', 'experiencias') + '. Revísenlas y ajústenlas'); } else if (pyIdeasSemana(l).length) toast('No quedan experiencias vacías'); return; }
+  if (act === 'ag-vaciar') { if (!pyIdeasSemana(l).length) { toast('Primero, los lenguajes de sus proyectos: de ahí salen las ideas'); return; } const antes = JSON.parse(JSON.stringify(s.agenda)); PY_DIAS.forEach(([d]) => pyBloq(s).forEach(([b]) => { s.agenda[d + '-' + b] = []; })); const n = pyOrdenar(l); st.deshacer = {msg:'Ordené de nuevo toda la semana.', fn:() => { s.agenda = antes; }}; save(); keepScroll(); toast('Ordenada de nuevo: ' + pl(n, 'experiencia', 'experiencias')); return; }
   if (act === 'idea-rinc' || act === 'idea-ag' || act === 'idea-ag-k') {
-    const x = PY_IDEAS.find(i => i.id === a.dataset.id); if (!x) return;
-    if (act === 'idea-rinc') { if (s.rincones.some(r => normTxt(r.nombre) === normTxt(x.t))) { toast('Ya está en tus rincones'); return; } s.rincones.push({nombre:x.t, lenguaje:x.leng, materiales:x.mat, pregunta:x.preg}); save(); keepScroll(); toast('Quedó en tus rincones: ajústalo más abajo'); return; }
-    if (act === 'idea-ag') { st.ideaAg = st.ideaAg === x.id ? null : x.id; return keepScroll(); }
+    const x = pyIdeasSemana(l).find(i => i.key === a.dataset.id); if (!x) return;
+    st.ideasAbierto = true;
+    if (act === 'idea-rinc') { if (s.rincones.some(r => normTxt(r.nombre) === normTxt(x.prop))) { toast('Ya está en tus rincones'); return; } s.rincones.push({nombre:x.prop, lenguaje:x.leng, materiales:x.mat, pregunta:x.preg}); save(); keepScroll(); toast('Quedó en tus rincones: ajústalo más abajo'); return; }
+    if (act === 'idea-ag') { st.ideaAg = st.ideaAg === x.key ? null : x.key; return keepScroll(); }
     const k = a.dataset.k; if (!s.agenda[k]) return;
-    s.agenda[k].push({prop:x.t + ': ' + x.preg, donde:x.donde, mat:x.mat, edu:pyP().periodo.educadoras || '', n:'', obs:false}); st.ideaAg = null; save(); keepScroll();
-    const D = (PY_DIAS.find(([d]) => d === k.split('-')[0]) || [])[1] || '', B = (PY_BLOQ.find(([b]) => b === k.split('-')[1]) || [])[1] || '';
-    toast('Quedó el ' + D.toLowerCase() + ' en la ' + B.toLowerCase()); return;
+    s.agenda[k] = s.agenda[k].filter(pyLleno).concat([pyFilaIdea(l, k, x)]); st.ideaAg = null; save(); keepScroll();
+    const D = (PY_DIAS.find(([d]) => d === k.split('-')[0]) || [])[1] || '';
+    toast('Quedó el ' + D.toLowerCase() + ' en la experiencia ' + k.split('-')[1].slice(1)); return;
   }
   if (act === 'leng') {
-    const pid = a.dataset.p, lg = LENG12[+a.dataset.l]; if (!lg) return;
+    const pid = a.dataset.p, lg = a.dataset.c || LENG12[+a.dataset.l]; if (!lg) return;
     const m = s.leng[pid] = s.leng[pid] && typeof s.leng[pid] === 'object' ? s.leng[pid] : {};
     if (Object.prototype.hasOwnProperty.call(m, lg)) { const t = m[lg]; delete m[lg]; if (conTexto(t)) st.deshacer = {msg:'Sacaste ' + LENG_CORTO(lg) + ' y lo que habías escrito.', fn:() => { m[lg] = t; }}; }
     else m[lg] = '';
@@ -3820,6 +4025,7 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => {
   if (state.screen !== 'proyectar') return;
   const t = e.target;
+  if (t.dataset && t.dataset.pyc != null) { const x = pyCentroCfg().espacios[+t.dataset.pyc]; if (x) { x.nombre = t.value; save(); } return; }
   if (t.dataset && t.dataset.py) { let path; try { path = JSON.parse(t.dataset.py); } catch (err) { return; } pySet(path, t.value); save(); return; }
   if (t.dataset && t.dataset.pyn) { pyEstado().nuevo[t.dataset.pyn] = t.value; return; }
   if (t.dataset && t.dataset.pyq) { pyEstado().q[t.dataset.pyq] = t.value; return; }
@@ -3828,6 +4034,11 @@ document.addEventListener('change', e => {
   if (state.screen !== 'proyectar') return;
   const t = e.target, st = pyEstado();
   if (t.dataset && t.dataset.pyr) { const r = pyRangoObs(); r[t.dataset.pyr] = t.value; return keepScroll(); }
+  if (t.dataset && t.dataset.pyesp) { const l = pySemActual(); if (!l) return; const s = pySem(l), d = t.dataset.pyesp, arr = s.esp[d] = Array.isArray(s.esp[d]) ? s.esp[d] : [], j = arr.indexOf(t.value); if (t.checked && j < 0) arr.push(t.value); if (!t.checked && j >= 0) arr.splice(j, 1); save(); return keepScroll(); }
+  if (t.dataset && t.dataset.pydonde) { const l = pySemActual(); if (!l) return; const [k, i] = t.dataset.pydonde.split('|'), x = (pySem(l).agenda[k] || [])[+i]; if (!x) return; x.donde = t.value; save(); return keepScroll(); }
+  if (t.dataset && t.dataset.pyidea) { const l = pySemActual(); if (!l || !t.value) return; const [k, i] = t.dataset.pyidea.split('|'), arr = pySem(l).agenda[k] || [], x = arr[+i], z = pyIdeasSemana(l).find(q => q.key === t.value); if (!x || !z) return; arr[+i] = pyFilaIdea(l, k, z, x); save(); keepScroll(); toast('Listo: ' + pyIdeaNombre(z)); return; }
+  if (t.dataset && t.dataset.pyct != null) { const x = pyCentroCfg().espacios[+t.dataset.pyct]; if (!x) return; x.tipo = t.value === 'atelier' ? 'atelier' : 'patio'; st.centroAbierto = true; save(); return keepScroll(); }
+  if (t.dataset && t.dataset.pyc != null) { st.centroAbierto = true; return keepScroll(); }
   if (t.dataset && t.dataset.pysel) {
     const l = pySemActual(), p = proyecto(t.dataset.pysel); if (!l || !p) return;
     const q = pyPreg(l, p);
@@ -3851,6 +4062,8 @@ document.addEventListener('keydown', e => {
   if (t.dataset && t.dataset.pyq) { e.preventDefault(); pyAgregarPregunta(t.dataset.pyq); }
 });
 window.addEventListener('afterprint', () => document.body.classList.remove('print-agenda'));
+/* recordar si los desplegables de la semana quedaron abiertos */
+document.addEventListener('toggle', e => { const t = e.target; if (state.screen !== 'proyectar' || !t || !t.classList) return; if (t.classList.contains('py-centro')) pyEstado().centroAbierto = t.open; if (t.classList.contains('py-ideas-d')) pyEstado().ideasAbierto = t.open; }, true);
 
 
 document.addEventListener('change', e => {
