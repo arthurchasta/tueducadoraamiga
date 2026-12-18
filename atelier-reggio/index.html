@@ -726,6 +726,11 @@ hr.soft{border:none;border-top:1px solid var(--border);margin:14px 0}
 .py-grupos .chip small{font-weight:500;opacity:.8;margin-left:2px}
 .grpsel{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--moss);margin-left:auto;margin-right:12px}
 .grpsel select{border:1px solid #d9d4c5;border-radius:999px;padding:6px 10px;background:#fff;font:inherit;color:var(--ink,#2b2b2b);max-width:210px}
+.otrapest{position:fixed;inset:0;z-index:90;background:rgba(45,41,38,.55);display:flex;align-items:center;justify-content:center;padding:20px}
+.otrapest-c{background:var(--cream);border-radius:18px;max-width:420px;padding:22px 20px;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+.otrapest-c h3{margin:0 0 8px;font-size:18px}
+.otrapest-c p{margin:0 0 10px;line-height:1.45}
+.otrapest-c button{margin-top:6px;width:100%}
 </style>
 </head>
 <body>
@@ -943,7 +948,18 @@ function ejemplosRegistros(){
   ];
 }
 /* los registros de ejemplo nunca se guardan: viven solo en memoria, así no se mezclan con los de la educadora */
-function save(){ try{ localStorage.setItem(LS, JSON.stringify(Object.assign({}, db, {registros:(db.registros || []).filter(r => !(r && r.ejemplo))}))); }catch(e){} }
+let OTRA_PESTANA = false;
+function avisoOtraPestana(){
+  if (document.getElementById('otrapest')) return;
+  const d = document.createElement('div'); d.id = 'otrapest'; d.className = 'otrapest noprint'; d.setAttribute('role', 'alertdialog');
+  d.innerHTML = '<div class="otrapest-c"><h3>Atelier Reggio está abierto en otra pestaña</h3>'
+    + '<p>En la otra pestaña se acaban de guardar cambios. Para no borrarlos, esta pestaña ya no guarda nada.</p>'
+    + '<p>Trabajen en una sola pestaña. Si quieren seguir en esta, recárguenla: se trae todo lo que se guardó en la otra.</p>'
+    + '<button class="btn btn-primary btn-block" type="button" onclick="location.reload()">Recargar esta pestaña</button></div>';
+  document.body.appendChild(d);
+}
+window.addEventListener('storage', e => { if (e.storageArea === localStorage && (e.key === LS || e.key === null)) { OTRA_PESTANA = true; avisoOtraPestana(); } });
+function save(){ if (OTRA_PESTANA) { avisoOtraPestana(); return; } try{ localStorage.setItem(LS, JSON.stringify(Object.assign({}, db, {registros:(db.registros || []).filter(r => !(r && r.ejemplo))}))); }catch(e){} }
 
 function nuevoVacio(pre){ return {ninos: pre ? [pre] : [], fijo: !!pre, abierto: pre || null, porNino:{}, nucleos:[], ofreci:'', extraInt:[]}; }
 function comVacio(id){ return {nino:id || null, campos:{}, id:null, msg:null, edited:false}; }
