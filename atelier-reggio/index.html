@@ -1079,7 +1079,7 @@ function go(screen, params){
 function render(){
   renderNav();
   const fn = SCREENS[state.screen] || SCREENS.hoy;
-  document.getElementById('main').innerHTML = (state.aviso ? `<div class="note yellow aviso noprint" role="status">${esc(state.aviso)}</div>` : '') + fn() + `<div class="foot noprint"><p class="reggio-note">Una mirada inspirada en la filosofía de Reggio Emilia. No es un programa oficial de Reggio Children.</p>Maqueta para conversar · datos inventados · <a data-act="reset">reiniciar la maqueta</a></div>`;
+  document.getElementById('main').innerHTML = (state.aviso ? `<div class="note yellow aviso noprint" role="status">${esc(state.aviso)}</div>` : '') + fn() + `<div class="foot noprint"><p class="reggio-note">Una mirada inspirada en la filosofía de Reggio Emilia. No es un programa oficial de Reggio Children.</p>Maqueta para conversar</div>`;
   if (state.screen === 'documentar') { const c = document.getElementById('chatend'); if (c && state.doc && state.doc.step > 0) c.scrollIntoView({block:'end'}); }
 }
 
