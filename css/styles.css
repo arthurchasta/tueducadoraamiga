@@ -762,6 +762,9 @@ a.card--event:hover .card-event-cta {
    LEAD MAGNET FORM — casillas casa/aula
    ============================================ */
 .lm-form { display: flex; flex-direction: column; gap: 9px; text-align: left; }
+/* display:flex le gana al atributo hidden: sin esto el formulario seguía a la vista
+   ("Enviando…") debajo del "¡Listo!" después de anotarse. */
+.lm-form[hidden] { display: none; }
 .lm-input {
   width: 100%;
   background: var(--color-cream);
