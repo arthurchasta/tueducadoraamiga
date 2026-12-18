@@ -2126,8 +2126,10 @@ function temasDelGrupo(g){
 }
 function bancoCard(b, ns){
   return `<div class="card" style="margin-bottom:12px"><div class="row" style="gap:8px;align-items:baseline;flex-wrap:wrap;margin-bottom:6px"><span class="chip acc static">${esc(b.titulo)}</span>${ns && ns.length ? `<span class="tiny">por ${esc(joinY(ordenar(ns.map(nombre => ({nombre}))).map(x => x.nombre)))}</span>` : ''}</div>
-    ${preguntasDe(b, MI_GRUPO).map(q => `<div style="padding:4px 0"><span class="quote" style="font-size:15px">${esc(q.q)}</span> <span class="tiny">· ${esc(q.l)}</span></div>`).join('')}</div>`;
+    ${preguntasDe(b, MI_GRUPO).map(q => `<div style="padding:4px 0"><span class="quote" style="font-size:15px">${esc(q.q)}</span> <span class="tiny">· ${esc(q.l)}</span></div>`).join('')}<div class="row noprint" style="margin-top:8px"><button class="btn btn-ghost" data-act="ideaproy" data-banco="1" data-v="${esc(b.titulo)}">Escoger este interés</button></div></div>`;
 }
+/* los intereses del banco, para escogerlos aunque todavía no estén en los registros */
+const bancoChips = ya => BANCO.filter(b => !(ya || []).some(t => normTxt(t) === normTxt(b.titulo))).map(b => `<button class="chip" data-act="ideaproy" data-banco="1" data-v="${esc(b.titulo)}">+ ${esc(b.titulo)}</button>`).join('');
 SCREENS.proyectos = () => {
   const g = MI_GRUPO, G = GRUPOS[g] || {nombre:g}, conPilares = G.centro === 'Bianca Stella';
   const mine = db.proyectos.filter(p => p.grupo === g || (p.pilar && conPilares));
@@ -2166,12 +2168,13 @@ SCREENS.proyectos = () => {
     ${!T.conInfo ? `<div class="note yellow">Todavía no hay registros ni informes en ${esc(G.nombre)}. Sube el informe de cada niño en su ficha (Diagnósticos y documentaciones › + Agregar) y registra: aquí van apareciendo sus intereses.</div>`
       : !T.temas.length && !T.otros.length ? `<p class="small muted">Todavía no se juntan temas: míralo niño por niño aquí abajo.</p>` : ''}
     ${T.sin.length && T.conInfo ? `<p class="small muted" style="margin:6px 0 4px">Sin registros ni informe todavía: ${esc(joinY(T.sin.map(n => n.nombre)))}.</p>` : ''}
+    <div class="card" style="margin:12px 0;background:var(--cream)"><h3 style="font-size:17px;margin:0 0 4px">Escoger un interés del banco</h3><p class="small muted" style="margin-bottom:10px">Hay intereses que aparecen todos los años, como el agua en el verano. Escógelo aunque todavía no esté en los registros: te lleva a armar el proyecto con sus preguntas${edadesDe(g) ? ' para ' + esc(edadesDe(g).txt) : ''}.</p><div class="chips">${bancoChips()}</div></div>
     ${info.con.length ? `<details class="card" style="margin-top:12px"><summary>Niño por niño (${info.con.length})</summary><div style="margin-top:10px">${info.con.map(x => `<div class="card" style="margin-bottom:10px"><div class="row" style="gap:10px;align-items:center">${avatar(x.n)}<div style="min-width:0"><a class="link" data-go="nino" data-nino="${x.n.id}"><b>${esc(x.n.nombre)}</b></a> <span class="tiny">${esc(edadDe(x.n))}</span></div></div>
       ${x.ints.length ? `<div class="tiny" style="font-weight:700;margin-top:10px">De sus registros</div><div class="chips" style="margin-top:4px">${x.ints.map(i => `<span class="chip acc static">${esc(i.t)} · ${i.n}</span>`).join('')}</div>` : ''}
       ${x.frases.length ? `<div class="tiny" style="font-weight:700;margin-top:10px">De su informe</div>${x.frases.map(f => `<p class="small" style="margin:4px 0">«${esc(f)}»</p>`).join('')}` : ''}</div>`).join('')}</div></details>` : ''}
     <div class="sec"><h2>Proyectos de ${esc(G.nombre)}</h2></div>
     ${mine.map(p => card(p, true)).join('') || `<p class="small muted">Todavía no hay proyectos en ${esc(G.nombre)}. Nacen de los intereses: <a class="link" data-go="delinteres">Del interés al proyecto</a>.</p>`}
-    <details class="card" style="margin-top:14px"><summary>Banco de preguntas${edadesDe(g) ? ' para ' + esc(edadesDe(g).txt) : ''}: otros intereses (${resto.length})</summary><p class="small muted" style="margin:8px 0 10px">¿Tus niños están con otro interés? Aquí hay preguntas para empezar. El banco lo arma Dani y va creciendo.</p>${resto.map(b => bancoCard(b)).join('')}</details>
+    <details class="card" style="margin-top:14px"><summary>Banco de preguntas${edadesDe(g) ? ' para ' + esc(edadesDe(g).txt) : ''}: otros intereses (${resto.length})</summary><p class="small muted" style="margin:8px 0 10px">¿Tus niños están con otro interés? Aquí hay preguntas para empezar: escoge el interés y arma el proyecto. El banco lo arma Dani y va creciendo.</p>${resto.map(b => bancoCard(b)).join('')}</details>
     <div class="note" style="margin-top:14px">Crear las experiencias queda para una etapa siguiente de la app.</div>`;
 };
 
@@ -2342,6 +2345,7 @@ function dipProps(){
   sinBanco.forEach(i => { const key = 'c:' + slug(i); props.push({key, banco:null, hilo:d.custom[key] || '', vistos:[i]}); });
   return props;
 }
+function dipPorque(vistos){ const b = (state.dip.delBanco || []).map(normTxt), vs = vistos.filter(t => !b.includes(normTxt(t))); return vs.length ? 'porque viste: ' + joinY(vs) : 'escogido del banco de preguntas'; }
 function dipElegidos(){ const d = state.dip; return dipProps().filter(p => d.elegidos.includes(p.key) && p.hilo.trim()); }
 function dipPreguntas(p){ return (p.banco ? preguntasDe(p.banco, MI_GRUPO) : []).concat((state.dip.otras[p.key] || []).map(q => ({q, own:true}))); }
 const dipRango = () => (GRUPOS[MI_GRUPO] || {}).edades ? {min:1, max:3, txt:'Elige entre 1 y 3 para el Taller de Verano, además de los 3 pilares: hay niños que vienen solo dos semanas.'} : {min:4, max:6, txt:'Elige entre 4 y 6 para el año: se trabajan a la vez.'};
@@ -2366,10 +2370,11 @@ function dipPaso1(){
   return `<h2 class="dip-h">1. Los intereses de tus niños</h2>
     <p class="small muted" style="margin-bottom:10px">${desdeRegs ? 'Los traje de tus registros y de los informes de tus niños, primero los que comparten más niños. Agrega los que falten y saca los que no.' : 'Todavía no hay intereses en tus registros ni en los informes de tus niños. Puedes escribir aquí los que observaste.'}</p>
     <div class="note" style="margin-bottom:12px">Los proyectos nacen de lo que observas. Si todavía no tienes registros, registra primero sin proyecto.${desdeRegs ? '' : ' <a class="link" data-act="dipregsin">Registrar sin proyecto</a>'}</div>
-    ${d.foco && d.intereses.some(t => normTxt(t) === normTxt(d.foco)) ? `<div class="note yellow small dip-foco-n" style="margin-bottom:12px">Partimos de <b>«${esc(d.foco)}»</b>, un interés de tus niños. Ya está marcado aquí abajo.</div>` : ''}
+    ${d.foco && d.intereses.some(t => normTxt(t) === normTxt(d.foco)) ? `<div class="note yellow small dip-foco-n" style="margin-bottom:12px">Partimos de <b>«${esc(d.foco)}»</b>, ${(d.delBanco || []).some(t => normTxt(t) === normTxt(d.foco)) ? 'escogido del banco de preguntas' : 'un interés de tus niños'}. Ya está marcado aquí abajo.</div>` : ''}
     <div class="card">
       <div class="chips">${d.intereses.map((t, i) => `<span class="chip static dip-int${d.foco && normTxt(t) === normTxt(d.foco) ? ' on dip-foco' : ''}">${d.foco && normTxt(t) === normTxt(d.foco) ? '✓ ' : ''}${esc(t)}${veces(t) ? ` <span class="dip-n">· ${pl(veces(t), 'niño', 'niños')}</span>` : ''}<button type="button" class="dip-x" data-act="dipquita" data-i="${i}" aria-label="Sacar «${esc(t)}»" title="Sacar">×</button></span>`).join('') || '<span class="small muted">Todavía ninguno.</span>'}</div>
       <div class="row dip-add"><input class="inp" id="dip-nuevo" placeholder="Agregar otro interés, ej.: el agua" value="${esc(d.nuevoInt)}" autocomplete="off"><button class="btn btn-ghost" data-act="dipagrega">Agregar</button></div>
+      ${bancoChips(d.intereses) ? `<div class="small" style="margin-top:14px;font-weight:600">O escoge del banco de preguntas</div><p class="tiny" style="margin:2px 0 6px">Para intereses que ya sabes que aparecen, como el agua en el verano.</p><div class="chips">${bancoChips(d.intereses)}</div>` : ''}
       ${porNino.length ? `<details style="margin-top:14px"><summary>Los intereses de cada niño o niña</summary><div style="margin-top:8px">${porNino.map(x => `<p class="small" style="margin:4px 0"><b>${esc(x.n.nombre)}:</b> ${esc(x.ints.map(i => i.t + ' (' + i.n + ')').join(', '))}</p>`).join('')}</div></details>` : ''}
     </div>`;
 }
@@ -2382,7 +2387,7 @@ function dipPaso2(){
     ${dipCuenta(n)}
     ${props.map(p => {
       const on = d.elegidos.includes(p.key);
-      if (p.banco) { const dup = ya.has(normTxt(p.hilo)); return `<label class="dip-opt ${on ? 'on' : ''} ${dup ? 'off' : ''}"><input type="checkbox" data-act="dipprop" value="${esc(p.key)}" ${on ? 'checked' : ''} ${dup ? 'disabled' : ''}><span><b>${esc(p.hilo)}</b><span class="tiny">${dup ? 'Ya es uno de tus proyectos' : 'porque viste: ' + esc(joinY(p.vistos))}</span></span></label>`; }
+      if (p.banco) { const dup = ya.has(normTxt(p.hilo)); return `<label class="dip-opt ${on ? 'on' : ''} ${dup ? 'off' : ''}"><input type="checkbox" data-act="dipprop" value="${esc(p.key)}" ${on ? 'checked' : ''} ${dup ? 'disabled' : ''}><span><b>${esc(p.hilo)}</b><span class="tiny">${dup ? 'Ya es uno de tus proyectos' : esc(dipPorque(p.vistos))}</span></span></label>`; }
       const i = p.vistos[0], vacio = !p.hilo.trim();
       return `<div class="dip-opt dip-own ${on ? 'on' : ''}"><input type="checkbox" data-act="dipprop" value="${esc(p.key)}" ${on ? 'checked' : ''} ${vacio ? 'disabled' : ''} aria-label="Elegir este proyecto"><div style="flex:1;min-width:0">
         <p class="small">Para «${esc(i)}» todavía no tengo ejemplos: escribe tú el nombre del proyecto, en infinitivo</p>
@@ -2398,7 +2403,7 @@ function dipPaso3(){
     ${notaEdad()}
     ${dipElegidos().map(p => {
       const qs = dipPreguntas(p), sel = d.sel[p.key] || [], sk = slug(p.key);
-      return `<div class="card dip-proj"><div class="eyebrow">porque viste: ${esc(joinY(p.vistos))}</div><h3>${esc(p.hilo)}</h3>
+      return `<div class="card dip-proj"><div class="eyebrow">${esc(dipPorque(p.vistos))}</div><h3>${esc(p.hilo)}</h3>
         <div class="dip-count ${sel.length ? 'ok' : ''}">Elegiste ${sel.length} (hasta 10)</div>
         ${!qs.length ? '<p class="small muted">Para este proyecto todavía no tengo ejemplos: escribe tus preguntas abiertas.</p>' : ''}
         ${qs.map((x, i) => { const on = sel.includes(i); return `<label class="dip-q"><input type="checkbox" data-act="dipq" data-p="${esc(p.key)}" data-i="${i}" ${on ? 'checked' : ''}><span style="min-width:0"><span class="quote">${esc(x.q)}</span><span class="dip-meta">${x.l ? `<span class="chip static dip-tag">${esc(x.l)}</span>` : ''}${x.own ? '<span class="chip static acc dip-tag">Escrita por ti</span>' : ''}${x.por ? `<span class="tiny">Abierta porque ${esc(x.por)}</span>` : ''}</span></span></label>`; }).join('')}
@@ -3934,6 +3939,8 @@ document.addEventListener('click', e => {
     const v = nombreLimpio(a.dataset.v); if (!v) return;
     if (!state.dip) dipInit();
     const d = state.dip; d.paso = 1;
+    const igual = t => normTxt(t) === normTxt(v), yaEstaba = d.intereses.some(igual), eraBanco = (d.delBanco || []).some(igual);
+    d.delBanco = (d.delBanco || []).filter(t => !igual(t)); if (a.dataset.banco && (!yaEstaba || eraBanco)) d.delBanco.push(v);
     d.intereses = [v].concat(d.intereses.filter(t => normTxt(t) !== normTxt(v))); d.foco = v;
     return go('delinteres');
   }
