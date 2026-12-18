@@ -2125,7 +2125,7 @@ function temasDelGrupo(g){
 }
 function bancoCard(b, ns){
   return `<div class="card" style="margin-bottom:12px"><div class="row" style="gap:8px;align-items:baseline;flex-wrap:wrap;margin-bottom:6px"><span class="chip acc static">${esc(b.titulo)}</span>${ns && ns.length ? `<span class="tiny">por ${esc(joinY(ordenar(ns.map(nombre => ({nombre}))).map(x => x.nombre)))}</span>` : ''}</div>
-    ${b.preguntas.map(q => `<div style="padding:4px 0"><span class="quote" style="font-size:15px">${esc(q.q)}</span> <span class="tiny">· ${esc(q.l)}</span></div>`).join('')}</div>`;
+    ${preguntasDe(b, MI_GRUPO).map(q => `<div style="padding:4px 0"><span class="quote" style="font-size:15px">${esc(q.q)}</span> <span class="tiny">· ${esc(q.l)}</span></div>`).join('')}</div>`;
 }
 SCREENS.proyectos = () => {
   const g = MI_GRUPO, G = GRUPOS[g] || {nombre:g}, conPilares = G.centro === 'Bianca Stella';
@@ -2150,7 +2150,7 @@ SCREENS.proyectos = () => {
       <div style="height:6px;border-radius:3px;background:var(--green-soft);margin:8px 0 10px;overflow:hidden"><div style="height:100%;width:${pct}%;background:var(--green-deco)"></div></div>
       <div class="chips">${x.ns.map(n => `<a class="chip" data-go="nino" data-nino="${n.id}">${esc(n.nombre)} <span class="tiny">${esc(edadCorta(n))}</span></a>`).join('')}</div>
       <details style="margin-top:10px"><summary>De dónde sale (${x.ev.length})</summary><div style="margin-top:6px">${x.ev.map(e => `<p class="small" style="margin:5px 0"><b>${esc(e.n.nombre)}</b> · ${e.frase ? '«' + esc(e.frase) + '»' : 'en sus registros: ' + esc(e.reg) + (e.veces > 1 ? ' (' + e.veces + ' veces)' : '')}</p>`).join('')}</div></details>
-      ${b ? `<details style="margin-top:6px"><summary>Preguntas del banco para partir · ${esc(b.titulo)} (${b.preguntas.length})</summary><div style="margin-top:6px">${b.preguntas.map(q => `<div style="padding:4px 0"><span class="quote" style="font-size:15px">${esc(q.q)}</span> <span class="tiny">· ${esc(q.l)}</span></div>`).join('')}</div></details>` : ''}
+      ${b ? `<details style="margin-top:6px"><summary>Preguntas del banco para partir · ${esc(b.titulo)}${edadesDe(g) ? ' · ' + esc(edadesDe(g).txt) : ''} (${preguntasDe(b, g).length})</summary><div style="margin-top:6px">${preguntasDe(b, MI_GRUPO).map(q => `<div style="padding:4px 0"><span class="quote" style="font-size:15px">${esc(q.q)}</span> <span class="tiny">· ${esc(q.l)}</span></div>`).join('')}</div></details>` : ''}
       <div class="row noprint" style="margin-top:10px"><button class="btn btn-ghost" data-act="ideaproy" data-v="${esc(x.t.titulo)}">Armar un proyecto con esto</button></div>
     </div>`;
   };
@@ -2170,7 +2170,7 @@ SCREENS.proyectos = () => {
       ${x.frases.length ? `<div class="tiny" style="font-weight:700;margin-top:10px">De su informe</div>${x.frases.map(f => `<p class="small" style="margin:4px 0">«${esc(f)}»</p>`).join('')}` : ''}</div>`).join('')}</div></details>` : ''}
     <div class="sec"><h2>Proyectos de ${esc(G.nombre)}</h2></div>
     ${mine.map(p => card(p, true)).join('') || `<p class="small muted">Todavía no hay proyectos en ${esc(G.nombre)}. Nacen de los intereses: <a class="link" data-go="delinteres">Del interés al proyecto</a>.</p>`}
-    <details class="card" style="margin-top:14px"><summary>Banco de preguntas: otros intereses (${resto.length})</summary><p class="small muted" style="margin:8px 0 10px">¿Tus niños están con otro interés? Aquí hay preguntas para empezar. El banco lo arma Dani y va creciendo.</p>${resto.map(b => bancoCard(b)).join('')}</details>
+    <details class="card" style="margin-top:14px"><summary>Banco de preguntas${edadesDe(g) ? ' para ' + esc(edadesDe(g).txt) : ''}: otros intereses (${resto.length})</summary><p class="small muted" style="margin:8px 0 10px">¿Tus niños están con otro interés? Aquí hay preguntas para empezar. El banco lo arma Dani y va creciendo.</p>${resto.map(b => bancoCard(b)).join('')}</details>
     <div class="note" style="margin-top:14px">Crear las experiencias queda para una etapa siguiente de la app.</div>`;
 };
 
@@ -2236,6 +2236,72 @@ const BANCO = [
     {q:'¿Qué formas tienen las nubes?', l:'Gráfica/Dibujo/Plástica/Visual', por:'cada niño ve algo distinto'},
     {q:'¿Cómo suena el viento?', l:'Sonido/Música', por:'lleva la pregunta a otro lenguaje'}]}
 ];
+/* Preguntas para 1 a 3 años (Dani 18/12: "salen las mismas preguntas en grupo stella y luna-sole, cuando tienen edades
+   completamente diferentes"). Desde su curso de Progettazione ("el espacio es el que pregunta"; los más pequeñitos
+   expresan con gestos, movimientos y la mirada) y los "Con los más pequeños" de la serie de Navidad. Las de BANCO.preguntas
+   quedan para 3 a 6 años (y para los grupos sin edad). Borrador: Dani lo revisa en contenido/2026-12-12-banco-preguntas-borrador.md */
+const BANCO_CHICOS = {
+  "luz":[
+    {"q": "¿Qué hace la luz cuando la tocamos?", "l": "Luz/Sombra/Espacio", "por": "se responde tocándola y persiguiéndola"},
+    {"q": "¿Dónde se esconden las sombras?", "l": "Cuerpo/Movimiento/Gestual", "por": "se responde buscando, con el cuerpo"},
+    {"q": "¿De qué color se pone la luz cuando pasa por el celofán?", "l": "Gráfica/Dibujo/Plástica/Visual", "por": "se ve mirando, sin explicar nada"},
+    {"q": "¿Qué pasa cuando ponemos y sacamos cosas de la mesa de luz?", "l": "Materia/Sensorial", "por": "poner y sacar es su manera de investigar"}],
+  "mezclas":[
+    {"q": "¿Qué le pasa a la pintura en nuestras manos?", "l": "Gráfica/Dibujo/Plástica/Visual", "por": "lo importante es la experiencia, no lo que queda"},
+    {"q": "¿Qué cambia cuando juntamos dos cosas?", "l": "Materia/Sensorial", "por": "se responde con las manos, con cualquier material"},
+    {"q": "¿Qué pasa cuando revolvemos?", "l": "Cuerpo/Movimiento/Gestual", "por": "se investiga con el gesto, una y otra vez"},
+    {"q": "¿Cómo suena una mezcla?", "l": "Sonido/Música", "por": "se responde agitando y escuchando"}],
+  "agua":[
+    {"q": "¿Qué pasa cuando hundimos algo en el agua?", "l": "Materia/Sensorial", "por": "lo hunden y lo ven volver a flotar, muchas veces"},
+    {"q": "¿Cómo se llena y se vacía un pote?", "l": "Matemática/Lógica", "por": "llenar y vaciar es su manera de medir"},
+    {"q": "¿Cómo llevamos el agua de un lugar a otro?", "l": "Cuerpo/Movimiento/Gestual", "por": "se responde caminando con el pote lleno"},
+    {"q": "¿Cómo suena el agua?", "l": "Sonido/Música", "por": "cada pote y cada gesto suena distinto"}],
+  "insectos":[
+    {"q": "¿Dónde están los bichitos del patio?", "l": "Naturaleza", "por": "se responde buscando juntos, a su altura"},
+    {"q": "¿Cómo se mueve un bichito?", "l": "Cuerpo/Movimiento/Gestual", "por": "lo imitan con el cuerpo"},
+    {"q": "¿Cómo se ve un bichito de cerca?", "l": "Gráfica/Dibujo/Plástica/Visual", "por": "invita a mirar quietos, con lupa y con calma"},
+    {"q": "¿Cómo se ve el mundo desde el suelo?", "l": "Luz/Sombra/Espacio", "por": "es su punto de vista: ya están ahí"}],
+  "dinos":[
+    {"q": "¿Qué huellas dejan nuestros pies y nuestras manos?", "l": "Materia/Sensorial", "por": "se investiga en arena, barro o masa"},
+    {"q": "¿Cómo camina un animal muy grande?", "l": "Cuerpo/Movimiento/Gestual", "por": "se responde con todo el cuerpo"},
+    {"q": "¿Cómo suena un animal muy grande?", "l": "Sonido/Música", "por": "cada uno lo hace a su manera"},
+    {"q": "¿Qué huella deja un dinosaurio en la masa?", "l": "Gráfica/Dibujo/Plástica/Visual", "por": "se prueba con cada juguete"}],
+  "tierra":[
+    {"q": "¿Qué le pasa a la tierra cuando se moja?", "l": "Naturaleza", "por": "se responde con las manos y los pies"},
+    {"q": "¿Cómo se siente el barro?", "l": "Materia/Sensorial", "por": "cada niño lo siente distinto"},
+    {"q": "¿Qué encontramos cuando escarbamos?", "l": "Naturaleza", "por": "se responde escarbando y mirando"},
+    {"q": "¿Qué marcas dejamos en el barro?", "l": "Gráfica/Dibujo/Plástica/Visual", "por": "las manos y los pies dibujan"}],
+  "construir":[
+    {"q": "¿Qué pasa cuando ponemos una cosa encima de otra?", "l": "Construcción/Bi-tridimensionalidad", "por": "se prueba una y otra vez"},
+    {"q": "¿Qué pasa cuando la torre se cae?", "l": "Sonido/Música", "por": "botar también es investigar: suena y se repite"},
+    {"q": "¿Qué cabe adentro?", "l": "Matemática/Lógica", "por": "meter y sacar es su manera de medir"},
+    {"q": "¿Cómo pasamos por encima, por debajo y por dentro?", "l": "Cuerpo/Movimiento/Gestual", "por": "el equilibrio se investiga con todo el cuerpo"}],
+  "sonidos":[
+    {"q": "¿Cómo suenan las cosas cuando las golpeamos?", "l": "Sonido/Música", "por": "cada material da una respuesta"},
+    {"q": "¿Cómo suena el papel cuando lo arrugamos?", "l": "Materia/Sensorial", "por": "se responde arrugando, rasgando y escuchando"},
+    {"q": "¿Qué sonidos hace nuestro cuerpo?", "l": "Cuerpo/Movimiento/Gestual", "por": "se investiga con el propio cuerpo"},
+    {"q": "¿Cómo se mueve el cuerpo con la música?", "l": "Cuerpo/Movimiento/Gestual", "por": "se responde bailando, sin coreografía"}],
+  "crece":[
+    {"q": "¿Qué hay debajo de las hojas?", "l": "Naturaleza", "por": "se responde buscando"},
+    {"q": "¿Cómo suenan las hojas secas?", "l": "Sonido/Música", "por": "se responde pisándolas y arrugándolas"},
+    {"q": "¿Cómo se sienten una hoja, una semilla y una flor?", "l": "Materia/Sensorial", "por": "cada textura es una respuesta"},
+    {"q": "¿Qué pasa cuando regamos?", "l": "Naturaleza", "por": "se puede repetir cada día y ver qué cambia"}],
+  "cielo":[
+    {"q": "¿Qué cosas mueve el viento?", "l": "Naturaleza", "por": "se responde mirando y sintiendo"},
+    {"q": "¿Cómo se siente la lluvia?", "l": "Materia/Sensorial", "por": "se investiga con la piel, si el día lo permite"},
+    {"q": "¿Qué vemos cuando miramos hacia arriba?", "l": "Luz/Sombra/Espacio", "por": "se responde acostados en el pasto, sin apuro"},
+    {"q": "¿Cómo se mueve una tela con el viento?", "l": "Cuerpo/Movimiento/Gestual", "por": "la siguen y se mueven con ella"}]
+};
+BANCO.forEach(b => { if (BANCO_CHICOS[b.id]) b.chicos = BANCO_CHICOS[b.id]; });
+const edadesDe = g => { const e = (GRUPOS[g] || {}).edades, m = /(\d+)\s*a\s*(\d+)/.exec(e || ''); return m ? {min:+m[1], max:+m[2], txt:e} : null; };
+const esChicos = g => { const e = edadesDe(g); return !!e && e.max <= 3; };
+const preguntasDe = (b, g) => esChicos(g) && b.chicos ? b.chicos : b.preguntas;
+function notaEdad(){
+  const e = edadesDe(MI_GRUPO); if (!e) return '';
+  return esChicos(MI_GRUPO)
+    ? `<div class="note yellow small" style="margin-bottom:12px"><b>Preguntas para ${esc(e.txt)}.</b> A esta edad la pregunta es tuya: no se la haces a ellos. «El espacio es el que pregunta» (Dani), y la responden con el cuerpo, los gestos, la mirada y lo que hacen con el material. Por eso nacen de lo que hacen: tocar, meter y sacar, llenar y vaciar, hundir, esconder, hacer sonar.</div>`
+    : `<div class="note yellow small" style="margin-bottom:12px"><b>Preguntas para ${esc(e.txt)}.</b> A esta edad muchas de estas preguntas se las puedes hacer a ellos: escucha sus teorías y anótalas tal cual, sin corregir.</div>`;
+}
 /* "Llevarlo a los lenguajes": la tabla del banco, hecha con el proyecto «Transformar la materia» [ejemplo, pregunta desde ese lenguaje] */
 const LLEVAR = {
   'Materia/Sensorial':['ofrecer barro, agua y arena en bandejas, sin un resultado esperado', '¿Qué cambia cuando juntamos dos cosas?'],
@@ -2276,18 +2342,19 @@ function dipProps(){
   return props;
 }
 function dipElegidos(){ const d = state.dip; return dipProps().filter(p => d.elegidos.includes(p.key) && p.hilo.trim()); }
-function dipPreguntas(p){ return (p.banco ? p.banco.preguntas : []).concat((state.dip.otras[p.key] || []).map(q => ({q, own:true}))); }
+function dipPreguntas(p){ return (p.banco ? preguntasDe(p.banco, MI_GRUPO) : []).concat((state.dip.otras[p.key] || []).map(q => ({q, own:true}))); }
 const dipRango = () => (GRUPOS[MI_GRUPO] || {}).edades ? {min:1, max:3, txt:'Elige entre 1 y 3 para el Taller de Verano, además de los 3 pilares: hay niños que vienen solo dos semanas.'} : {min:4, max:6, txt:'Elige entre 4 y 6 para el año: se trabajan a la vez.'};
 const dipCuenta = n => { const r = dipRango(); return `<div class="dip-count ${n >= r.min && n <= r.max ? 'ok' : ''}">Elegiste ${n} de ${r.min} a ${r.max}</div>`; };
 const pareceInfinitivo = s => { const w = String(s).trim().replace(/^[¿¡«"“]+/, ''); return /^¿/.test(String(s).trim()) || /^\p{L}+(ar|er|ir|ír)(se|lo|la|los|las|le|les)?(\s|$)/iu.test(w); };
 function dipEjemplo(p, l){
+  if (esChicos(MI_GRUPO) && l === 'Narración/Palabra') return 'Ej.: anotar tal cual sus gestos, sonidos y primeras palabras, sin corregir';
   const t = LLEVAR[l];
   if (t) return (p.banco && p.banco.id === 'mezclas' ? 'Ej.: ' : 'Ej. con «Transformar la materia»: ') + t[0];
   return 'Ej.: ' + (LLEVAR_NEUTRO[l] || LLEVAR_NEUTRO.Otro);
 }
 function dipDesde(p, l){
-  if (p.banco && p.banco.id === 'mezclas' && LLEVAR[l]) return LLEVAR[l][1];
-  const q = p.banco && p.banco.preguntas.find(x => x.l === l);
+  if (p.banco && p.banco.id === 'mezclas' && LLEVAR[l] && !esChicos(MI_GRUPO)) return LLEVAR[l][1];
+  const q = p.banco && preguntasDe(p.banco, MI_GRUPO).find(x => x.l === l);
   return q ? q.q : '';
 }
 
@@ -2327,6 +2394,7 @@ function dipPaso3(){
   const d = state.dip;
   return `<h2 class="dip-h">3. Las preguntas de cada proyecto</h2>
     <p class="small muted" style="margin-bottom:12px">Para cada proyecto, elige las preguntas que te gustaría trabajar durante el año, hasta 10. Pueden ir cambiando: si la pregunta cambia, no vas por mal camino, estás escuchando a tu grupo.</p>
+    ${notaEdad()}
     ${dipElegidos().map(p => {
       const qs = dipPreguntas(p), sel = d.sel[p.key] || [], sk = slug(p.key);
       return `<div class="card dip-proj"><div class="eyebrow">porque viste: ${esc(joinY(p.vistos))}</div><h3>${esc(p.hilo)}</h3>
