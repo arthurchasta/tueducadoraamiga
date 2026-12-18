@@ -743,6 +743,53 @@ hr.soft{border:none;border-top:1px solid var(--border);margin:14px 0}
 .pil-cfg-q{display:flex;gap:6px;align-items:center;margin-bottom:6px}
 .pil-cfg-q .inp{flex:1;min-width:0}
 .pil-fechas{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+/* calendario del centro (18/12) */
+.cal-acc{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.cal-nav{display:flex;align-items:center;justify-content:center;gap:12px;margin:6px 0 10px}
+.cal-nav h2{font-size:20px;min-width:180px;text-align:center}
+.cal-fl{padding:4px 16px;font-size:22px;line-height:1.2}
+.cal-mes{padding:4px 14px}
+.cal-dia{display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--border)}
+.cal-dia:first-child{border-top:0}
+.cal-f{flex:0 0 42px;text-align:center}
+.cal-f b{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;font-size:16px}
+.cal-dia.hoy .cal-f b{background:var(--sage);color:#fff}
+.cal-f span{display:block;font-size:11px;color:var(--gray);text-transform:uppercase;letter-spacing:.04em}
+.cal-its{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.cal-it{border-radius:var(--r-sm);padding:8px 11px;background:var(--cream);font-size:14px;overflow-wrap:anywhere}
+.cal-ev.sin{background:var(--yellow-soft)}
+.cal-pil,.cal-anio{background:var(--green-soft)}
+.cal-pil{cursor:pointer}
+.cal-cum{background:var(--white);border:1px dashed var(--border)}
+.cal-meta{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;margin-top:5px;font-size:12.5px;color:var(--gray)}
+.cal-chip{font-size:11.5px;padding:2px 9px}
+.cal-nota{white-space:pre-line;font-size:12.5px;color:var(--gray);margin:5px 0 0}
+.cal-quien{margin-top:4px}
+.cal-form,.cal-rev{margin-bottom:14px}
+.cal-form .lbl,.cal-rev .lbl{display:block;font-weight:700;font-size:13.5px;margin-bottom:4px}
+.cal-fg{display:grid;gap:10px;grid-template-columns:1fr 1fr;margin:10px 0}
+@media(max-width:480px){.cal-fg{grid-template-columns:1fr}}
+.cal-rev-l{max-height:62vh;overflow:auto;border-top:1px solid var(--border)}
+.cal-rev-i{display:flex;gap:10px;align-items:flex-start;padding:10px 2px;border-bottom:1px solid var(--border)}
+.cal-rev-i.off{opacity:.5}
+.cal-rev-i input[type=checkbox]{margin-top:3px;width:18px;height:18px;accent-color:var(--sage);flex-shrink:0}
+.cal-rev-c{flex:1;min-width:0}
+.cal-rev-g{display:grid;grid-template-columns:1fr 230px;gap:8px;margin-top:6px}
+.cal-rev-g .inp{padding-top:8px;padding-bottom:8px}
+@media(max-width:560px){.cal-rev-g{grid-template-columns:1fr}}
+.cal-aviso{margin-top:10px;cursor:pointer}
+.cal-hoy{margin-top:12px}
+.cal-lv{display:flex;gap:10px;padding:7px 0;border-top:1px solid var(--border);font-size:14px}
+.cal-lvs .cal-lv:first-child{border-top:0}
+.cal-lv.sin{background:linear-gradient(90deg,var(--yellow-soft),transparent)}
+.cal-lv-d{flex:0 0 72px;font-weight:700;font-size:13px;color:var(--sage)}
+.cal-lv-t{flex:1;min-width:0;overflow-wrap:anywhere}
+.cal-ronda{margin-bottom:10px}
+.cal-listo{margin:-4px 0 4px}
+.py-esp-t th.py-sn{background:var(--yellow-soft)}
+.py-sn-t{display:block;font-weight:700 !important;color:#7a6510 !important;white-space:normal;max-width:96px;margin:2px auto 0;line-height:1.25}
+.py-esp-t.sn0 tbody tr:not(.py-esp-sec):not(.py-esp-sala)>:nth-child(2),.py-esp-t.sn1 tbody tr:not(.py-esp-sec):not(.py-esp-sala)>:nth-child(3),.py-esp-t.sn2 tbody tr:not(.py-esp-sec):not(.py-esp-sala)>:nth-child(4),.py-esp-t.sn3 tbody tr:not(.py-esp-sec):not(.py-esp-sala)>:nth-child(5),.py-esp-t.sn4 tbody tr:not(.py-esp-sec):not(.py-esp-sala)>:nth-child(6){background:var(--yellow-soft)}
+.py-sn-dia{background:var(--yellow-soft)}
 </style>
 </head>
 <body>
@@ -794,6 +841,7 @@ const I = {
   lista:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/></svg>',
   lapiz:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>',
   pilar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><path d="M6 20V9M12 20V6M18 20V9"/><path d="M3 9l9-5 9 5"/></svg>',
+  cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h2M14 14h2M8 17.2h2"/></svg>',
   carpeta:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6H9l2 2h8.5A1.5 1.5 0 0 1 21 9.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg>'
 };
 
@@ -905,6 +953,11 @@ function completar(s){
   /* 18/12: pilares del año. La config de cada centro y las respuestas por niño; si no estaban, parten vacías */
   if (!s.centrosCfg || typeof s.centrosCfg !== 'object' || Array.isArray(s.centrosCfg)) s.centrosCfg = {};
   if (!s.pilObs || typeof s.pilObs !== 'object' || Array.isArray(s.pilObs)) s.pilObs = {};
+  /* 18/12: calendario del centro (las fechas de cada centro) y los resúmenes listos de cada ronda de reuniones individuales */
+  if (!s.calendario || typeof s.calendario !== 'object' || Array.isArray(s.calendario)) s.calendario = {};
+  Object.keys(s.calendario).forEach(c => { const a = Array.isArray(s.calendario[c]) ? s.calendario[c] : []; s.calendario[c] = a.filter(e => e && typeof e === 'object' && /^\d{4}-\d{2}-\d{2}$/.test(e.desde || ''));
+    s.calendario[c].forEach((e, i) => { if (!e.id) e.id = 'cal' + i + '-' + e.desde; if (!/^\d{4}-\d{2}-\d{2}$/.test(e.hasta || '') || e.hasta < e.desde) e.hasta = e.desde; if (!['feriado', 'vacaciones', 'sinninos', 'reuniones', 'encuentro', 'familia', 'celebracion', 'otro'].includes(e.tipo)) e.tipo = 'otro'; if (!e.para) e.para = 'centro'; if (typeof e.titulo !== 'string') e.titulo = String(e.titulo == null ? '' : e.titulo); }); });
+  if (!s.reunListos || typeof s.reunListos !== 'object' || Array.isArray(s.reunListos)) s.reunListos = {};
   /* Registros: lo antiguo se convierte al leerlo, sin borrar nada. La observación (obs u observacion) pasa a ser una acción
      con su interés si lo tenía (si no, queda en "Sin interés todavía") y "sus palabras" pasa a ser una cita.
      Los registros de ejemplo recuperan su interés de SEED. Solo funciones declaradas aquí: esto corre antes que el resto.
@@ -1066,6 +1119,7 @@ const NAV = [
   {id:'ninos', label:() => isDir() ? 'Grupos' : 'Mi grupo', icon:'ninos'},
   {id:'registros', label:'Registros', icon:'lista'},
   {id:'tareas', label:'Tareas', icon:'tareas'},
+  {id:'calendario', label:'Calendario', icon:'cal'},
   {sep:'Acompañar el proceso'},
   {id:'proyectos', label:'Intereses y preguntas', icon:'proyectos'},
   {id:'delinteres', label:'Del interés al proyecto', icon:'brote', only:'educadora'},
@@ -1086,7 +1140,7 @@ const NAV = [
   {sep:'Tu Educadora Amiga', tuea:true},
   {id:'aprende', label:'Aprende con tu Educadora Amiga', icon:'aprende'}
 ];
-const MAS = ['registros','proyectos','delinteres','proyectar','pilares','ideas','documentar','objetivos','reunion','comunica','jefatura','equipo','autocuidado','porque','planes','aprende'];
+const MAS = ['calendario','registros','proyectos','delinteres','proyectar','pilares','ideas','documentar','objetivos','reunion','comunica','jefatura','equipo','autocuidado','porque','planes','aprende'];
 const navItems = () => NAV.filter(x => (!x.only || x.only === state.view) && (!x.cond || x.cond()));
 const lbl = x => typeof x.label === 'function' ? x.label() : x.label;
 
@@ -1154,7 +1208,7 @@ SCREENS.hoy = () => {
     <h1 class="h1">Hola, ${esc(yo())} ✦</h1>
     <p class="lead">${isDir() ? 'Así va tu centro esta semana.' : 'Lo que tienes hoy, en un solo lugar.'}</p>
     <button class="btn btn-primary btn-big btn-block noprint" data-go="registrar">${I.plus} Registrar lo que vi</button>
-    <button class="btn btn-ghost btn-block noprint quick-com" data-go="comunica">${I.carta} Comunicar algo a una familia</button>
+    <button class="btn btn-ghost btn-block noprint quick-com" data-go="comunica">${I.carta} Comunicar algo a una familia</button>${calAvisos()}
     <div class="card idea-hoy click" data-go="ideas"><div class="row" style="gap:12px;align-items:flex-start"><div class="why-ico">${I.ideas}</div><div style="flex:1;min-width:0"><div class="eyebrow">Ideas para documentar</div>${delDia ? `<div class="idea-hoy-t"><b>${esc(delDia.titulo)}</b> <span class="tiny">· ${esc(delDia.tipo)}</span></div><span class="estado ${delDia.estado}">${esc(delDia.etiqueta)}</span><p class="small" style="margin:6px 0">${esc(delDia.porque)}${nLis > 1 ? ` Con tus registros ya tienes ${nLis} documentaciones listas.` : ''} La app te propone, tú decides.</p>` : '<p class="small" style="margin:2px 0 6px">Mira qué documentaciones podrías hacer con tus registros. La app te propone, tú decides.</p>'}<span class="link">Ver ideas</span></div></div></div>
     <div class="card why click" data-go="porque"><div class="eyebrow">Por qué existe Atelier Reggio</div><p><b>La infancia merece profesionales que la escuchen.</b> Este taller te saca la carga de encima para que tengas tiempo de escuchar y reflexionar: lo que registras, tus tareas y lo que necesitas para cada reunión quedan aquí.</p><span class="link">Leer más</span></div>`;
   if (isDir()) {
@@ -1177,6 +1231,7 @@ SCREENS.hoy = () => {
       <p class="small muted" style="margin-top:6px">Pregunta de esta semana</p><p class="quote">${esc(p.preguntas[p.elegida] || p.preguntas[0] || '')}</p></div>`).join('')}</div>`;
     if (mios.length < 4) html += `<div class="card click dip-hoy" data-go="delinteres"><div class="row" style="gap:12px;align-items:flex-start"><div class="why-ico">${I.brote}</div><div style="flex:1;min-width:0"><div class="eyebrow">Del interés al proyecto</div><h3 style="font-size:17px;margin:2px 0 4px">¿Ya sabes qué investiga tu grupo?</h3><p class="small" style="margin-bottom:6px">Con los intereses que registraste, elige entre 4 y 6 proyectos para el año, sus preguntas y cómo llevarlos a los lenguajes. Paso a paso.</p><span class="link">${state.dip && state.dip.paso > 1 ? 'Seguir donde quedaste' : 'Empezar'}</span></div></div></div>`;
   }
+  html += calLoQueViene();
   if (!isDir()) html += pyHoyCard();
   html += `<div class="sec"><h2>${isDir() ? 'Tareas del equipo' : 'Tus tareas'}</h2><a data-go="tareas">Ver todas</a></div>
     <div class="card"><div class="row between small"><b>Cómo vas</b><span class="muted">${listas} de ${t.length} listas</span></div>
@@ -1486,7 +1541,8 @@ function datosGrupo(g){
     situaciones:sits().filter(x => (x.ninos || []).some(id => ids.has(id))), personalidad:pers().filter(x => ids.has(x.nino)),
     proyectos:db.proyectos.filter(pp => pp.grupo === g && !pp.pilar), py:(r.g || {})[g] || null, pyGrupo:(r.grupos || []).find(x => x.id === g) || null, centro:(r.centros || {})[pyCentroDe(g)] || null,
     pilares:db.proyectos.filter(pp => pp && pp.pilar && pp.porGrupo && pp.porGrupo[g]).map(pp => ({id:pp.id, preguntas:pp.porGrupo[g].preguntas, elegida:pp.porGrupo[g].elegida})),
-    pilObs:Object.fromEntries(ns.filter(n => pilObsDb()[n.id]).map(n => [n.id, pilObsDb()[n.id]])), centroCfg:pilCentros()[centroDe(g)] || null};
+    pilObs:Object.fromEntries(ns.filter(n => pilObsDb()[n.id]).map(n => [n.id, pilObsDb()[n.id]])), centroCfg:pilCentros()[centroDe(g)] || null,
+    calendario:calArr(centroDe(g)).slice(), reunListos:Object.fromEntries(Object.entries(calListosDb()).map(([ev, m]) => [ev, Object.fromEntries(Object.keys(m || {}).filter(id => ids.has(id) && m[id]).map(id => [id, true]))]).filter(([ev, m]) => Object.keys(m).length))};
 }
 function exportarGrupo(g){
   const d = datosGrupo(g), u = URL.createObjectURL(new Blob([JSON.stringify(d)], {type:'application/json'})), a = document.createElement('a');
@@ -1524,9 +1580,14 @@ async function importarGrupo(file){
     ids.forEach(id => { if (trae || !nuevos.has(id)) delete po[id]; }); if (trae) nuevos.forEach(id => { delete po[id]; });
     if (trae) Object.keys(d.pilObs).forEach(id => { if (nuevos.has(id) && d.pilObs[id] && typeof d.pilObs[id] === 'object') po[id] = d.pilObs[id]; });
     if (d.centroCfg && typeof d.centroCfg === 'object' && Array.isArray(d.centroCfg.pilares)) { const cs = pilCentros(), cn = centroDe(g); if (!cs[cn] || (cs[cn].auto && !d.centroCfg.auto)) cs[cn] = d.centroCfg; } }
+  /* calendario del centro: se agregan las fechas que no están (por id, o la misma fecha con el mismo nombre); nada se borra */
+  let calNuevas = 0;
+  if (Array.isArray(d.calendario)) { const arr = calArr(centroDe(g)), ids2 = new Set(arr.map(e => e.id)), ks = new Set(arr.map(calClave));
+    d.calendario.forEach(e => { if (!e || typeof e !== 'object' || !calISO(e.desde) || ids2.has(e.id)) return; const x = Object.assign({}, e); if (!calISO(x.hasta) || x.hasta < x.desde) x.hasta = x.desde; if (!CAL_TIPOS.some(t => t[0] === x.tipo)) x.tipo = 'otro'; if (!x.para) x.para = 'centro'; x.titulo = String(x.titulo == null ? '' : x.titulo); if (!x.id) x.id = calId(); const k = calClave(x); if (ks.has(k)) return; arr.push(x); ids2.add(x.id); ks.add(k); calNuevas++; }); }
+  if (d.reunListos && typeof d.reunListos === 'object' && !Array.isArray(d.reunListos)) { const rl = calListosDb(); Object.keys(d.reunListos).forEach(ev => { const m = d.reunListos[ev]; if (!m || typeof m !== 'object') return; Object.keys(m).forEach(id => { if (!nuevos.has(id) || !m[id]) return; if (!rl[ev] || typeof rl[ev] !== 'object') rl[ev] = {}; rl[ev][id] = true; }); }); }
   for (const x of diags()) if (nuevos.has(x.nino)) for (const dc of (x.docs || [])) { let b = null; try { b = await idbGet(dc.id); } catch (e) {} dc.sinArchivo = !b; }
   save(); state.view = 'educadora'; miGrupoA(g); save(); go('ninos', {grupo:g});
-  toast(d.nombre + ' quedó en este computador');
+  toast(d.nombre + ' quedó en este computador' + (calNuevas ? ', con ' + pl(calNuevas, 'fecha nueva', 'fechas nuevas') + ' en el calendario' : ''));
 }
 /* borrar un nino o nina agregado por error. los de ejemplo no se borran (sus registros de ejemplo se rearman al abrir) */
 const borrable = n => !!n && /^n\d+$/.test(n.id);
@@ -2740,16 +2801,18 @@ SCREENS.reunion = () => {
   const ce = 'contenteditable="true"';
   return `<div class="eyebrow">Reunión con familias</div><h1 class="h1">Todo lo importante, junto</h1>
     <p class="lead">Elige al niño o la niña y la app junta lo que registraste. Tú decides qué queda y lo cambias como quieras. Abajo tienes cómo conversarlo, momento a momento.</p>
-    <div class="chips noprint" style="margin-bottom:10px">${ns.map(x => `<span class="chip ${x.id === n.id ? 'on' : ''}" data-act="reun" data-n="${x.id}">${esc(x.nombre)}</span>`).join('')}</div>
+    ${calReunBanner()}<div class="chips noprint" style="margin-bottom:10px">${ns.map(x => `<span class="chip ${x.id === n.id ? 'on' : ''}" data-act="reun" data-n="${x.id}">${esc(x.nombre)}${calChipListo(x)}</span>`).join('')}</div>
     <a class="link noprint vermom-top" data-act="vermom" data-m="01">${I.hablar}Cómo conversarlo: los 8 momentos</a>
     <div class="doc">
       <div class="row" style="margin-bottom:10px">${avatar(n)}<div><h2 style="margin:0" ${ce}>Reunión con la familia de ${esc(n.nombre)}</h2><div class="tiny">${esc(GRUPOS[n.grupo].nombre)} · ${esc(edadDe(n))} · ${pl(rs.length, 'registro', 'registros')}</div></div></div>
+      ${calListoToggle(n)}
       ${pista('02', 'Abre con una pregunta, no con un informe: <span class="quote">Cuéntame tú primero: ¿qué estás viendo que te tiene preocupada?</span>')}
       <h4>Lo que le interesa</h4><p ${ce}>${esc(joinY(interesesConteo(rs, n.id).map(x => x.t)) || 'Todavía no aparece en sus registros')}${prs.length ? '. Está participando en: ' + esc(prs.map(p => p.hilo).join(', ')) + '.' : ''}</p>
       ${pista('03', 'Empieza por lo que ves bien: algo específico que observaste, no un elogio general. Lo que registraste aquí te sirve.')}
       <h4>Sus palabras</h4>${citasDeNino(n).map(c => `<p class="quote" ${ce}>${esc(c.texto)}</p>`).join('') || '<p class="muted small">Todavía nada.</p>'}
       <h4>Lenguajes en los que más se expresa</h4><div class="chips">${top.map(l => `<span class="chip static">${esc(l)}</span>`).join('') || '<span class="small muted">Todavía nada</span>'}</div>
       <h4>Procesos que vimos</h4>${rs.map(r => `<label class="check"><input type="checkbox" checked class="noprint"><span ${ce}><b>${esc(r.fecha)}.</b> ${esc(obsDe(r))}</span></label>`).join('') || '<p class="muted small">Todavía no hay registros.</p>'}
+      ${calReunPilares(n)}
       ${pista('06', 'Comparte cómo lo/la ves con otros niños/as: en grupo, en un conflicto, esperando, en el juego libre. Esa mirada es solo tuya.')}
       <h4>Para conversar con la familia</h4><textarea class="inp" placeholder="¿Qué te gustaría preguntarle? ¿Qué ven en casa?"></textarea>
       ${pista('04', 'Si trae una preocupación, pídele la escena concreta: qué pasó, cuándo y cuántas veces. Y pregúntale qué ha probado en casa (momento 05).')}
@@ -3504,7 +3567,8 @@ function pyOrdenar(l){
   PY_DIAS.forEach(([d]) => B.forEach(([b]) => (s.agenda[d + '-' + b] || []).forEach(x => { if (x && x.idea) uso[x.idea] = (uso[x.idea] || 0) + 1; if (x && x.proy) usoP[x.proy] = (usoP[x.proy] || 0) + 1; })));
   let n = 0;
   PY_DIAS.forEach(([d], di) => {
-    const hoyP = new Set(), hoyE = new Set(), despues = PY_DIAS.slice(di + 1).flatMap(([d2]) => pyEspDia(s, d2));
+    if (calPySin(l, di)) return;   /* sin niños (feriado, vacaciones, jornada sin niños): no se pone nada */
+    const hoyP = new Set(), hoyE = new Set(), despues = PY_DIAS.slice(di + 1).filter((z, j) => !calPySin(l, di + 1 + j)).flatMap(([d2]) => pyEspDia(s, d2));
     B.forEach(([b]) => (s.agenda[d + '-' + b] || []).forEach(x => { if (x && x.proy) hoyP.add(x.proy); if (x && conTexto(x.donde)) hoyE.add(normTxt(x.donde)); }));
     B.forEach(([b]) => {
       const k = d + '-' + b;
@@ -3835,7 +3899,7 @@ function pyTabSemana(){
   /* 3. los espacios que tienen cada día */
   const E = pyEspacios(), cfg = pyCentroCfg(), centro = pyCentroDe(pyGid()), nEsp = nh();
   html += `<h2 class="py-h"><span class="n">${nEsp}</span>¿Qué espacios tienen cada día?</h2><p class="py-sub">Marquen los espacios de ${esc(centro)} que le tocan a ${esc(pyGrupoNombre())} cada día. Su sala está siempre. Se marcan una vez: la semana siguiente vienen puestos.</p>`;
-  html += `<div class="card py-esp"><table class="py-esp-t"><thead><tr><th scope="col" style="text-align:left">Espacio</th>${PY_DIAS.map(([d, D], di) => `<th scope="col">${esc(D.slice(0, 3))}<small>${esc(pyDM(pyMas(l, di)))}</small></th>`).join('')}</tr></thead><tbody>
+  html += `<div class="card py-esp"><table class="py-esp-t${PY_DIAS.map((z, di) => calPySin(l, di) ? ' sn' + di : '').join('')}"><thead><tr><th scope="col" style="text-align:left">Espacio</th>${PY_DIAS.map(([d, D], di) => `<th scope="col"${calPySin(l, di) ? ' class="py-sn"' : ''}>${esc(D.slice(0, 3))}<small>${esc(pyDM(pyMas(l, di)))}</small>${calPySinTh(l, di)}</th>`).join('')}</tr></thead><tbody>
     ${PY_ESP_TIPOS.map(([t, T]) => { const es = E.filter(e => (e.tipo === 'atelier' ? 'atelier' : 'patio') === t); return es.length ? `<tr class="py-esp-sec"><td colspan="6">${esc(T)}</td></tr>` + es.map(e => `<tr><th scope="row">${esc(e.nombre)}<small>${esc((e.lengs || []).map(LENG_CORTO).join(' · ') || 'Sin lenguajes')}</small></th>${PY_DIAS.map(([d, D]) => `<td><input type="checkbox" data-pyesp="${d}" value="${esc(e.id)}" ${(s.esp[d] || []).includes(e.id) ? 'checked' : ''} aria-label="${esc(e.nombre)}, ${esc(D.toLowerCase())}"></td>`).join('')}</tr>`).join('') : ''; }).join('')}
     <tr class="py-esp-sala"><th scope="row">${esc(pySalaNombre())}<small>Su sala</small></th><td colspan="5">Siempre</td></tr></tbody></table></div>`;
   html += `<details class="card py-centro noprint" ${st.centroAbierto ? 'open' : ''}><summary>Los espacios de ${esc(centro)} (${E.length}): los pone la dirección una vez, para todos los grupos</summary>
@@ -3855,8 +3919,9 @@ function pyTabSemana(){
   if (sinEsp) html += `<div class="note yellow small noprint" style="margin-bottom:10px">Marquen primero sus espacios de cada día (paso ${nEsp}): sin eso, todas las experiencias quedan en su sala.</div>`;
   html += `<div class="row noprint" style="gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px"><button class="btn btn-primary" data-pya="ordenar">${hayAg ? 'Completar las experiencias vacías' : 'Ordenar la semana'}</button>${hayAg ? '<a class="link small" data-pya="ag-vaciar">Ordenar de nuevo toda la semana</a>' : ''}<span class="tiny">${pl(ideas.length, 'idea', 'ideas')} de ${pl(new Set(ideas.map(i => i.proy)).size, 'proyecto', 'proyectos')}</span></div>`;
   if (!hayAg && prevS && pySemTiene(prevS)) html += `<div class="note small noprint" style="margin-bottom:10px">¿Parten de la semana pasada? <a class="link" data-pya="ag-copiar">Copiarla y ajustarla</a></div>`;
-  html += PY_DIAS.map(([d, D], di) => `<div class="card py-day"><h3>${D} <span class="tiny">${esc(pyDM(pyMas(l, di)))}</span></h3><p class="tiny" style="margin:2px 0 0">Espacios: ${esc([pySalaNombre()].concat(pyEspDia(s, d).map(e => e.nombre)).join(' · '))}</p>
-      ${B.map(([b, Bn]) => { const k = d + '-' + b, arr = s.agenda[k] || []; return `<div class="py-bl"><div class="py-bl-t">${Bn}</div>${arr.map((x, i) => pyRow(l, k, i, x, dlPreg, ctx)).join('') || '<p class="tiny" style="margin:4px 0">Sin experiencia todavía.</p>'}<a class="link small noprint" data-pya="ag-add" data-k="${k}">+ ${arr.length ? 'Otro espacio a la vez' : 'Agregar a mano'}</a></div>`; }).join('')}</div>`).join('');
+  html += PY_DIAS.map(([d, D], di) => { const sn = calPySin(l, di), lleno = !!sn && B.some(([b]) => (s.agenda[d + '-' + b] || []).some(pyLleno)); if (sn && !lleno) return calPyDiaSin(D, l, di, sn);
+    return `<div class="card py-day${sn ? ' py-sn-dia' : ''}"><h3>${D} <span class="tiny">${esc(pyDM(pyMas(l, di)))}</span></h3>${sn ? calPyAviso(sn) : ''}<p class="tiny" style="margin:2px 0 0">Espacios: ${esc([pySalaNombre()].concat(pyEspDia(s, d).map(e => e.nombre)).join(' · '))}</p>
+      ${B.map(([b, Bn]) => { const k = d + '-' + b, arr = s.agenda[k] || []; return `<div class="py-bl"><div class="py-bl-t">${Bn}</div>${arr.map((x, i) => pyRow(l, k, i, x, dlPreg, ctx)).join('') || '<p class="tiny" style="margin:4px 0">Sin experiencia todavía.</p>'}<a class="link small noprint" data-pya="ag-add" data-k="${k}">+ ${arr.length ? 'Otro espacio a la vez' : 'Agregar a mano'}</a></div>`; }).join('')}</div>`; }).join('');
   html += pyIdeasLista(l, s, ideas, B);
   html += `<label class="py-fl" for="py-notas" style="margin-top:14px">Notas de la semana</label>${pyCampo(['semanas', l, 'notas'], s.notas || '', {id:'py-notas', area:true, rows:3, aria:'Notas de la semana'})}`;
 
@@ -4038,7 +4103,7 @@ document.addEventListener('click', e => {
   if (!l) return;
   const s = pySem(l);
   if (act === 'copiar-claude') { const el = document.getElementById('py-info'); if (el) s.info = el.value; save(); return pyCopiar(pyTextoClaude(l, s)); }
-  if (act === 'ordenar') { const antes = JSON.parse(JSON.stringify(s.agenda)), n = pyOrdenar(l); if (n) { st.deshacer = {msg:'Ordené ' + pl(n, 'experiencia', 'experiencias') + ' en la semana.', fn:() => { s.agenda = antes; }}; save(); keepScroll(); toast('Listo: ' + pl(n, 'experiencia', 'experiencias') + '. Revísenlas y ajústenlas'); } else if (pyIdeasSemana(l).length) toast('No quedan experiencias vacías'); return; }
+  if (act === 'ordenar') { if (PY_DIAS.every((z, di) => calPySin(l, di))) { toast('Esta semana no hay niños: no se ponen experiencias'); return; } const antes = JSON.parse(JSON.stringify(s.agenda)), n = pyOrdenar(l); if (n) { st.deshacer = {msg:'Ordené ' + pl(n, 'experiencia', 'experiencias') + ' en la semana.', fn:() => { s.agenda = antes; }}; save(); keepScroll(); toast('Listo: ' + pl(n, 'experiencia', 'experiencias') + '. Revísenlas y ajústenlas'); } else if (pyIdeasSemana(l).length) toast('No quedan experiencias vacías'); return; }
   if (act === 'ag-vaciar') { if (!pyIdeasSemana(l).length) { toast('Primero, los lenguajes de sus proyectos: de ahí salen las ideas'); return; } const antes = JSON.parse(JSON.stringify(s.agenda)); PY_DIAS.forEach(([d]) => pyBloq(s).forEach(([b]) => { s.agenda[d + '-' + b] = []; })); const n = pyOrdenar(l); st.deshacer = {msg:'Ordené de nuevo toda la semana.', fn:() => { s.agenda = antes; }}; save(); keepScroll(); toast('Ordenada de nuevo: ' + pl(n, 'experiencia', 'experiencias')); return; }
   if (act === 'idea-rinc' || act === 'idea-ag' || act === 'idea-ag-k') {
     const x = pyIdeasSemana(l).find(i => i.key === a.dataset.id); if (!x) return;
@@ -4707,6 +4772,422 @@ document.addEventListener('change', e => {
     const m = cfg.momentos[a]; if (pyD(m.desde) && pyD(m.hasta) && m.hasta < m.desde) toast('Ese momento termina antes de empezar: revisa las fechas');
   }
   save(); keepScroll();
+});
+/* ============ CALENDARIO DEL CENTRO (Parte 2, 18/12) ============
+   Las fechas de cada centro: alguien del equipo sube el calendario del año (Word, PDF o texto) o las agrega a mano.
+   Todo el equipo ve todas las fechas, con quién la agregó y cuándo; una fecha de un grupo dice de qué grupo es.
+   Sin niños = feriado, vacaciones y jornada sin niños: Proyectar la semana no pone experiencias esos días.
+   db.calendario[centro] = [{id, desde, hasta, hora, horaFin, titulo, tipo, para:'centro'|grupo, nota, autor, creado, origen, archivo, editadoPor, editado}]
+   db.reunListos[idDeLaFecha][idNino] = true (el resumen de ese niño está listo para esa ronda de reuniones individuales) */
+const CAL_TIPOS = [['feriado', 'Feriado'], ['vacaciones', 'Vacaciones'], ['sinninos', 'Jornada sin niños'], ['reuniones', 'Reuniones individuales'], ['encuentro', 'Encuentro con familias'], ['familia', 'Reunión con una familia'], ['celebracion', 'Celebración'], ['otro', 'Otro']];
+const CAL_SIN = ['feriado', 'vacaciones', 'sinninos'];
+const CAL_MESES_RE = 'enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre';
+const CAL_DSEM = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
+const CAL_DSEM_L = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+const calTipoNom = t => (CAL_TIPOS.find(x => x[0] === t) || CAL_TIPOS[CAL_TIPOS.length - 1])[1];
+const calSin = e => !!e && CAL_SIN.includes(e.tipo);
+function calISO(x){ const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(x || '')); if (!m) return false; const d = new Date(+m[1], +m[2] - 1, +m[3], 12); return d.getMonth() === +m[2] - 1 && d.getDate() === +m[3]; }
+const calD = iso => pyD(iso);
+const calDias = (a, b) => Math.round((pyD(b) - pyD(a)) / 864e5);
+const calDM = iso => { const d = pyD(iso); return d ? d.getDate() + '/' + (d.getMonth() + 1) : ''; };
+const calDiaMes = iso => { const d = pyD(iso); return d ? d.getDate() + ' de ' + MESES_NAC[d.getMonth()] : ''; };
+/* sin tildes y en minúscula, con el mismo largo (así los índices sirven para el texto original) */
+const calSinAc = x => String(x == null ? '' : x).split('').map(c => (c.normalize('NFD')[0] || c).toLowerCase().charAt(0) || c).join('');
+const calNormT = t => calSinAc(t).replace(/[^a-z0-9]+/g, ' ').trim();
+const calClave = e => e.desde + '|' + (e.hasta || e.desde) + '|' + calNormT(e.titulo);
+const calId = () => 'cal' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+function calAhora(){ const d = new Date(), p = x => String(x).padStart(2, '0'); return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + 'T' + p(d.getHours()) + ':' + p(d.getMinutes()); }
+function calDb(){ if (!db.calendario || typeof db.calendario !== 'object' || Array.isArray(db.calendario)) db.calendario = {}; return db.calendario; }
+function calArr(c){ const d = calDb(); c = c || CENTRO; if (!Array.isArray(d[c])) d[c] = []; return d[c]; }
+function calListosDb(){ if (!db.reunListos || typeof db.reunListos !== 'object' || Array.isArray(db.reunListos)) db.reunListos = {}; return db.reunListos; }
+const calOrden = (a, b) => (a.desde > b.desde) - (a.desde < b.desde) || String(a.hora || '99').localeCompare(String(b.hora || '99')) || (a.hasta > b.hasta) - (a.hasta < b.hasta);
+function calEventos(c){ return calArr(c).filter(e => e && typeof e === 'object' && calISO(e.desde)).map(e => { if (!calISO(e.hasta) || e.hasta < e.desde) e.hasta = e.desde; return e; }).sort(calOrden); }
+const calGruposCentro = c => Object.keys(GRUPOS).filter(g => centroDe(g) === c);
+const calGruposCumple = c => isDir() ? calGruposCentro(c) : [MI_GRUPO];
+const calAplica = (e, g) => !e.para || e.para === 'centro' || !g || e.para === g;
+function calGrupoNom(g){ if (!g || g === 'centro') return 'Todo el centro'; const nm = (GRUPOS[g] || {}).nombre || g; return /^grupo\b/i.test(nm) ? nm : 'Grupo ' + nm; }
+/* «miércoles 3 de marzo» o «del 26 al 29 de abril» */
+function calRangoTxt(e){
+  const a = pyD(e.desde), b = pyD(e.hasta || e.desde); if (!a) return '';
+  if (!b || !e.hasta || e.hasta === e.desde) return CAL_DSEM_L[a.getDay()] + ' ' + calDiaMes(e.desde);
+  return a.getMonth() === b.getMonth() && a.getFullYear() === b.getFullYear() ? 'del ' + a.getDate() + ' al ' + calDiaMes(e.hasta) : 'del ' + calDiaMes(e.desde) + ' al ' + calDiaMes(e.hasta);
+}
+const calFrase = e => e.hasta && e.hasta !== e.desde ? calRangoTxt(e) : 'el ' + calRangoTxt(e);
+const calHoraTxt = e => e.hora ? (e.horaFin ? e.hora + ' a ' + e.horaFin : e.hora) + ' hrs' : '';
+function calQuien(e){
+  const f = x => { const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}:\d{2})/.exec(x || ''); return m ? ' · ' + (+m[3]) + '/' + (+m[2]) + ' ' + m[4] : ''; };
+  let t = (e.origen === 'archivo' ? 'Del calendario que subió ' : 'Agregó ') + (conTexto(e.autor) ? e.autor : 'alguien del equipo') + f(e.creado);
+  if (conTexto(e.editadoPor)) t += ' · La cambió ' + e.editadoPor + f(e.editado);
+  return t;
+}
+
+/* ---------- leer el calendario del año ---------- */
+/* el texto tal cual: textoDe no sirve aquí porque limpiarTexto borra las líneas que se repiten (como «Jornada Trabajo equipo (sin niños)») */
+async function calTexto(file){
+  const nm = file.name.toLowerCase();
+  if (/\.(txt|md)$/.test(nm)) { let t = await file.text(); if (/�/.test(t)) t = new TextDecoder('windows-1252').decode(await file.arrayBuffer()); return t; }
+  if (nm.endsWith('.docx')) { await cargar(CDN.docx); return (await window.mammoth.extractRawText({arrayBuffer:await file.arrayBuffer()})).value; }
+  if (nm.endsWith('.pdf')) {
+    await cargar(CDN.pdfw); await cargar(CDN.pdf);
+    const lib = window.pdfjsLib; lib.GlobalWorkerOptions.workerSrc = CDN.pdfw;
+    const pdf = await lib.getDocument({data:await file.arrayBuffer()}).promise;
+    let t = '';
+    for (let k = 1; k <= pdf.numPages; k++) { const c = await (await pdf.getPage(k)).getTextContent(); c.items.forEach(it => { t += it.str + (it.hasEOL ? '\n' : ''); }); t += '\n'; }
+    return t;
+  }
+  throw new Error('formato sin texto');
+}
+const calMesIdx = w => { const x = calSinAc(w).trim(); return x === 'setiembre' ? 8 : MESES_NAC.indexOf(x); };
+/* una línea que empieza con fecha: «Miércoles 3 marzo», «8 al 12 de marzo», «19 AL 23 abril», «26, 27, 28,29 julio», «1 NOVIEMBRE», «28 de junio al 2 de julio» */
+function calFechaLinea(o){
+  const n = calSinAc(o); let i = 0;
+  const come = re => { const r = re.exec(n.slice(i)); if (!r) return null; i += r[0].length; return r; };
+  const SEM = /^\s*(?:(?:el|los)\s+)?(?:lunes|martes|miercoles|jueves|viernes|sabado|domingo)\b\.?,?\s*/;
+  const DIA = /^(\d{1,2})(?!\d|\s*[:.°º]|\s*h(?:rs?|oras?)?\b)/;
+  const MES = new RegExp('^\\s*(?:de\\s+|del\\s+)?(' + CAL_MESES_RE + ')\\b');
+  const SEP = /^\s*(,|y\b|al\b|a\b|hasta(?:\s+el)?\b|-|–|—)\s*/;
+  come(SEM); come(/^\s*(?:del?|el|los)\s+(?=\d)/);
+  const r = come(DIA); if (!r) return null;
+  const items = [{d:+r[1], m:-1, rango:false}];
+  for (let k = 0; k < 40; k++) {
+    const mm = come(MES); if (mm) items[items.length - 1].m = calMesIdx(mm[1]);
+    const antes = i, sp = come(SEP); if (!sp) break;
+    come(SEM); come(/^\s*(?:el\s+)(?=\d)/);
+    const d2 = come(DIA); if (!d2) { i = antes; break; }
+    items.push({d:+d2[1], m:-1, rango:!/^(,|y)$/.test(sp[1])});
+  }
+  const an = come(/^\s*(?:de\s+|del\s+)?(20\d{2})\b/);
+  return {items, conMes:items.some(x => x.m >= 0), anio:an ? +an[1] : 0, resto:o.slice(i).replace(/^[\s:,;.\-–—]+/, '').trim()};
+}
+function calHoraDe(h){ const m = /^(\d{1,2})(?:[:.](\d{2}))?/.exec(h || ''); if (!m) return ''; const H = +m[1], M = m[2] ? +m[2] : 0; return H < 24 && M < 60 ? String(H).padStart(2, '0') + ':' + String(M).padStart(2, '0') : ''; }
+/* el título: sin la hora («17 hrs», «(10°° hrs)», «de 10°° a 12°° hrs»); lo que va después de «:» pasa a la nota */
+function calTitulo(crudo){
+  let t = String(crudo || '').replace(/\s+/g, ' ').trim(), nota = '', hora = '', horaFin = '';
+  const k = t.search(/:(?!\d)/);
+  if (k >= 0) { nota = t.slice(k + 1).trim(); t = t.slice(0, k).trim(); }
+  const H = '(\\d{1,2}(?:[:.]\\d{2}|°°|°|º)?)', SUF = '(?:\\s*(?:hrs?\\b\\.?|horas?\\b))';
+  const quitar = x => { t = t.slice(0, x.index) + ' ' + t.slice(x.index + x[0].length); };
+  const trasHasta = (n, x) => /hasta\s+(?:las\s+)?$/.test(n.slice(0, x.index));
+  let n = calSinAc(t);
+  const rg = new RegExp('(?:\\(\\s*)?(?:\\b(?:de|desde)\\s+(?:las\\s+)?)?(?<![\\d:.])' + H + SUF + '?\\s*(?:a|-|–|hasta)\\s*(?:las\\s+)?' + H + SUF + '?(?:\\s*\\))?').exec(n);
+  if (rg && /[:°º]|h(?!asta)/.test(rg[0]) && !trasHasta(n, rg)) { hora = calHoraDe(rg[1]); horaFin = calHoraDe(rg[2]); quitar(rg); }
+  else {
+    const res = [new RegExp('(?:\\(\\s*)?(?:\\b(?:a\\s+las|las)\\s+)?(?<![\\d:.])' + H + SUF + '(?:\\s*\\))?', 'g'), /(?:\(\s*)?(?:\b(?:a\s+las|las)\s+)?(?<![\d:.])(\d{1,2}(?::\d{2}|°°|°|º))(?!\d)(?:\s*\))?/g];
+    for (const re of res) { let x; while ((x = re.exec(n))) { if (!trasHasta(n, x)) { hora = calHoraDe(x[1]); quitar(x); break; } } if (hora) break; }
+  }
+  t = t.replace(/\(\s*\)/g, ' ').replace(/\s+/g, ' ').replace(/^[\s,;:\-–—)]+|[\s,;:\-–—(]+$/g, '').replace(/\.$/, '').trim();
+  if (/\p{Lu}/u.test(t) && !/\p{Ll}/u.test(t)) t = t.toLocaleLowerCase('es');
+  t = cap(t);
+  if (t.length > 80) { const c = t.lastIndexOf(' ', 76); nota = t + (nota ? '\n' + nota : ''); t = t.slice(0, c > 20 ? c : 76) + '…'; }
+  return {titulo:t, hora, horaFin:hora ? horaFin : '', nota};
+}
+/* el tipo, por las palabras del nombre */
+function calTipoDe(t){
+  const n = calSinAc(t);
+  if (/\bferiado/.test(n)) return 'feriado';
+  if (/vacacion/.test(n)) return 'vacaciones';
+  if (/sin\s+ninos|jornada\s+(?:de\s+)?trabajo|jornada\s+pedagogica|sin\s+atencion/.test(n)) return 'sinninos';
+  if (/reuniones?\s+individual|entrevistas?\s+individual/.test(n)) return 'reuniones';
+  if (/encuentro\s+con\s+(?:las\s+)?familias|reunion\s+de\s+apoderados|reunion\s+con\s+(?:las\s+)?familias/.test(n)) return 'encuentro';
+  if (/reunion\s+con\s+(?:la\s+)?familia\b|entrevista/.test(n)) return 'familia';
+  if (/fiesta|\bdia\s+de\s+la|\bdia\s+del|\bsemana\b|ceremonia|celebracion|\bfonda|aniversario|muestra|\bferia\b|graduacion/.test(n)) return 'celebracion';
+  return 'otro';
+}
+/* el texto del archivo -> {anio, items:[{desde, hasta, titulo, hora, horaFin, nota, tipo}]} */
+function calLeer(texto, anioDef){
+  const ls = String(texto || '').replace(/^﻿/, '').replace(/\r\n?/g, '\n').split('\n').map(x => x.replace(/[\t  ]+/g, ' ').trim());
+  let anio = anioDef || 0;
+  if (!anio) { const m = /\b(20\d{2})\b/.exec(ls.filter(Boolean).slice(0, 6).join(' ')); if (m) anio = +m[1]; }
+  if (!anio) { const ai = pilCfg(CENTRO).anio.inicio; anio = calISO(ai) ? +ai.slice(0, 4) : +hoyISO().slice(0, 4); }
+  const anio0 = anio, MESL = new RegExp('^(?:mes\\s+de\\s+)?(' + CAL_MESES_RE + ')(?:\\s+(?:de\\s+|del\\s+)?(20\\d{2}))?\\s*[:.]?$');
+  const bloques = []; let mes = -1, ult = -1, cur = null;
+  const cerrar = () => { if (cur) bloques.push(cur); cur = null; };
+  for (const o of ls) {
+    if (!o) continue;
+    const h = MESL.exec(calSinAc(o));
+    if (h) { cerrar(); const mi = calMesIdx(h[1]); if (h[2]) anio = +h[2]; else if (ult >= 0 && mi < ult - 5) anio++; mes = mi; ult = mi; continue; }
+    const f = calFechaLinea(o);
+    if (f && (f.conMes || (mes >= 0 && !f.resto))) {
+      const it = f.items;
+      for (let k = it.length - 2; k >= 0; k--) if (it[k].m < 0) it[k].m = it[k + 1].m;
+      for (let k = 1; k < it.length; k++) if (it[k].m < 0) it[k].m = it[k - 1].m;
+      it.forEach(x => { if (x.m < 0) x.m = mes; });
+      let y = f.anio || anio;
+      if (!f.anio && ult >= 0 && it[0].m < ult - 5) { anio++; y = anio; }
+      const dias = []; let prev = null, prevM = it[0].m, malo = false;
+      it.forEach(x => {
+        if (x.m < prevM) y++; prevM = x.m;
+        const iso = y + '-' + String(x.m + 1).padStart(2, '0') + '-' + String(x.d).padStart(2, '0');
+        if (!calISO(iso)) { malo = true; return; }
+        if (x.rango && prev && iso > prev) { let d = prev; for (let g = 0; g < 200 && d < iso; g++) { d = pyMas(d, 1); dias.push(d); } }
+        else dias.push(iso);
+        prev = iso;
+      });
+      if (!malo && dias.length) {
+        cerrar(); mes = it[it.length - 1].m; ult = mes;
+        const tramos = []; [...new Set(dias)].sort().forEach(d => { const t = tramos[tramos.length - 1]; if (t && pyMas(t.hasta, 1) === d) t.hasta = d; else tramos.push({desde:d, hasta:d}); });
+        cur = {tramos, crudo:f.resto, notas:[]};
+        continue;
+      }
+    }
+    if (!cur) continue;
+    /* en un PDF el texto de una celda se corta en varias líneas: si el nombre quedó colgando («hasta», «de los»), sigue en la línea siguiente */
+    if (!conTexto(cur.crudo)) cur.crudo = o;
+    else if (!cur.notas.length && /\b(?:de|del|la|las|el|los|y|o|a|al|en|con|por|para|hasta|desde|sin|su|sus|un|una)$/.test(calSinAc(cur.crudo))) cur.crudo += ' ' + o;
+    else cur.notas.push(o);
+  }
+  cerrar();
+  const items = [];
+  bloques.forEach(b => {
+    const t = calTitulo(b.crudo), nota = [t.nota].concat(b.notas).filter(conTexto).join('\n');
+    b.tramos.forEach(r => items.push({desde:r.desde, hasta:r.hasta, titulo:t.titulo, hora:t.hora, horaFin:t.horaFin, nota, tipo:calTipoDe(t.titulo)}));
+  });
+  return {anio:anio0, items};
+}
+function calRevisar(texto, anio, archivo){
+  const r = calLeer(texto, anio), ya = new Set(calArr(CENTRO).map(calClave)), vistos = new Set();
+  const items = r.items.map(x => { const k = calClave(x), esta = ya.has(k), rep = !esta && vistos.has(k); vistos.add(k); return Object.assign(x, {inc:!esta && !rep, ya:esta, rep}); });
+  return {texto, anio:r.anio, archivo:archivo || '', items};
+}
+async function calSubir(f){
+  toast('Leyendo «' + f.name + '»…');
+  let t;
+  try { t = await calTexto(f); }
+  catch (err) { toast(err && err.message === 'formato sin texto' ? 'Ese archivo no lo puedo leer. Súbelo en Word (.docx), PDF o texto (.txt).' : 'No pude leer el archivo. Revisa la conexión a internet e inténtalo de nuevo.'); return; }
+  const rv = calRevisar(t, 0, f.name);
+  if (!rv.items.length) { toast('No encontré fechas en «' + f.name + '». Cada fecha tiene que decir el día y el mes, por ejemplo «3 de marzo».'); return; }
+  state.calRev = rv; state.calForm = null;
+  if (state.screen !== 'calendario') go('calendario');
+  else { render(); const el = document.getElementById('cal-rev'); if (el) el.scrollIntoView({block:'start'}); }
+}
+function calGuardarRev(){
+  const rv = state.calRev; if (!rv) return;
+  const arr = calArr(CENTRO), ya = new Set(arr.map(calClave)), ahora = calAhora(); let n = 0, primera = '';
+  rv.items.forEach(x => {
+    if (!x.inc || !calISO(x.desde)) return;
+    const e = {id:calId(), desde:x.desde, hasta:calISO(x.hasta) && x.hasta >= x.desde ? x.hasta : x.desde, hora:x.hora || '', horaFin:x.hora ? x.horaFin || '' : '', titulo:String(x.titulo || '').replace(/\s+/g, ' ').trim() || 'Sin nombre',
+      tipo:CAL_TIPOS.some(t => t[0] === x.tipo) ? x.tipo : 'otro', para:'centro', nota:x.nota || '', autor:yo(), creado:ahora, origen:'archivo', archivo:rv.archivo || ''};
+    const k = calClave(e); if (ya.has(k)) return; ya.add(k); arr.push(e); n++; if (!primera || e.desde < primera) primera = e.desde;
+  });
+  state.calRev = null; save();
+  const hoy = hoyISO(); if (primera && primera > hoy) state.calMes = primera.slice(0, 7); else state.calMes = hoy.slice(0, 7);
+  render(); window.scrollTo(0, 0);
+  toast(n ? 'Guardé ' + pl(n, 'fecha', 'fechas') + ' en el calendario de ' + CENTRO + '. Las ve todo el equipo.' : 'No había fechas nuevas para guardar');
+}
+function calGuardarForm(){
+  const f = state.calForm; if (!f) return;
+  const t = String(f.titulo || '').replace(/\s+/g, ' ').trim(), foco = id => { const x = document.getElementById(id); if (x) x.focus(); };
+  if (!calISO(f.desde)) { toast('Elige el día'); return foco('cal-f-desde'); }
+  if (!t) { toast('Escribe qué es'); return foco('cal-f-titulo'); }
+  const hasta = calISO(f.hasta) ? f.hasta : f.desde;
+  if (hasta < f.desde) { toast('El «hasta» es antes del día: revísalo'); return foco('cal-f-hasta'); }
+  if (f.horaFin && !f.hora) { toast('Pon también la hora de inicio'); return foco('cal-f-hora'); }
+  if (f.hora && f.horaFin && f.horaFin <= f.hora) { toast('La hora de término es antes de la de inicio'); return foco('cal-f-horafin'); }
+  const datos = {desde:f.desde, hasta, hora:f.hora || '', horaFin:f.hora ? f.horaFin || '' : '', titulo:t, tipo:CAL_TIPOS.some(x => x[0] === f.tipo) ? f.tipo : 'otro',
+    para:f.para === 'centro' || GRUPOS[f.para] ? f.para : 'centro', nota:String(f.nota || '').trim()};
+  const arr = calArr(CENTRO);
+  if (f.id) {
+    const ev = arr.find(x => x.id === f.id);
+    if (!ev) { state.calForm = null; keepScroll(); toast('Esa fecha ya no está en el calendario'); return; }
+    Object.assign(ev, datos, {editadoPor:yo(), editado:calAhora()});
+  } else arr.push(Object.assign({id:calId()}, datos, {autor:yo(), creado:calAhora(), origen:'mano'}));
+  state.calForm = null; state.calMes = f.desde.slice(0, 7); save(); render(); window.scrollTo(0, 0);
+  toast((f.id ? 'Guardé los cambios de «' : 'Agregaste «') + t + '». La ve todo el equipo.');
+}
+
+/* ---------- lo que pasa entre dos fechas: las del centro, el año, los momentos de los pilares y los cumpleaños ---------- */
+function calItemsRango(c, a, b, gs){
+  const out = [];
+  calEventos(c).forEach(e => { if (e.hasta >= a && e.desde <= b) out.push({k:'ev', dia:e.desde, e, o:1}); });
+  const cfg = pilCfg(c);
+  [['inicio', 'Empieza el año en '], ['termino', 'Termina el año en ']].forEach(([k, t]) => { const d = cfg.anio[k]; if (calISO(d) && d >= a && d <= b) out.push({k:'anio', dia:d, t:t + c, o:0}); });
+  if (pilHay(c)) pilMomentos(c).forEach(m => { if (calISO(m.desde) && calISO(m.hasta) && m.hasta >= a && m.desde <= b) out.push({k:'pil', dia:m.desde, m, o:2}); });
+  db.ninos.filter(n => gs.includes(n.grupo) && calISO(n.nac)).forEach(n => {
+    for (let y = +a.slice(0, 4); y <= +b.slice(0, 4); y++) {
+      let d = y + n.nac.slice(4); if (!calISO(d)) d = y + '-02-28';
+      if (d >= a && d <= b && y > +n.nac.slice(0, 4)) out.push({k:'cum', dia:d, n, anos:y - +n.nac.slice(0, 4), o:3});
+    }
+  });
+  return out.sort((x, y) => (x.dia > y.dia) - (x.dia < y.dia) || x.o - y.o || String((x.e || {}).hora || '').localeCompare(String((y.e || {}).hora || '')));
+}
+
+/* ---------- la pantalla ---------- */
+SCREENS.calendario = () => {
+  const c = CENTRO, hoy = hoyISO(), evs = calEventos(c);
+  if (!/^\d{4}-\d{2}$/.test(state.calMes || '')) state.calMes = hoy.slice(0, 7);
+  let html = `<div class="eyebrow">${isDir() ? esc(c) : esc(GRUPOS[MI_GRUPO].nombre) + ' · ' + esc(c)}</div><h1 class="h1">Calendario</h1>
+    <p class="lead">Las fechas de ${esc(c)}: feriados, reuniones, encuentros y celebraciones. Lo que agrega alguien del equipo lo ve todo el equipo, también la dirección.</p>
+    <div class="cal-acc noprint"><button type="button" class="btn btn-primary" data-cal="nueva">+ Agregar una fecha</button><button type="button" class="btn btn-ghost" data-cal="subir">Subir el calendario del año</button><input type="file" id="cal-file" accept=".docx,.pdf,.txt,.md" hidden></div>`;
+  if (state.calRev) html += calRevHTML(state.calRev);
+  if (state.calForm) html += calFormHTML(state.calForm);
+  if (!evs.length && !state.calRev) html += `<div class="note" style="margin-bottom:14px">Todavía no hay fechas de ${esc(c)}. Sube el calendario del año (el que manda la dirección, en Word, PDF o texto) y la app lo ordena sola. También puedes agregar una fecha a mano.</div>`;
+  return html + calMesHTML(c, state.calMes);
+};
+function calMesHTML(c, ym){
+  const y = +ym.slice(0, 4), m = +ym.slice(5, 7) - 1, ini = ym + '-01', fin = pyISO(new Date(y, m + 1, 0, 12)), hoy = hoyISO();
+  const dias = {};
+  calItemsRango(c, ini, fin, calGruposCumple(c)).forEach(x => { const d = x.dia < ini ? ini : x.dia; (dias[d] = dias[d] || []).push(x); });
+  let h = `<div class="cal-nav noprint"><button type="button" class="btn btn-ghost cal-fl" data-cal="mes" data-v="-1" aria-label="Mes anterior">‹</button><h2>${cap(MESES_NAC[m])} ${y}</h2><button type="button" class="btn btn-ghost cal-fl" data-cal="mes" data-v="1" aria-label="Mes siguiente">›</button></div>`
+    + (hoy.slice(0, 7) === ym ? '' : `<p class="small noprint" style="text-align:center;margin:-4px 0 10px"><a class="link" data-cal="hoymes">Volver a este mes</a></p>`);
+  const ks = Object.keys(dias).sort();
+  if (!ks.length) return h + '<div class="card"><p class="small muted">Nada este mes.</p></div>';
+  return h + '<div class="card cal-mes">' + ks.map(d => { const D = pyD(d); return `<div class="cal-dia${d === hoy ? ' hoy' : ''}"><div class="cal-f"><b>${D.getDate()}</b><span>${CAL_DSEM[D.getDay()]}</span></div><div class="cal-its">${dias[d].map(calItemHTML).join('')}</div></div>`; }).join('') + '</div>';
+}
+function calItemHTML(x){
+  if (x.k === 'anio') return `<div class="cal-it cal-anio"><b>${esc(x.t)}</b></div>`;
+  if (x.k === 'pil') return `<div class="cal-it cal-pil" data-go="pilares" role="link"><b>Pilares del año: ${esc(x.m.nombre.toLowerCase())}</b><div class="tiny">${esc(cap(pilRango(x.m)))}. ${isDir() ? 'Cada educadora cuenta cómo va cada niño en cada pilar.' : 'Cuentas lo que ves de cada niño en cada pilar.'}</div></div>`;
+  if (x.k === 'cum') return `<div class="cal-it cal-cum"><b>Cumpleaños de ${esc(x.n.nombre)}</b> <span class="tiny">· cumple ${pl(x.anos, 'año', 'años')}${isDir() ? ' · ' + esc((GRUPOS[x.n.grupo] || {}).nombre || '') : ''}</span></div>`;
+  const e = x.e, sin = calSin(e);
+  return `<div class="cal-it cal-ev${sin ? ' sin' : ''}" data-ev="${esc(e.id)}"><div class="row between" style="gap:8px;align-items:flex-start"><b>${esc(e.titulo || 'Sin nombre')}</b><span class="row noprint" style="gap:10px;flex-shrink:0"><a class="link small" data-cal="editar" data-id="${esc(e.id)}">Editar</a><a class="link small" data-cal="borrar" data-id="${esc(e.id)}">Borrar</a></span></div>
+    <div class="cal-meta"><span class="chip static cal-chip${sin ? ' yellow' : ''}">${esc(calTipoNom(e.tipo))}${sin && e.tipo !== 'sinninos' ? ' · sin niños' : ''}</span>${e.hora ? `<span>${esc(calHoraTxt(e))}</span>` : ''}${e.hasta !== e.desde ? `<span>${esc(calRangoTxt(e))}</span>` : ''}<span>${esc(calGrupoNom(e.para))}</span></div>
+    ${conTexto(e.nota) ? `<p class="cal-nota">${esc(e.nota)}</p>` : ''}<div class="tiny cal-quien">${esc(calQuien(e))}</div></div>`;
+}
+const calRevBtn = n => n ? 'Guardar ' + pl(n, 'fecha', 'fechas') : 'No hay fechas marcadas';
+function calRevHTML(rv){
+  const n = rv.items.filter(x => x.inc).length, ya = rv.items.filter(x => x.ya).length;
+  return `<div class="card cal-rev" id="cal-rev"><div class="eyebrow">Revisa antes de guardar</div>
+    <h2 style="margin:2px 0 4px;font-size:19px">Encontré ${pl(rv.items.length, 'fecha', 'fechas')} en «${esc(rv.archivo || 'el archivo')}»</h2>
+    <p class="small" style="margin:0 0 10px">Revisa el nombre y el tipo de cada una: los feriados, las vacaciones y las jornadas sin niños no entran en Proyectar la semana. Saca la marca de lo que no quieras guardar.${ya ? ' Las que dicen «Ya estaba» ya están en el calendario.' : ''}</p>
+    <div class="row" style="gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap"><label class="small" for="cal-rev-anio"><b>Año</b></label><input class="inp" type="number" id="cal-rev-anio" data-calrev="anio" value="${rv.anio}" min="2000" max="2100" style="max-width:110px"><span class="tiny">Lo saqué del título del archivo o del año de tu centro.</span></div>
+    <div class="cal-rev-l">${rv.items.map((x, i) => `<div class="cal-rev-i${x.inc ? '' : ' off'}"><input type="checkbox" data-calrev="inc" data-i="${i}" ${x.inc ? 'checked' : ''} aria-label="Guardar esta fecha"><div class="cal-rev-c"><div class="small"><b>${esc(cap(calRangoTxt(x)))}</b>${x.hora ? ' · ' + esc(calHoraTxt(x)) : ''}${x.ya ? ' <span class="chip static yellow cal-chip">Ya estaba</span>' : x.rep ? ' <span class="chip static yellow cal-chip">Repetida</span>' : ''}</div>
+      <div class="cal-rev-g"><input class="inp" data-calrev="tit" data-i="${i}" value="${esc(x.titulo)}" aria-label="Nombre de la fecha" autocomplete="off">
+      <select class="inp" data-calrev="tipo" data-i="${i}" aria-label="Tipo">${CAL_TIPOS.map(([k, t]) => `<option value="${k}" ${x.tipo === k ? 'selected' : ''}>${esc(t)}${CAL_SIN.includes(k) && k !== 'sinninos' ? ' (sin niños)' : ''}</option>`).join('')}</select></div>
+      ${conTexto(x.nota) ? `<p class="cal-nota">${esc(x.nota)}</p>` : ''}</div></div>`).join('')}</div>
+    <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn btn-primary" id="cal-rev-btn" data-cal="rev-guardar" ${n ? '' : 'disabled'}>${calRevBtn(n)}</button><button type="button" class="btn btn-ghost" data-cal="rev-cancelar">Cancelar</button></div></div>`;
+}
+function calFormHTML(f){
+  const gs = calGruposCentro(CENTRO);
+  return `<div class="card cal-form" id="cal-form"><div class="eyebrow">${f.id ? 'Cambiar la fecha' : 'Agregar una fecha'}</div>
+    <div class="cal-fg"><div><label class="lbl" for="cal-f-desde">Día</label><input class="inp" type="date" id="cal-f-desde" data-calf="desde" value="${esc(f.desde || '')}"></div><div><label class="lbl" for="cal-f-hasta">Hasta (si dura varios días)</label><input class="inp" type="date" id="cal-f-hasta" data-calf="hasta" value="${esc(f.hasta && f.hasta !== f.desde ? f.hasta : '')}"></div>
+      <div><label class="lbl" for="cal-f-hora">Hora (si tiene)</label><input class="inp" type="time" id="cal-f-hora" data-calf="hora" value="${esc(f.hora || '')}"></div><div><label class="lbl" for="cal-f-horafin">Hora de término (si tiene)</label><input class="inp" type="time" id="cal-f-horafin" data-calf="horaFin" value="${esc(f.horaFin || '')}"></div></div>
+    <label class="lbl" for="cal-f-titulo">Qué es</label><input class="inp" id="cal-f-titulo" data-calf="titulo" value="${esc(f.titulo || '')}" placeholder="Ej.: Reunión con la familia de Tomás" autocomplete="off">
+    <div class="cal-fg"><div><label class="lbl" for="cal-f-tipo">Tipo</label><select class="inp" id="cal-f-tipo" data-calf="tipo">${CAL_TIPOS.map(([k, t]) => `<option value="${k}" ${f.tipo === k ? 'selected' : ''}>${esc(t)}${CAL_SIN.includes(k) && k !== 'sinninos' ? ' (sin niños)' : ''}</option>`).join('')}</select></div>
+      <div><label class="lbl" for="cal-f-para">Para</label><select class="inp" id="cal-f-para" data-calf="para"><option value="centro" ${f.para === 'centro' ? 'selected' : ''}>Todo el centro</option>${gs.map(g => `<option value="${esc(g)}" ${f.para === g ? 'selected' : ''}>${esc(calGrupoNom(g))}</option>`).join('')}</select></div></div>
+    <label class="lbl" for="cal-f-nota">Nota (si quieres)</label><textarea class="inp" id="cal-f-nota" data-calf="nota" placeholder="Ej.: traer la carpeta de sus registros">${esc(f.nota || '')}</textarea>
+    <p class="tiny" style="margin:8px 0 0">La ve todo el equipo de ${esc(CENTRO)}, también la dirección, con tu nombre y la hora en que la ${f.id ? 'cambiaste' : 'agregaste'}.</p>
+    <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn btn-primary" data-cal="f-guardar">${f.id ? 'Guardar los cambios' : 'Guardar la fecha'}</button><button type="button" class="btn btn-ghost" data-cal="f-cancelar">Cancelar</button>${f.id ? `<button type="button" class="btn btn-ghost" data-cal="borrar" data-id="${esc(f.id)}">Borrar esta fecha</button>` : ''}</div></div>`;
+}
+
+/* ---------- Hoy: los avisos y lo que viene ---------- */
+/* la ronda de reuniones individuales que viene o la que está pasando (para un grupo; sin grupo, la del centro) */
+function calRonda(c, g, hoy){ hoy = hoy || hoyISO(); return calEventos(c).find(e => e.tipo === 'reuniones' && e.hasta >= hoy && calAplica(e, g)) || null; }
+const calReunListo = (ev, nid) => { const m = calListosDb()[ev]; return !!(m && typeof m === 'object' && m[nid]); };
+function calReunAvance(e){ const gs = (isDir() ? calGruposCentro(CENTRO) : [MI_GRUPO]).filter(g => calAplica(e, g)), ns = db.ninos.filter(n => gs.includes(n.grupo)); return {l:ns.filter(n => calReunListo(e.id, n.id)).length, n:ns.length}; }
+const calResTxt = p => p.l + ' de ' + p.n + (p.n === 1 ? ' resumen listo' : ' resúmenes listos');
+const calFaltan = f => f === 1 ? 'Falta 1 día' : 'Faltan ' + f + ' días';
+function calAvisos(){
+  const c = CENTRO, hoy = hoyISO(), out = [];
+  const r = calRonda(c, isDir() ? undefined : MI_GRUPO, hoy);
+  if (r && calDias(hoy, r.desde) <= 14) {
+    const f = calDias(hoy, r.desde), p = calReunAvance(r);
+    out.push(`<div class="note yellow cal-aviso noprint" data-go="reunion" role="link">${f > 0 ? `<b>${calFaltan(f)} para las reuniones individuales</b> (${esc(calRangoTxt(r))}): empieza los resúmenes.` : `<b>Estás en las reuniones individuales</b> (${esc(calRangoTxt(r))}).`} ${esc(calResTxt(p))}. <span class="link">Ir a Reunión con familias</span></div>`);
+  }
+  if (pilHay(c)) {
+    const m = pilMomentos(c).find(x => calISO(x.desde) && calISO(x.hasta) && x.desde <= hoy && hoy <= x.hasta);
+    if (m) { const gs = isDir() ? calGruposCentro(c) : [MI_GRUPO], ns = db.ninos.filter(n => gs.includes(n.grupo)), l = ns.filter(n => pilListo(n.id, m.k, c)).length;
+      out.push(`<div class="note cal-aviso noprint" data-go="pilares" role="link"><b>Pilares del año: toca ${esc(m.art)}</b> (${esc(pilRango(m))}). ${l} de ${ns.length} ${ns.length === 1 ? 'niño listo' : 'niños listos'}. <span class="link">Ir a Pilares del año</span></div>`); }
+  }
+  return out.join('');
+}
+function calLoQueViene(){
+  const c = CENTRO, hoy = hoyISO(), man = pyMas(hoy, 1), its = calItemsRango(c, hoy, pyMas(hoy, 14), calGruposCumple(c)), max = 8;
+  const cu = d => d === hoy ? 'Hoy' : d === man ? 'Mañana' : CAL_DSEM[pyD(d).getDay()] + ' ' + calDM(d);
+  const lin = x => {
+    let t = '', s = '', sin = false;
+    if (x.k === 'ev') { const e = x.e; sin = calSin(e); t = e.titulo || 'Sin nombre'; s = [calHoraTxt(e), e.hasta !== e.desde ? calRangoTxt(e) : '', sin && !/sin\s+ninos/.test(calSinAc(t)) ? 'sin niños' : '', e.para && e.para !== 'centro' ? calGrupoNom(e.para) : ''].filter(Boolean).join(' · '); }
+    else if (x.k === 'anio') t = x.t;
+    else if (x.k === 'pil') { t = 'Pilares del año: ' + x.m.nombre.toLowerCase(); s = pilRango(x.m); }
+    else { t = 'Cumpleaños de ' + x.n.nombre; s = 'cumple ' + pl(x.anos, 'año', 'años') + (isDir() ? ' · ' + ((GRUPOS[x.n.grupo] || {}).nombre || '') : ''); }
+    return `<div class="cal-lv${sin ? ' sin' : ''}"><span class="cal-lv-d">${esc(cu(x.dia < hoy ? hoy : x.dia))}</span><span class="cal-lv-t"><b>${esc(t)}</b>${s ? `<span class="tiny"> · ${esc(s)}</span>` : ''}</span></div>`;
+  };
+  return `<div class="card cal-hoy"><div class="row between" style="gap:8px;align-items:baseline"><div class="eyebrow">Lo que viene · las próximas dos semanas</div><a class="link small noprint" data-go="calendario">Ver el calendario</a></div>`
+    + (its.length ? `<div class="cal-lvs">${its.slice(0, max).map(lin).join('')}</div>${its.length > max ? `<p class="tiny" style="margin:6px 0 0">Y ${pl(its.length - max, 'fecha más', 'fechas más')} en el calendario.</p>` : ''}`
+      : `<p class="small muted" style="margin:6px 0 0">${calArr(c).length ? 'Nada en las próximas dos semanas.' : 'Sube el calendario de ' + esc(c) + ' y aquí vas a ver lo que viene: feriados, reuniones y celebraciones.'}</p>`) + '</div>';
+}
+
+/* ---------- Reunión con familias: la ronda, «Listo» y los pilares ---------- */
+function calReunBanner(){
+  const r = calRonda(CENTRO, isDir() ? undefined : MI_GRUPO); if (!r) return '';
+  const f = calDias(hoyISO(), r.desde), p = calReunAvance(r);
+  return `<div class="card cal-ronda noprint"><div class="row between" style="gap:8px;flex-wrap:wrap;align-items:baseline"><b>Reuniones individuales ${esc(calFrase(r))}</b><span class="tiny">${f > 0 ? calFaltan(f) : 'Están pasando ahora'}</span></div>
+    <div class="row between small" style="margin-top:6px"><span>Resúmenes listos</span><span class="muted cal-ronda-n">${p.l} de ${p.n}</span></div><div class="progress" style="margin-top:6px"><span style="width:${p.n ? Math.round(p.l / p.n * 100) : 0}%"></span></div>
+    <p class="tiny" style="margin-top:6px">Elige a cada niño, revisa su resumen y márcalo «Resumen listo».</p></div>`;
+}
+const calChipListo = n => { const r = calRonda(centroDe(n.grupo), n.grupo); return r && calReunListo(r.id, n.id) ? ' ✓' : ''; };
+function calListoToggle(n){
+  const r = calRonda(centroDe(n.grupo), n.grupo); if (!r) return '';
+  return `<label class="check cal-listo noprint"><input type="checkbox" data-cal="listo" data-ev="${esc(r.id)}" data-n="${esc(n.id)}" ${calReunListo(r.id, n.id) ? 'checked' : ''}><span><b>Resumen listo</b> para las reuniones individuales ${esc(calFrase(r))}</span></label>`;
+}
+/* lo último que su educadora escribió de sus pilares (el último momento con algo escrito) */
+function calReunPilares(n){
+  const c = centroDe(n.grupo); if (!pilHay(c)) return '';
+  const ps = pilPilares(c), m = pilMomentos(c).slice().reverse().find(x => ps.some(p => p.preguntas.some(q => conTexto(pilResp(n.id, x.k)[q.id]))));
+  if (!m) return `<h4>Pilares del año</h4><p class="muted small">Todavía no hay nada escrito de sus pilares.${isDir() ? '' : ` <a class="link noprint" data-pil="ir" data-n="${esc(n.id)}">Responder sus pilares</a>`}</p>`;
+  const r = pilResp(n.id, m.k), ce = 'contenteditable="true"';
+  return `<h4>Pilares del año · ${esc(m.nombre)}</h4>` + ps.map(p => { const qs = p.preguntas.filter(q => conTexto(r[q.id])); return qs.length ? `<p class="small" style="margin:8px 0 2px"><b>${esc(p.nombre)}</b></p>` + qs.map(q => `<p ${ce}><span class="tiny">${esc(q.texto)}</span><br>${esc(String(r[q.id]).trim())}</p>`).join('') : ''; }).join('');
+}
+
+/* ---------- Proyectar la semana: los días sin niños ---------- */
+function calPySin(l, di){ if (!l) return null; const g = pyGid(), iso = pyMas(l, di); return calEventos(pyCentroDe(g)).find(e => calSin(e) && e.desde <= iso && iso <= e.hasta && calAplica(e, g)) || null; }
+const calPySinTh = (l, di) => { const e = calPySin(l, di); return e ? `<small class="py-sn-t">${esc(e.titulo || calTipoNom(e.tipo))}</small>` : ''; };
+const calPyDiaSin = (D, l, di, e) => `<div class="card py-day py-sn-dia"><h3>${D} <span class="tiny">${esc(pyDM(pyMas(l, di)))}</span></h3><p class="small" style="margin:4px 0 0"><b>Sin niños: ${esc(e.titulo || calTipoNom(e.tipo))}</b>${e.hasta !== e.desde ? ' (' + esc(calRangoTxt(e)) + ')' : ''}. Este día no se ponen experiencias.</p></div>`;
+const calPyAviso = e => `<div class="py-choque">⚠ Este día no hay niños (${esc(e.titulo || calTipoNom(e.tipo))}). Hay experiencias puestas: muévanlas a otro día o sáquenlas.</div>`;
+
+/* ---------- eventos ---------- */
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-cal]'); if (!a) return;
+  const v = a.dataset.cal;
+  if (v === 'mes') { const [y, m] = (state.calMes || hoyISO().slice(0, 7)).split('-').map(Number), d = new Date(y, m - 1 + (+a.dataset.v || 0), 1, 12); state.calMes = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); return keepScroll(); }
+  if (v === 'hoymes') { state.calMes = hoyISO().slice(0, 7); return keepScroll(); }
+  if (v === 'subir') { const f = document.getElementById('cal-file'); if (f) f.click(); return; }
+  if (v === 'nueva' || v === 'editar') {
+    if (v === 'editar') { const ev = calArr(CENTRO).find(x => x.id === a.dataset.id); if (!ev) return; state.calForm = Object.assign({}, ev); }
+    else state.calForm = {id:null, desde:hoyISO(), hasta:'', hora:'', horaFin:'', titulo:'', tipo:'otro', para:isDir() ? 'centro' : MI_GRUPO, nota:''};
+    state.calRev = null; render();
+    const fm = document.getElementById('cal-form'); if (fm) fm.scrollIntoView({block:'start'});
+    const ti = document.getElementById('cal-f-titulo'); if (ti) ti.focus({preventScroll:true});
+    return;
+  }
+  if (v === 'borrar') {
+    const arr = calArr(CENTRO), i = arr.findIndex(x => x.id === a.dataset.id); if (i < 0) return;
+    const ev = arr[i];
+    if (!confirm('¿Borrar «' + (ev.titulo || 'Sin nombre') + '» (' + calRangoTxt(ev) + ') del calendario de ' + CENTRO + '?\n\nDeja de verla todo el equipo.')) return;
+    arr.splice(i, 1); if (state.calForm && state.calForm.id === ev.id) state.calForm = null;
+    save(); keepScroll(); toast('Borraste «' + (ev.titulo || 'la fecha') + '»'); return;
+  }
+  if (v === 'f-guardar') return calGuardarForm();
+  if (v === 'f-cancelar') { state.calForm = null; return keepScroll(); }
+  if (v === 'rev-guardar') return calGuardarRev();
+  if (v === 'rev-cancelar') { state.calRev = null; return keepScroll(); }
+  if (v === 'listo') {
+    /* sin volver a dibujar la pantalla: así no se pierde lo que la educadora cambió en el resumen */
+    const ev = a.dataset.ev, nid = a.dataset.n, m = calListosDb();
+    if (a.checked) { if (!m[ev] || typeof m[ev] !== 'object') m[ev] = {}; m[ev][nid] = true; } else if (m[ev]) delete m[ev][nid];
+    save();
+    const n = nino(nid), ch = document.querySelector('[data-act="reun"][data-n="' + nid + '"]');
+    if (ch && n) ch.textContent = n.nombre + calChipListo(n);
+    const b = document.querySelector('.cal-ronda'); if (b) b.outerHTML = calReunBanner();
+    if (a.checked && n) toast('Listo el resumen de ' + n.nombre);
+    return;
+  }
+});
+document.addEventListener('input', e => {
+  const t = e.target; if (!t || !t.dataset) return;
+  if (t.dataset.calf && state.calForm) { state.calForm[t.dataset.calf] = t.value; return; }
+  if (t.dataset.calrev === 'tit' && state.calRev) { const x = state.calRev.items[+t.dataset.i]; if (x) x.titulo = t.value; }
+});
+document.addEventListener('change', e => {
+  const t = e.target; if (!t) return;
+  if (t.id === 'cal-file') { const f = t.files && t.files[0]; t.value = ''; if (f) calSubir(f); return; }
+  if (!t.dataset) return;
+  if (t.dataset.calf && state.calForm) { state.calForm[t.dataset.calf] = t.value; return; }
+  const rv = state.calRev; if (!t.dataset.calrev || !rv) return;
+  const x = rv.items[+t.dataset.i];
+  if (t.dataset.calrev === 'inc' && x) {
+    x.inc = t.checked; const row = t.closest('.cal-rev-i'); if (row) row.classList.toggle('off', !x.inc);
+    const n = rv.items.filter(z => z.inc).length, b = document.getElementById('cal-rev-btn'); if (b) { b.textContent = calRevBtn(n); b.disabled = !n; }
+  } else if (t.dataset.calrev === 'tipo' && x) x.tipo = t.value;
+  else if (t.dataset.calrev === 'anio') { const y = +t.value; if (y >= 2000 && y <= 2100 && y !== rv.anio) { state.calRev = calRevisar(rv.texto, y, rv.archivo); keepScroll(); } }
 });
 render();
 </script>
