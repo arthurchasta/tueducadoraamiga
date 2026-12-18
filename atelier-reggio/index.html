@@ -731,6 +731,18 @@ hr.soft{border:none;border-top:1px solid var(--border);margin:14px 0}
 .otrapest-c h3{margin:0 0 8px;font-size:18px}
 .otrapest-c p{margin:0 0 10px;line-height:1.45}
 .otrapest-c button{margin-top:6px;width:100%}
+.pil-h{font-size:15px;margin:16px 0 4px}
+.pil-q{padding:8px 0;border-top:1px solid var(--border)}
+.pil-3{display:grid;grid-template-columns:1fr;gap:6px;margin-top:6px}
+@media(min-width:640px){.pil-3{grid-template-columns:repeat(3,1fr)}}
+.pil-c{background:var(--cream);border-radius:10px;padding:8px 10px}
+.pil-c.ahora{box-shadow:inset 0 0 0 1px var(--sage)}
+.pil-c p{margin:2px 0 0;white-space:pre-wrap}
+.pil-nino{display:flex;align-items:center;gap:10px}
+.pil-prev{font-size:12.5px;color:var(--gray);margin:2px 0 6px;white-space:pre-wrap}
+.pil-cfg-q{display:flex;gap:6px;align-items:center;margin-bottom:6px}
+.pil-cfg-q .inp{flex:1;min-width:0}
+.pil-fechas{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 </style>
 </head>
 <body>
@@ -781,6 +793,7 @@ const I = {
   brote:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-9"/><path d="M12 12C12 8 9 5.5 5 5.5c0 4 3 6.5 7 6.5z"/><path d="M12 14.5c0-3.4 2.6-5.5 6-5.5 0 3.4-2.6 5.5-6 5.5z"/><path d="M8 21h8"/></svg>',
   lista:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/></svg>',
   lapiz:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>',
+  pilar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><path d="M6 20V9M12 20V6M18 20V9"/><path d="M3 9l9-5 9 5"/></svg>',
   carpeta:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6H9l2 2h8.5A1.5 1.5 0 0 1 21 9.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg>'
 };
 
@@ -889,6 +902,9 @@ function load(){ try{ const s = JSON.parse(localStorage.getItem(LS)); if(s && s.
 /* campos nuevos con su valor por defecto, sin tocar lo que ya estaba guardado (aquí no se guarda nada) */
 function completar(s){
   (Array.isArray(s.proyectos) ? s.proyectos : []).forEach(p => { if (!p.lenguajes || typeof p.lenguajes !== 'object') p.lenguajes = {}; });
+  /* 18/12: pilares del año. La config de cada centro y las respuestas por niño; si no estaban, parten vacías */
+  if (!s.centrosCfg || typeof s.centrosCfg !== 'object' || Array.isArray(s.centrosCfg)) s.centrosCfg = {};
+  if (!s.pilObs || typeof s.pilObs !== 'object' || Array.isArray(s.pilObs)) s.pilObs = {};
   /* Registros: lo antiguo se convierte al leerlo, sin borrar nada. La observación (obs u observacion) pasa a ser una acción
      con su interés si lo tenía (si no, queda en "Sin interés todavía") y "sus palabras" pasa a ser una cita.
      Los registros de ejemplo recuperan su interés de SEED. Solo funciones declaradas aquí: esto corre antes que el resto.
@@ -1054,6 +1070,7 @@ const NAV = [
   {id:'proyectos', label:'Intereses y preguntas', icon:'proyectos'},
   {id:'delinteres', label:'Del interés al proyecto', icon:'brote', only:'educadora'},
   {id:'proyectar', label:'Proyectar la semana', icon:'agenda'},
+  {id:'pilares', label:'Pilares del año', icon:'pilar', cond:() => isDir() || pilHay(CENTRO)},
   {id:'ideas', label:'Ideas para documentar', icon:'ideas'},
   {id:'documentar', label:'Documentar con ayuda', icon:'documentar'},
   {id:'objetivos', label:'Objetivos de mi país', icon:'objetivos'},
@@ -1069,8 +1086,8 @@ const NAV = [
   {sep:'Tu Educadora Amiga', tuea:true},
   {id:'aprende', label:'Aprende con tu Educadora Amiga', icon:'aprende'}
 ];
-const MAS = ['registros','proyectos','delinteres','proyectar','ideas','documentar','objetivos','reunion','comunica','jefatura','equipo','autocuidado','porque','planes','aprende'];
-const navItems = () => NAV.filter(x => !x.only || x.only === state.view);
+const MAS = ['registros','proyectos','delinteres','proyectar','pilares','ideas','documentar','objetivos','reunion','comunica','jefatura','equipo','autocuidado','porque','planes','aprende'];
+const navItems = () => NAV.filter(x => (!x.only || x.only === state.view) && (!x.cond || x.cond()));
 const lbl = x => typeof x.label === 'function' ? x.label() : x.label;
 
 function renderNav(){
@@ -1229,6 +1246,7 @@ SCREENS.nino = () => {
     ${asiSeMuestra(n)}
     <div class="card" style="margin-top:10px"><div class="eyebrow">Cómo es</div>${como.items.length ? `<p class="tiny" style="margin-bottom:6px">Lo que más se repite en lo que describiste de ${esc(n.nombre)}: días observados, no etiquetas.</p><ul class="como-res">${como.items.map(x => `<li>${esc(x.o)} <span class="tiny">(${x.c} de ${pl(x.tot, 'registro', 'registros')})</span></li>`).join('')}</ul>${como.calma.length ? `<div class="tiny" style="margin-top:8px;font-weight:700">Lo que le ayudó a volver a la calma</div>${como.calma.map(x => `<p class="small" style="margin-top:3px">${esc(x.t)} <span class="tiny">· ${esc(x.fecha)}</span></p>`).join('')}` : ''}` : '<span class="small muted">Todavía nada. Aparece cuando completas «Cómo es» al registrar.</span>'}</div>
     ${perFicha(n)}
+    ${pilFicha(n)}
     <div class="card" style="margin-top:10px"><div class="eyebrow">Sus palabras</div>${citas.length ? citas.map(c => `<p class="quote" style="margin:4px 0">${esc(c.texto)} <span class="tiny" style="font-style:normal">· ${esc(c.fecha)}</span></p>`).join('') : '<span class="small muted">Todavía nada</span>'}</div>
     <div class="row noprint" style="margin:14px 0;gap:8px;flex-wrap:wrap"><button class="btn btn-ghost" data-go="reunion" data-reunion="${n.id}">Preparar reunión con su familia</button><button class="btn btn-ghost" data-go="comunica" data-com="${n.id}">${I.carta} Comunicar algo a su familia</button></div>
     ${sitFicha(n)}
@@ -1442,6 +1460,8 @@ function ninosParaClaude(g){
   if (conP.length) t += '\n\nPersonalidad (lo que el equipo ha visto de su forma de ser):' + conP.map(x => '\n\n### ' + x.nombre + pers().filter(p => p.nino === x.id).map(p => '\n[' + nacDMA(p.fechaISO) + (p.autor ? ', ' + p.autor : '') + '] ' + [p.forma || '', comoPlano(p.como)].filter(Boolean).join(' · ')).join('')).join('');
   const sg = sits().filter(x => (x.ninos || []).some(id => ns.some(y => y.id === id)));
   if (sg.length) t += '\n\nSituaciones (lo que pasó fuera de una experiencia):' + sg.map(x => '\n\n[' + nacDMA(x.fechaISO) + ', ' + joinY(x.ninos.map(nino).filter(Boolean).map(y => y.nombre)) + (x.autor ? ', ' + x.autor : '') + ']' + SIT_CAMPOS.filter(f => x.campos[f.k]).map(f => '\n' + f.l + ': ' + x.campos[f.k]).join('')).join('');
+  const conPil = ns.filter(x => pilTextoNino(x));
+  if (conPil.length) t += '\n\nPilares del año (lo que vio su educadora en cada pilar del centro):' + conPil.map(x => '\n\n### ' + x.nombre + (dato(x) ? ' (' + dato(x) + ')' : '') + pilTextoNino(x)).join('');
   return t;
 }
 /* foto de cada niño: chica (200 x 200) y solo para el equipo del centro */
@@ -1465,7 +1485,8 @@ function datosGrupo(g){
     comunicaciones:db.comunicaciones.filter(c => ids.has(c.nino)), diagnosticos:diags().filter(x => ids.has(x.nino)),
     situaciones:sits().filter(x => (x.ninos || []).some(id => ids.has(id))), personalidad:pers().filter(x => ids.has(x.nino)),
     proyectos:db.proyectos.filter(pp => pp.grupo === g && !pp.pilar), py:(r.g || {})[g] || null, pyGrupo:(r.grupos || []).find(x => x.id === g) || null, centro:(r.centros || {})[pyCentroDe(g)] || null,
-    pilares:db.proyectos.filter(pp => pp && pp.pilar && pp.porGrupo && pp.porGrupo[g]).map(pp => ({id:pp.id, preguntas:pp.porGrupo[g].preguntas, elegida:pp.porGrupo[g].elegida}))};
+    pilares:db.proyectos.filter(pp => pp && pp.pilar && pp.porGrupo && pp.porGrupo[g]).map(pp => ({id:pp.id, preguntas:pp.porGrupo[g].preguntas, elegida:pp.porGrupo[g].elegida})),
+    pilObs:Object.fromEntries(ns.filter(n => pilObsDb()[n.id]).map(n => [n.id, pilObsDb()[n.id]])), centroCfg:pilCentros()[centroDe(g)] || null};
 }
 function exportarGrupo(g){
   const d = datosGrupo(g), u = URL.createObjectURL(new Blob([JSON.stringify(d)], {type:'application/json'})), a = document.createElement('a');
@@ -1498,6 +1519,11 @@ async function importarGrupo(file){
   const r = pyRaiz(); if (d.py) r.g[g] = d.py; if (d.pyGrupo && !r.grupos.some(x => x.id === g)) r.grupos.push(d.pyGrupo);
   if (Array.isArray(d.pilares) && d.pilares.length) { pyAsegurarPilares(); d.pilares.forEach(x => { const pp = db.proyectos.find(q => q && q.pilar && q.id === x.id); if (!pp || !Array.isArray(x.preguntas) || !x.preguntas.length) return; if (!pp.porGrupo || typeof pp.porGrupo !== 'object') pp.porGrupo = {}; pp.porGrupo[g] = {preguntas:x.preguntas.slice(), elegida:Number.isInteger(x.elegida) ? Math.min(x.elegida, x.preguntas.length - 1) : 0}; }); }
   if (d.centro && typeof d.centro === 'object') { const c = pyCentroDe(g); if (!r.centros || typeof r.centros !== 'object') r.centros = {}; if (!r.centros[c]) r.centros[c] = d.centro; }
+  /* pilares del año: las respuestas de sus niños se reemplazan por las del archivo (un archivo de antes, sin pilObs, no borra lo ya respondido); la config del centro se adopta si aquí no hay una propia */
+  { const po = pilObsDb(), trae = !!d.pilObs && typeof d.pilObs === 'object' && !Array.isArray(d.pilObs);
+    ids.forEach(id => { if (trae || !nuevos.has(id)) delete po[id]; }); if (trae) nuevos.forEach(id => { delete po[id]; });
+    if (trae) Object.keys(d.pilObs).forEach(id => { if (nuevos.has(id) && d.pilObs[id] && typeof d.pilObs[id] === 'object') po[id] = d.pilObs[id]; });
+    if (d.centroCfg && typeof d.centroCfg === 'object' && Array.isArray(d.centroCfg.pilares)) { const cs = pilCentros(), cn = centroDe(g); if (!cs[cn] || (cs[cn].auto && !d.centroCfg.auto)) cs[cn] = d.centroCfg; } }
   for (const x of diags()) if (nuevos.has(x.nino)) for (const dc of (x.docs || [])) { let b = null; try { b = await idbGet(dc.id); } catch (e) {} dc.sinArchivo = !b; }
   save(); state.view = 'educadora'; miGrupoA(g); save(); go('ninos', {grupo:g});
   toast(d.nombre + ' quedó en este computador');
@@ -1510,17 +1536,19 @@ function borrarNino(id){
   const comp = db.registros.filter(r => r.ninos.includes(id) && r.ninos.length > 1);
   const cs = db.comunicaciones.filter(c => c.nino === id), dgs = diags().filter(x => x.nino === id);
   const sts = sits().filter(x => (x.ninos || []).includes(id)), pes = pers().filter(x => x.nino === id);
+  const po = pilObsDb()[id], tienePil = !!po && typeof po === 'object' && Object.values(po).some(m => m && typeof m === 'object' && Object.keys(m).length);
   const partes = [];
   if (solo.length + comp.length) partes.push(pl(solo.length + comp.length, 'registro', 'registros'));
   if (cs.length) partes.push(pl(cs.length, 'comunicación a la familia', 'comunicaciones a la familia'));
   if (dgs.length) partes.push(pl(dgs.length, 'diagnóstico o informe', 'diagnósticos o informes'));
   if (sts.length) partes.push(pl(sts.length, 'situación', 'situaciones'));
   if (pes.length) partes.push(pl(pes.length, 'anotación de personalidad', 'anotaciones de personalidad'));
+  if (tienePil) partes.push('lo que se respondió de sus pilares del año');
   const msg = partes.length
-    ? n.nombre + ' tiene ' + joinY(partes) + '. Si lo borras, se borra también' + (solo.length + comp.length + cs.length + dgs.length + sts.length + pes.length > 1 ? ' todo eso' : '') + (comp.length ? ' (en los registros que comparte con otros niños solo se saca su nombre)' : '') + '.\n\n¿Borrar a ' + n.nombre + '?'
+    ? n.nombre + ' tiene ' + joinY(partes) + '. Si lo borras, se borra también' + (partes.length > 1 || solo.length + comp.length + cs.length + dgs.length + sts.length + pes.length > 1 ? ' todo eso' : '') + (comp.length ? ' (en los registros que comparte con otros niños solo se saca su nombre)' : '') + '.\n\n¿Borrar a ' + n.nombre + '?'
     : '¿Borrar a ' + n.nombre + ' de ' + ((GRUPOS[n.grupo] || {}).nombre || 'tu grupo') + '?';
   if (!confirm(msg)) return;
-  const copia = JSON.parse(JSON.stringify({n, i:db.ninos.indexOf(n), solo:solo.map(r => ({r, i:db.registros.indexOf(r)})), comp, cs:cs.map(c => ({c, i:db.comunicaciones.indexOf(c)})), dgs, sts, pes}));
+  const copia = JSON.parse(JSON.stringify({n, i:db.ninos.indexOf(n), solo:solo.map(r => ({r, i:db.registros.indexOf(r)})), comp, cs:cs.map(c => ({c, i:db.comunicaciones.indexOf(c)})), dgs, sts, pes, po:po || null}));
   const quitar = (arr, f) => { for (let k = arr.length - 1; k >= 0; k--) if (f(arr[k])) arr.splice(k, 1); };
   quitar(db.ninos, x => x.id === id);
   quitar(db.registros, r => r.ninos.length === 1 && r.ninos[0] === id);
@@ -1528,6 +1556,7 @@ function borrarNino(id){
   quitar(db.comunicaciones, c => c.nino === id);
   quitar(diags(), x => x.nino === id);
   quitar(pers(), x => x.nino === id);
+  delete pilObsDb()[id];
   sits().forEach(x => { x.ninos = (x.ninos || []).filter(y => y !== id); });
   quitar(sits(), x => !x.ninos.length);
   if (state.nuevo && (state.nuevo.ninos.includes(id) || state.nuevo.perNino === id)) state.nuevo = nuevoVacio();
@@ -1550,6 +1579,7 @@ function deshacerBorrar(){
   (d.dgs || []).forEach(x => { if (!diags().some(dd => dd.id === x.id)) diags().push(x); });
   (d.sts || []).forEach(x => { const k = sits().findIndex(y => y.id === x.id); if (k >= 0) sits()[k] = x; else sits().push(x); });
   (d.pes || []).forEach(x => { if (!pers().some(y => y.id === x.id)) pers().push(x); });
+  if (d.po && typeof d.po === 'object') pilObsDb()[d.n.id] = d.po;
   state.deshacer = null; save(); render();
   toast(d.n.nombre + ' volvió, con todo lo suyo');
 }
@@ -2170,8 +2200,8 @@ function bancoCard(b, ns){
 /* los intereses del banco, para escogerlos aunque todavía no estén en los registros */
 const bancoChips = ya => BANCO.filter(b => !(ya || []).some(t => normTxt(t) === normTxt(b.titulo))).map(b => `<button class="chip" data-act="ideaproy" data-banco="1" data-v="${esc(b.titulo)}">+ ${esc(b.titulo)}</button>`).join('');
 SCREENS.proyectos = () => {
-  const g = MI_GRUPO, G = GRUPOS[g] || {nombre:g}, conPilares = G.centro === 'Bianca Stella';
-  const mine = db.proyectos.filter(p => p.grupo === g || (p.pilar && conPilares));
+  const g = MI_GRUPO, G = GRUPOS[g] || {nombre:g};
+  const mine = db.proyectos.filter(p => p.grupo === g && !p.pilar);
   const card = (p, own) => `<div class="card" style="margin-bottom:12px">
     <div class="chips" style="margin-bottom:10px">${p.interes ? `<span class="chip acc static">Interés: ${esc(p.interes)}</span>` : ''}${p.pilar ? `<span class="chip static">Pilar de Bianca Stella</span>` : ''}</div>
     <div class="tiny" style="font-weight:700;text-transform:uppercase;letter-spacing:.06em">Hilo conductor</div>
@@ -2387,7 +2417,7 @@ function dipProps(){
 function dipPorque(vistos){ const b = (state.dip.delBanco || []).map(normTxt), vs = vistos.filter(t => !b.includes(normTxt(t))); return vs.length ? 'porque viste: ' + joinY(vs) : 'escogido del banco de preguntas'; }
 function dipElegidos(){ const d = state.dip; return dipProps().filter(p => d.elegidos.includes(p.key) && p.hilo.trim()); }
 function dipPreguntas(p){ return (p.banco ? preguntasDe(p.banco, MI_GRUPO) : []).concat((state.dip.otras[p.key] || []).map(q => ({q, own:true}))); }
-const dipRango = () => (GRUPOS[MI_GRUPO] || {}).edades ? {min:1, max:3, txt:'Elige entre 1 y 3 para el Taller de Verano, además de los 3 pilares: hay niños que vienen solo dos semanas.'} : {min:4, max:6, txt:'Elige entre 4 y 6 para el año: se trabajan a la vez.'};
+const dipRango = () => (GRUPOS[MI_GRUPO] || {}).edades ? {min:1, max:3, txt:'Elige entre 1 y 3 para el Taller de Verano: hay niños que vienen solo dos semanas.'} : {min:4, max:6, txt:'Elige entre 4 y 6 para el año: se trabajan a la vez.'};
 const dipCuenta = n => { const r = dipRango(); return `<div class="dip-count ${n >= r.min && n <= r.max ? 'ok' : ''}">Elegiste ${n} de ${r.min} a ${r.max}</div>`; };
 const pareceInfinitivo = s => { const w = String(s).trim().replace(/^[¿¡«"“]+/, ''); return /^¿/.test(String(s).trim()) || /^\p{L}+(ar|er|ir|ír)(se|lo|la|los|las|le|les)?(\s|$)/iu.test(w); };
 function dipEjemplo(p, l){
@@ -3564,7 +3594,7 @@ function pyP(){
   if (!y.reuniones || typeof y.reuniones !== 'object') y.reuniones = {};
   if (!Array.isArray(y.cierres)) y.cierres = [];
   if (!y.eduPuesta) { const gd = r.grupos.find(x => x.id === r.cur); if (gd && gd.edu && !conTexto(y.periodo.educadoras)) y.periodo.educadoras = gd.edu; y.eduPuesta = true; }
-  if (!y.pilaresPuestos) { pyAsegurarPilares(); PY_PILARES.forEach(pp => { if (!y.proyectos.includes(pp.id)) y.proyectos.push(pp.id); }); y.pilaresPuestos = true; }
+  /* 18/12: los pilares ya no se agregan como proyectos del periodo */
   return y;
 }
 function pySemanas(){
@@ -3575,8 +3605,9 @@ function pySemanas(){
   return out;
 }
 function pyCorto(){ const p = pyP().periodo, a = pyD(p.inicio), b = pyD(p.fin); return !!(a && b) && (b - a) / 864e5 <= 45; }
-/* 18/12: en curso = los proyectos del grupo (de Del interés al proyecto) y los pilares, menos los que se sacan (y.fuera) */
-const pyTodosProys = () => db.proyectos.filter(p => p && !p.pilar && p.grupo === pyGid()).concat(db.proyectos.filter(p => p && p.pilar));
+/* 18/12: en curso = los proyectos del grupo (de Del interés al proyecto), menos los que se sacan (y.fuera).
+   Los pilares ya no entran (Dani 18/12: son el hilo del año, no proyectos; viven en «Pilares del año») */
+const pyTodosProys = () => db.proyectos.filter(p => p && !p.pilar && p.grupo === pyGid());
 const pyProys = () => { const f = Array.isArray(pyP().fuera) ? pyP().fuera : []; return pyTodosProys().filter(p => !f.includes(p.id)); };
 /* la semana: la primera vez que se abre, los rincones vienen de la semana anterior (se nombran una vez) */
 function pySem(l){
@@ -3934,7 +3965,7 @@ SCREENS.proyectar = () => {
       <div><label class="py-fl" for="pyp-f">Termina</label>${pyCampo(['periodo', 'fin'], p.fin || '', {id:'pyp-f', type:'date'})}</div>
       <div><label class="py-fl" for="pyp-s">Sala / sección</label>${pyCampo(['periodo', 'sala'], p.sala || '', {id:'pyp-s', ph:pyGrupoNombre()})}</div>
       <div><label class="py-fl" for="pyp-e">Educadora/s</label>${pyCampo(['periodo', 'educadoras'], p.educadoras || '', {id:'pyp-e', ph:'Ej.: Vale y Yaninna'})}</div></div>
-      <p class="tiny" style="margin-top:8px">${pyConPilares() ? 'Taller de Verano: se proyecta desde la primera semana con los 3 pilares de Bianca Stella.' : corto ? 'Periodo corto (como el Taller de Verano): la primera semana se observa y después se escoge.' : 'Año escolar: el primer mes se observa y después se escogen los proyectos.'}</p>` : ''}</div>`;
+      <p class="tiny" style="margin-top:8px">${corto ? 'Periodo corto (como el Taller de Verano): se proyecta desde la primera semana, con los proyectos que salen de lo que el equipo ya sabe de sus niños.' : 'Año escolar: el primer mes se observa y después se escogen los proyectos.'}</p>` : ''}</div>`;
   html += `<div class="py-tabs noprint" role="tablist">${PY_TABS.map(([k, t]) => `<button role="tab" aria-selected="${st.tab === k}" class="${st.tab === k ? 'on' : ''}" data-pya="tab" data-v="${k}">${t}</button>`).join('')}</div>`;
   if ((st.tab === 'semana' || st.tab === 'reunion') && ws.length) html += `<div class="py-weeks noprint">${ws.map((w, i) => { const sw = y.semanas[w]; return `<span class="chip ${w === l ? 'on' : ''}" data-pya="sem" data-v="${w}">Semana ${i + 1} <small>${esc(pyCorta(w))} al ${esc(pyCorta(pyMas(w, 4)))}</small>${sw && pySemTiene(sw) ? ' ·' : ''}</span>`; }).join('')}</div>`;
   html += st.tab === 'reunion' ? pyTabReunion() : pyTabSemana();
@@ -4000,7 +4031,7 @@ document.addEventListener('click', e => {
   if (act === 'nuevo') {
     const n = st.nuevo, hilo = nombreLimpio(n.hilo);
     if (!hilo) { toast('Escribe el nombre del proyecto'); const h = document.getElementById('py-hilo'); if (h) h.focus(); return; }
-    if (db.proyectos.some(p => (p.pilar || p.grupo === pyGid()) && normTxt(p.hilo) === normTxt(hilo))) { toast('Ese proyecto ya está'); return; }
+    if (db.proyectos.some(p => !p.pilar && p.grupo === pyGid() && normTxt(p.hilo) === normTxt(hilo))) { toast('Ese proyecto ya está'); return; }
     const q1 = nombreLimpio(n.q1), p = {id:'p' + Date.now(), grupo:pyGid(), interes:nombreLimpio(n.interes), hilo, preguntas:q1 ? [q1] : [], elegida:0, lenguajes:{}};
     db.proyectos.push(p); y.proyectos.push(p.id); st.nuevo = {hilo:'', interes:'', q1:''}; save(); keepScroll(); toast('Proyecto agregado'); return;
   }
@@ -4494,6 +4525,189 @@ function guardarEdicion(s, n, x){
   toast('Cambios guardados ✦');
   go('nino', {nino:n.id});
 }
+
+/* ============ PILARES DEL AÑO (18/12, Dani) ============
+   Los pilares de un centro no son proyectos: son el hilo conductor de todo el año, y no se hacen experiencias para ellos.
+   La directora pone el año, los tres momentos (inicio, mitad y final) y los pilares con sus preguntas (los criterios que observa).
+   La educadora responde por cada niño, tres veces al año, con lo que ve: texto libre, sin escalas. Cada centro tiene los suyos, o ninguno.
+   Datos: db.centrosCfg[centro] = {anio, momentos, pilares, auto?} y db.pilObs[ninoId][momento][preguntaId] = texto.
+   auto = la config vino por defecto y nadie la ha tocado (un archivo de grupo con una config editada la reemplaza). */
+const PIL_MOMENTOS = [['inicio', 'Inicio del año', 'el inicio del año'], ['mitad', 'Mitad del año', 'la mitad del año'], ['final', 'Final del año', 'el final del año']];
+/* Bianca Stella: los 3 pilares del Reglamento interno 2027 y las preguntas aprobadas por Dani el 18/12; el año según la Calendarización 2027 de Vale */
+const PIL_BS = {anio:{inicio:'2027-03-03', termino:'2027-12-14'},
+  momentos:{inicio:{desde:'2027-03-03', hasta:'2027-03-30'}, mitad:{desde:'2027-06-21', hasta:'2027-07-02'}, final:{desde:'2027-11-17', hasta:'2027-12-14'}},
+  pilares:[
+    {id:'bs-presencia', nombre:'Presencia y regulación', preguntas:[
+      {id:'bs-pr-1', texto:'¿Reconoce sus emociones?'},
+      {id:'bs-pr-2', texto:'¿Logra nombrar o regular sus emociones de manera autónoma o con ayuda?'},
+      {id:'bs-pr-3', texto:'¿Está abierto a aprender herramientas de regulación emocional?'}]},
+    {id:'bs-vida', nombre:'Vida, procesos y transformación', preguntas:[
+      {id:'bs-vi-1', texto:'¿Reconoce los cambios y procesos de lo que lo rodea: lo que crece, se transforma o se termina?'},
+      {id:'bs-vi-2', texto:'¿Entiende que el proceso de cada ser vivo es diferente, y lo respeta en la naturaleza y en sus compañeros?'},
+      {id:'bs-vi-3', texto:'¿Logra esperar y sostener un proceso de manera autónoma o con ayuda?'},
+      {id:'bs-vi-4', texto:'¿Está abierto a cuidar lo vivo y lo que comparte con otros?'}]},
+    {id:'bs-capacidad', nombre:'Capacidad, autoeficacia y crecimiento personal', preguntas:[
+      {id:'bs-ca-1', texto:'¿Reconoce lo que es capaz de hacer?'},
+      {id:'bs-ca-2', texto:'¿Logra enfrentar desafíos nuevos de manera autónoma o con ayuda?'},
+      {id:'bs-ca-3', texto:'¿Está abierto a equivocarse y volver a intentarlo?'}]}
+  ]};
+function pilCentros(){ if (!db.centrosCfg || typeof db.centrosCfg !== 'object' || Array.isArray(db.centrosCfg)) db.centrosCfg = {}; return db.centrosCfg; }
+function pilObsDb(){ if (!db.pilObs || typeof db.pilObs !== 'object' || Array.isArray(db.pilObs)) db.pilObs = {}; return db.pilObs; }
+function pilCfg(c){
+  c = c || CENTRO;
+  const cs = pilCentros();
+  let x = cs[c];
+  if (!x || typeof x !== 'object') { x = cs[c] = c === 'Bianca Stella' ? JSON.parse(JSON.stringify(PIL_BS)) : {anio:{inicio:'', termino:''}, momentos:{}, pilares:[]}; x.auto = true; }
+  if (!x.anio || typeof x.anio !== 'object') x.anio = {inicio:'', termino:''};
+  if (!x.momentos || typeof x.momentos !== 'object') x.momentos = {};
+  PIL_MOMENTOS.forEach(([k]) => { if (!x.momentos[k] || typeof x.momentos[k] !== 'object') x.momentos[k] = {desde:'', hasta:''}; });
+  if (!Array.isArray(x.pilares)) x.pilares = [];
+  x.pilares = x.pilares.filter(p => p && typeof p === 'object');
+  x.pilares.forEach(p => { if (!p.id) p.id = 'pil' + Math.random().toString(36).slice(2, 8); if (!Array.isArray(p.preguntas)) p.preguntas = []; p.preguntas = p.preguntas.filter(q => q && typeof q === 'object'); p.preguntas.forEach(q => { if (!q.id) q.id = 'q' + Math.random().toString(36).slice(2, 8); }); });
+  return x;
+}
+function pilEditado(c){ delete pilCfg(c).auto; }
+/* solo cuentan las preguntas escritas; un pilar sin preguntas no se le muestra a la educadora */
+function pilPilares(c){ return pilCfg(c).pilares.map(p => ({id:p.id, nombre:conTexto(p.nombre) ? String(p.nombre).trim() : 'Pilar sin nombre', preguntas:p.preguntas.filter(q => conTexto(q.texto)).map(q => ({id:q.id, texto:String(q.texto).trim()}))})).filter(p => p.preguntas.length); }
+function pilPreguntas(c){ return pilPilares(c).flatMap(p => p.preguntas.map(q => ({pilar:p.id, id:q.id, texto:q.texto}))); }
+function pilHay(c){ return pilPreguntas(c).length > 0; }
+/* las primeras 4 semanas, 4 semanas al medio y las últimas 4 (null si las fechas no sirven) */
+function pilDefaultMomentos(ini, ter){
+  const a = pyD(ini), b = pyD(ter); if (!a || !b || ter <= ini) return null;
+  const md = pyISO(new Date((a.getTime() + b.getTime()) / 2)), lim = x => x < ini ? ini : x > ter ? ter : x;
+  return {inicio:{desde:ini, hasta:lim(pyMas(ini, 27))}, mitad:{desde:lim(pyMas(md, -13)), hasta:lim(pyMas(md, 14))}, final:{desde:lim(pyMas(ter, -27)), hasta:ter}};
+}
+/* para el calendario (Parte 2): los tres momentos de un centro, con sus fechas */
+function pilMomentos(c){ const m = pilCfg(c).momentos; return PIL_MOMENTOS.map(([k, nombre, art]) => ({k, nombre, art, desde:(m[k] || {}).desde || '', hasta:(m[k] || {}).hasta || ''})); }
+/* el momento que toca hoy; si ninguno está abierto, el próximo; si ya pasaron todos, el último */
+function pilMomentoActual(c, iso){
+  iso = iso || hoyISO();
+  const ms = pilMomentos(c).filter(m => pyD(m.desde) && pyD(m.hasta));
+  if (!ms.length) return 'inicio';
+  const ahora = ms.find(m => m.desde <= iso && iso <= m.hasta); if (ahora) return ahora.k;
+  const prox = ms.filter(m => m.desde > iso).sort((x, y) => x.desde < y.desde ? -1 : 1)[0]; if (prox) return prox.k;
+  return ms.sort((x, y) => x.hasta < y.hasta ? -1 : 1)[ms.length - 1].k;
+}
+function pilCuando(m){ const iso = hoyISO(); return m.desde && m.desde > iso ? 'el próximo' : (m.hasta && m.hasta < iso ? 'el último' : 'ahora'); }
+function pilRango(m){ return pyD(m.desde) && pyD(m.hasta) ? 'del ' + nacDMA(m.desde).slice(0, 5) + ' al ' + nacDMA(m.hasta) : 'sin fechas todavía'; }
+function pilResp(nid, k){ const o = pilObsDb()[nid]; return o && o[k] && typeof o[k] === 'object' ? o[k] : {}; }
+function pilCuenta(nid, k, c){ const qs = pilPreguntas(c || centroDe((nino(nid) || {}).grupo)), r = pilResp(nid, k); return {r:qs.filter(q => conTexto(r[q.id])).length, n:qs.length}; }
+function pilListo(nid, k, c){ const x = pilCuenta(nid, k, c); return x.n > 0 && x.r === x.n; }
+function pilSet(nid, k, qid, v){
+  if (!nino(nid) || !PIL_MOMENTOS.some(([x]) => x === k)) return;
+  const o = pilObsDb(); if (!o[nid] || typeof o[nid] !== 'object') o[nid] = {}; if (!o[nid][k] || typeof o[nid][k] !== 'object') o[nid][k] = {};
+  if (conTexto(v)) o[nid][k][qid] = String(v); else delete o[nid][k][qid];
+  save();
+}
+/* lo de un niño para Claude: cada pregunta respondida, con lo de cada momento ('' si no hay nada) */
+function pilTextoNino(n){
+  if (!n) return '';
+  const c = centroDe(n.grupo), ps = pilPilares(c), ms = pilMomentos(c);
+  const linea = q => ms.map(m => { const t = pilResp(n.id, m.k)[q.id]; return conTexto(t) ? '\n  ' + m.nombre + ': ' + String(t).trim() : ''; }).join('');
+  return ps.map(p => { const qs = p.preguntas.filter(q => linea(q)); return qs.length ? '\n' + p.nombre + ':' + qs.map(q => '\n- ' + q.texto + linea(q)).join('') : ''; }).join('');
+}
+function pilCopiar(n){
+  const cuerpo = pilTextoNino(n);
+  if (!cuerpo) { toast('Todavía no hay respuestas de ' + n.nombre); return; }
+  const t = 'Hola Claude. Te paso lo que vi de ' + n.nombre + ' (' + edadDe(n) + ', ' + ((GRUPOS[n.grupo] || {}).nombre || '') + ', ' + centroDe(n.grupo) + ') en los pilares del año, en tres momentos: inicio, mitad y final.' + cuerpo
+    + '\n\nAyúdame a contar cómo fue su año en estos pilares, para su hoja de vida (Mis cien lenguajes). Usa solo lo que está aquí, sin agregar nada.';
+  copiarTexto(t).then(ok => toast(ok === false ? 'No se pudo copiar: inténtalo de nuevo' : 'Copiado: pégalo en Claude'));
+}
+/* ficha del niño: cada pregunta con sus tres momentos, uno al lado del otro (en el celular, uno debajo del otro) */
+function pilFicha(n){
+  const c = centroDe(n.grupo), ps = pilPilares(c); if (!ps.length) return '';
+  const ms = pilMomentos(c), act = pilMomentoActual(c);
+  return `<div class="card pil-ficha" style="margin-top:10px"><div class="row between" style="gap:8px;align-items:baseline;flex-wrap:wrap"><div class="eyebrow">Pilares del año</div><span class="tiny">${esc(c)}</span></div>
+    <p class="tiny" style="margin:2px 0 4px">Lo que su educadora vio en cada pilar, al inicio, a la mitad y al final del año.</p>
+    ${ps.map(p => `<h4 class="pil-h">${esc(p.nombre)}</h4>${p.preguntas.map(q => `<div class="pil-q"><div class="small"><b>${esc(q.texto)}</b></div><div class="pil-3">${ms.map(m => { const t = pilResp(n.id, m.k)[q.id]; return `<div class="pil-c ${m.k === act ? 'ahora' : ''}"><span class="tiny">${esc(m.nombre)}</span>${conTexto(t) ? `<p class="small">${esc(String(t).trim())}</p>` : '<p class="small muted">Todavía no</p>'}</div>`; }).join('')}</div></div>`).join('')}`).join('')}
+    <div class="row noprint" style="gap:8px;flex-wrap:wrap;margin-top:10px">${isDir() ? '' : `<button type="button" class="btn btn-ghost" data-pil="ir" data-n="${n.id}">Responder sus pilares</button>`}<button type="button" class="btn btn-ghost" data-pil="copiar" data-n="${n.id}">Copiar para Claude</button></div></div>`;
+}
+SCREENS.pilares = () => isDir() ? pilDirectora() : pilEducadora();
+function pilEducadora(){
+  const g = MI_GRUPO, G = GRUPOS[g] || {nombre:g}, c = CENTRO;
+  let html = `<div class="eyebrow">${esc(G.nombre)} · ${esc(c)}</div><h1 class="h1">Pilares del año</h1>`;
+  if (!pilHay(c)) return html + `<div class="note">${esc(c)} no tiene pilares. Si tu centro los usa, los anota la directora.</div>`;
+  const ms = pilMomentos(c), act = pilMomentoActual(c);
+  if (!PIL_MOMENTOS.some(([k]) => k === state.pilMom)) state.pilMom = act;
+  const k = state.pilMom, m = ms.find(x => x.k === k), ps = pilPilares(c), nq = pilPreguntas(c).length;
+  const ns = ordenar(db.ninos.filter(x => x.grupo === g));
+  const n = state.pilNino ? ns.find(x => x.id === state.pilNino) : null;
+  html += `<p class="lead">El hilo de todo el año en ${esc(c)}. Tres veces al año cuentas lo que ves de cada niño en cada pilar. Sin notas ni escalas: lo que ves, con un ejemplo.</p>
+    <div class="chips noprint" role="tablist" aria-label="Momento del año" style="margin-bottom:8px">${ms.map(x => `<span class="chip ${x.k === k ? 'on' : ''}" role="tab" aria-selected="${x.k === k}" data-pil="mom" data-k="${x.k}">${esc(x.nombre)}${x.k === act ? ' · ' + pilCuando(x) : ''}</span>`).join('')}</div>
+    <p class="small muted" style="margin:0 0 14px">${esc(m.nombre)}: ${esc(pilRango(m))}. Puedes responder antes o después: no se cierra.</p>`;
+  if (!ns.length) return html + `<div class="note yellow">Todavía no hay niños en este grupo. Agrégalos en <a class="link" data-go="ninos">Mi grupo</a>.</div>`;
+  if (n) {
+    const r = pilResp(n.id, k), i = PIL_MOMENTOS.findIndex(([x]) => x === k), ant = i > 0 ? ms[i - 1] : null, ra = ant ? pilResp(n.id, ant.k) : {};
+    const j = ns.indexOf(n), sig = ns.slice(j + 1).concat(ns.slice(0, j)).find(x => !pilListo(x.id, k, c));
+    html += `<a class="link noprint" data-pil="lista">← Todos los niños</a>
+      <div class="row" style="margin:12px 0 14px">${avatar(n)}<div style="min-width:0"><h2 style="margin:0">${esc(n.nombre)}</h2><div class="small muted">${esc(edadDe(n))} · ${esc(m.nombre)}</div></div></div>`;
+    html += ps.map(p => `<div class="card" style="margin-bottom:12px"><div class="eyebrow">${esc(p.nombre)}</div>${p.preguntas.map(q => `<div class="field" style="margin:12px 0 0"><label class="lbl" for="pq-${esc(q.id)}">${esc(q.texto)}</label>${ant && conTexto(ra[q.id]) ? `<p class="pil-prev">En ${esc(ant.art)}: ${esc(String(ra[q.id]).trim())}</p>` : ''}<textarea class="inp" id="pq-${esc(q.id)}" data-pilq="${esc(q.id)}" data-piln="${esc(n.id)}" data-pilm="${esc(k)}" placeholder="Lo que ves en ${esc(n.nombre)}, con un ejemplo">${esc(r[q.id] || '')}</textarea></div>`).join('')}</div>`).join('');
+    html += `<p class="tiny" style="margin:0 0 10px">Se guarda solo mientras escribes.</p><div class="row noprint" style="gap:8px;flex-wrap:wrap"><button type="button" class="btn btn-primary" data-pil="lista">Listo, volver a la lista</button>${sig ? `<button type="button" class="btn btn-ghost" data-pil="nino" data-n="${esc(sig.id)}">Seguir con ${esc(sig.nombre)}</button>` : ''}</div>`;
+    return html;
+  }
+  const listos = ns.filter(x => pilListo(x.id, k, c)).length;
+  html += `<div class="card" style="margin-bottom:12px"><div class="row between small"><b>Listos en ${esc(m.art)}</b><span class="muted">${listos} de ${ns.length}</span></div><div class="progress" style="margin-top:8px"><span style="width:${Math.round(listos / ns.length * 100)}%"></span></div>
+    <p class="tiny" style="margin-top:8px">${esc(ps.map(p => p.nombre).join(' · '))}. ${pl(nq, 'pregunta', 'preguntas')} por niño.</p></div>`;
+  html += ns.map(x => { const cu = pilCuenta(x.id, k, c); return `<div class="card click pil-nino" data-pil="nino" data-n="${esc(x.id)}" style="margin-bottom:8px">${avatar(x)}<div style="flex:1;min-width:0"><b>${esc(x.nombre)}</b><div class="tiny">${esc(edadDe(x))}</div></div>${cu.n && cu.r === cu.n ? '<span class="chip static">Listo</span>' : `<span class="tiny">${cu.r} de ${cu.n}</span>`}</div>`; }).join('');
+  html += `<p class="tiny" style="margin-top:10px">Los pilares y sus preguntas los define la directora de ${esc(c)}.</p>`;
+  return html;
+}
+function pilDirectora(){
+  const c = CENTRO, cfg = pilCfg(c), ps = pilPilares(c), ms = pilMomentos(c), act = pilMomentoActual(c);
+  const gs = Object.keys(GRUPOS).filter(g => centroDe(g) === c);
+  let html = `<div class="eyebrow">${esc(c)}</div><h1 class="h1">Pilares del año</h1>
+    <p class="lead">Los pilares son el hilo conductor de tu centro durante todo el año. No son proyectos: no se hacen experiencias para ellos. Tres veces al año, cada educadora cuenta cómo va cada niño en cada pilar.</p>`;
+  if (ps.length) html += `<div class="sec"><h2>Cómo va cada grupo</h2></div><div class="grid2">${gs.map(g => { const ns = db.ninos.filter(n => n.grupo === g); return `<div class="card"><div class="row between"><b>${esc(GRUPOS[g].nombre)}</b><span class="tiny">${esc(GRUPOS[g].educadora || '')}</span></div>${ns.length ? ms.map(m => { const l = ns.filter(n => pilListo(n.id, m.k, c)).length; return `<div class="small" style="margin-top:8px">${esc(m.nombre)}${m.k === act ? ' · ' + pilCuando(m) : ''}: <b>${l} de ${ns.length}</b> niños listos</div><div class="progress" style="margin-top:4px"><span style="width:${Math.round(l / ns.length * 100)}%"></span></div>`; }).join('') : '<p class="small muted" style="margin-top:6px">Todavía no hay niños.</p>'}</div>`; }).join('')}</div>`;
+  html += `<div class="sec"><h2>El año de tu centro</h2></div><div class="card">
+    <div class="pil-fechas"><div><label class="lbl" for="pil-ai">Empieza</label><input class="inp" type="date" id="pil-ai" data-pilf="anio.inicio" value="${esc(cfg.anio.inicio || '')}"></div><div><label class="lbl" for="pil-at">Termina</label><input class="inp" type="date" id="pil-at" data-pilf="anio.termino" value="${esc(cfg.anio.termino || '')}"></div></div>
+    <p class="tiny" style="margin-top:8px">En cada país el año parte distinto: en febrero, en marzo o en septiembre. Al cambiar estas fechas, los tres momentos se calculan de nuevo (las primeras 4 semanas, 4 semanas al medio y las últimas 4). Después los puedes mover.</p>
+    <h4 style="margin:16px 0 6px">Los tres momentos</h4>
+    ${ms.map(m => `<div style="margin-bottom:10px"><div class="small"><b>${esc(m.nombre)}</b>${m.k === act ? ' <span class="tiny">· ' + pilCuando(m) + '</span>' : ''}</div><div class="pil-fechas"><div><label class="lbl" for="pil-${m.k}-d">Desde</label><input class="inp" type="date" id="pil-${m.k}-d" data-pilf="${m.k}.desde" value="${esc(m.desde)}"></div><div><label class="lbl" for="pil-${m.k}-h">Hasta</label><input class="inp" type="date" id="pil-${m.k}-h" data-pilf="${m.k}.hasta" value="${esc(m.hasta)}"></div></div></div>`).join('')}</div>`;
+  html += `<div class="sec"><h2>Los pilares y lo que observan</h2></div>
+    <p class="small" style="margin:-4px 0 10px">Cada pilar con las preguntas que la educadora responde por cada niño. Escríbelas abiertas, como criterios: «¿Reconoce…?», «¿Logra… de manera autónoma o con ayuda?», «¿Está abierto a…?». Se responden con lo que se ve, sin escalas.</p>`;
+  if (!cfg.pilares.length) html += `<div class="note" style="margin-bottom:10px">${esc(c)} no tiene pilares. Si no los usan, déjalo así: las educadoras no ven esta parte.</div>`;
+  html += cfg.pilares.map((p, i) => `<div class="card" style="margin-bottom:12px"><label class="lbl" for="pil-n-${esc(p.id)}">Pilar ${i + 1}</label><input class="inp" id="pil-n-${esc(p.id)}" data-pilnom="${esc(p.id)}" value="${esc(p.nombre || '')}" placeholder="Nombre del pilar" autocomplete="off">
+    <div class="tiny" style="margin:12px 0 6px;font-weight:700">Lo que observan</div>
+    ${p.preguntas.map(q => `<div class="pil-cfg-q"><input class="inp" data-pilpq="${esc(p.id)}|${esc(q.id)}" value="${esc(q.texto || '')}" placeholder="¿…?" autocomplete="off" aria-label="Pregunta del pilar"><button type="button" class="btn btn-ghost" data-pil="sacarq" data-p="${esc(p.id)}" data-q="${esc(q.id)}" aria-label="Sacar esta pregunta">Sacar</button></div>`).join('')}
+    <div class="row noprint" style="gap:8px;flex-wrap:wrap;margin-top:6px"><button type="button" class="btn btn-ghost" data-pil="masq" data-p="${esc(p.id)}">+ Agregar una pregunta</button><button type="button" class="btn btn-ghost" data-pil="sacarp" data-p="${esc(p.id)}">Sacar este pilar</button></div></div>`).join('');
+  html += `<button type="button" class="btn btn-primary noprint" data-pil="masp">+ Agregar un pilar</button>
+    <p class="tiny" style="margin-top:10px">Si sacas un pilar o una pregunta, lo que ya respondieron queda guardado, pero deja de verse.</p>`;
+  return html;
+}
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-pil]'); if (!a) return;
+  const v = a.dataset.pil;
+  if (v === 'mom') { state.pilMom = a.dataset.k; state.pilNino = null; return keepScroll(); }
+  if (v === 'nino') { state.pilNino = a.dataset.n; render(); window.scrollTo(0, 0); return; }
+  if (v === 'lista') { state.pilNino = null; render(); window.scrollTo(0, 0); return; }
+  if (v === 'ir') { const n = nino(a.dataset.n); if (!n) return; if (n.grupo !== MI_GRUPO) miGrupoA(n.grupo); state.pilMom = pilMomentoActual(centroDe(n.grupo)); return go('pilares', {pilNino:n.id}); }
+  if (v === 'copiar') { const n = nino(a.dataset.n); if (n) pilCopiar(n); return; }
+  const c = CENTRO, cfg = pilCfg(c);
+  if (v === 'masp') { const t = Date.now(); cfg.pilares.push({id:'pil' + t, nombre:'', preguntas:[{id:'q' + t, texto:''}]}); pilEditado(c); save(); keepScroll(); const i = document.getElementById('pil-n-pil' + t); if (i) i.focus({preventScroll:true}); return; }
+  if (v === 'sacarp') { const k = cfg.pilares.findIndex(p => p.id === a.dataset.p); if (k < 0) return; const nom = cfg.pilares[k].nombre; cfg.pilares.splice(k, 1); pilEditado(c); save(); keepScroll(); toast('Sacaste ' + (conTexto(nom) ? '«' + String(nom).trim() + '»' : 'el pilar') + '. Lo que ya respondieron queda guardado.'); return; }
+  if (v === 'masq') { const p = cfg.pilares.find(x => x.id === a.dataset.p); if (!p) return; const qid = 'q' + Date.now(); p.preguntas.push({id:qid, texto:''}); pilEditado(c); save(); keepScroll(); const i = document.querySelector('[data-pilpq="' + p.id + '|' + qid + '"]'); if (i) i.focus({preventScroll:true}); return; }
+  if (v === 'sacarq') { const p = cfg.pilares.find(x => x.id === a.dataset.p); if (!p) return; p.preguntas = p.preguntas.filter(q => q.id !== a.dataset.q); pilEditado(c); save(); return keepScroll(); }
+});
+document.addEventListener('input', e => {
+  const t = e.target; if (!t || !t.dataset || state.screen !== 'pilares') return;
+  if (t.dataset.pilq) return pilSet(t.dataset.piln, t.dataset.pilm, t.dataset.pilq, t.value);
+  if (!isDir()) return;
+  const c = CENTRO, cfg = pilCfg(c);
+  if (t.dataset.pilnom) { const p = cfg.pilares.find(x => x.id === t.dataset.pilnom); if (p) { p.nombre = t.value; pilEditado(c); save(); } return; }
+  if (t.dataset.pilpq) { const [pid, qid] = t.dataset.pilpq.split('|'), p = cfg.pilares.find(x => x.id === pid), q = p && p.preguntas.find(x => x.id === qid); if (q) { q.texto = t.value; pilEditado(c); save(); } return; }
+});
+document.addEventListener('change', e => {
+  const t = e.target; if (!t || !t.dataset || !t.dataset.pilf || state.screen !== 'pilares' || !isDir()) return;
+  const c = CENTRO, cfg = pilCfg(c), [a, b] = t.dataset.pilf.split('.'), v = t.value;
+  if (a === 'anio') {
+    cfg.anio[b] = v; pilEditado(c);
+    if (pyD(cfg.anio.inicio) && pyD(cfg.anio.termino)) { const d = pilDefaultMomentos(cfg.anio.inicio, cfg.anio.termino); if (d) { cfg.momentos = d; toast('Los tres momentos se ajustaron a las fechas nuevas: revísalos'); } else toast('El año tiene que terminar después de empezar'); }
+  } else if (cfg.momentos[a] && (b === 'desde' || b === 'hasta')) {
+    cfg.momentos[a][b] = v; pilEditado(c);
+    const m = cfg.momentos[a]; if (pyD(m.desde) && pyD(m.hasta) && m.hasta < m.desde) toast('Ese momento termina antes de empezar: revisa las fechas');
+  }
+  save(); keepScroll();
+});
 render();
 </script>
 </body>
