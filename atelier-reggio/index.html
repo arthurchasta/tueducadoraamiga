@@ -857,6 +857,9 @@ hr.soft{border:none;border-top:1px solid var(--border);margin:14px 0}
 .py-prov-notas li>span{font-weight:700}
 .py-prov-calza{display:inline-block;font-size:11px;font-weight:600;color:var(--moss);background:var(--green-soft);border-radius:999px;padding:1px 8px;margin-top:5px}
 .py-prov-otras{font-size:11px;color:var(--gray-light);margin-top:5px}
+.py-prov .eyebrow{margin-bottom:2px}
+.py-lug-que{margin:2px 0 4px 18px;padding:0}
+.py-lug-que li{font-size:14px;margin:2px 0}
 .hoja .hor-sem{border:1px solid #cfcac0;padding:6px 6px 8px 0;min-width:0}
 .hoja .hor-b{font-size:9.5px;padding:2px 4px}
 .hoja .hor-b-p,.hoja .hor-b-h{font-size:9px}
@@ -3770,15 +3773,22 @@ function pySem(l){
   ['preg', 'leng', 'agenda'].forEach(k => { if (!s[k] || typeof s[k] !== 'object') s[k] = {}; });
   if (!Array.isArray(s.rincones)) s.rincones = [];
   if (!Array.isArray(s.tareasHechas)) s.tareasHechas = [];
-  /* 21/12 (Parte 4): el proyecto de cada hora ('lun|idFranja': idProyecto) y el material extra de cada lugar con su proyecto ('idLugar|idProyecto': texto). No se copian solos */
-  ['hor', 'provoca'].forEach(k => { if (!s[k] || typeof s[k] !== 'object' || Array.isArray(s[k])) s[k] = {}; });
+  /* 21/12 (Parte 4): el proyecto de cada hora ('lun|idFranja': idProyecto) y el material extra de cada lugar para toda la semana
+     (provocaLugar: {idLugar o '_sala': texto}). No se copian solos. provoca ('idLugar|idProyecto': texto) es el de maqueta-26, por lugar
+     con su proyecto: queda como estaba, y su texto se suma una vez al material de su lugar */
+  ['hor', 'provoca', 'provocaLugar'].forEach(k => { if (!s[k] || typeof s[k] !== 'object' || Array.isArray(s[k])) s[k] = {}; });
+  if (!s.provocaMig) {
+    Object.keys(s.provoca).forEach(k => { const id = k.split('|')[0]; if (!id) return;
+      String(s.provoca[k] || '').split('\n').map(x => x.trim()).filter(conTexto).forEach(t => { const cur = String(s.provocaLugar[id] || ''); if (cur.split('\n').some(x => normTxt(x) === normTxt(t))) return; s.provocaLugar[id] = conTexto(cur) ? cur.replace(/\s+$/, '') + '\n' + t : t; }); });
+    s.provocaMig = 1;
+  }
   pyMigSem(s);
   /* los espacios de cada día: se marcan una vez y vienen de la semana anterior */
   if (!s.esp || typeof s.esp !== 'object') { const pk = Object.keys(y.semanas).filter(k => k < l && y.semanas[k] && y.semanas[k].esp && Object.values(y.semanas[k].esp).some(a => Array.isArray(a) && a.length)).sort().pop(); s.esp = pk ? JSON.parse(JSON.stringify(y.semanas[pk].esp)) : {}; }
   PY_DIAS.forEach(([d]) => { if (!Array.isArray(s.esp[d])) s.esp[d] = []; pyBloq(s).forEach(([b]) => { const k = d + '-' + b; if (!Array.isArray(s.agenda[k])) s.agenda[k] = []; }); });
   return s;
 }
-function pySemTiene(s){ return !!s && (Object.values(s.agenda || {}).some(a => Array.isArray(a) && a.length) || (s.rincones || []).length || conTexto(s.notas) || Object.keys(s.hor || {}).length > 0 || Object.values(s.provoca || {}).some(conTexto)); }
+function pySemTiene(s){ return !!s && (Object.values(s.agenda || {}).some(a => Array.isArray(a) && a.length) || (s.rincones || []).length || conTexto(s.notas) || Object.keys(s.hor || {}).length > 0 || Object.values(s.provoca || {}).some(conTexto) || Object.values(s.provocaLugar || {}).some(conTexto)); }
 /* la pregunta de la semana anterior de un proyecto (para "¿sigue la misma?") */
 function pyPrevPreg(l, p){
   const y = pyP(), k = Object.keys(y.semanas).filter(x => x < l && y.semanas[x].preg && y.semanas[x].preg[p.id] && conTexto(y.semanas[x].preg[p.id].texto)).sort().pop();
@@ -3986,7 +3996,7 @@ function pyTabSemana(){
   /* 3. cada hora: dónde y qué pregunta (Parte 4, Dani 21/12). Las horas son fijas; los lugares y los proyectos son de esta semana.
      Con lugares en alguna semana (modoHor), la semana se arma con el horario: el calendario queda al final */
   const E = pyEspacios(), cfg = pyCentroCfg(), centro = pyCentroDe(pyGid()), gH = pyGid(), modoHor = horUsa(gH), nEsp = nh();
-  html += `<h2 class="py-h"><span class="n">${nEsp}</span>Cada hora: dónde y qué pregunta</h2><p class="py-sub">Las horas de ${esc(pyGrupoNombre())} son las mismas todas las semanas. Los lugares no: cada semana el equipo los elige según lo que vio la semana anterior. Para cada hora, el lugar (también el de las rutinas) y, si va, el proyecto que se trabaja ahí, con su pregunta de esta semana. Lo pueden llenar la educadora o la directora.</p>`;
+  html += `<h2 class="py-h"><span class="n">${nEsp}</span>Cada hora: dónde y qué pregunta</h2><p class="py-sub">Las horas de ${esc(pyGrupoNombre())} son las mismas todas las semanas. Los lugares no: cada semana el equipo los elige según lo que vio la semana anterior. Para cada hora, el lugar (también el de las rutinas) y, si va, ${horOPil(pyGid(), 'el proyecto que se trabaja ahí (con su pregunta de esta semana) o uno de los pilares del año', 'el proyecto que se trabaja ahí, con su pregunta de esta semana')}. Lo pueden llenar la educadora o la directora.</p>`;
   html += horDeshacerHTML(gH) + horPartirHTML(gH, l, true) + horEditorHTML(gH, {l, ctx:'py'});
   html += `<details class="card py-centro noprint" ${st.centroAbierto ? 'open' : ''}><summary>Los espacios de ${esc(centro)} (${E.length}): los pone la dirección una vez, para todos los grupos</summary>
     <p class="small" style="margin:8px 0">Cada espacio con los lenguajes que le calzan: así cada idea va al espacio que le corresponde. Las salas de cada grupo no van aquí. <span class="tiny">(Los lenguajes de cada espacio son una propuesta mía: corrígelos.)</span></p>
@@ -4025,12 +4035,12 @@ function pyTabSemana(){
   }).join('');
   html += `<button class="btn btn-ghost noprint" style="margin-top:10px" data-pya="rinc-add">+ Agregar rincón o zona</button>`;
   } else {
-  /* 4. con horario (Parte 4): mi aula/atelier con intención = una tarjeta por cada lugar con su proyecto de esta semana */
-  const pares = horPares(gH, l);
-  html += `<h2 class="py-h"><span class="n">${nh()}</span>Mi aula/atelier con intención</h2><p class="py-sub">Una tarjeta por cada lugar con su proyecto, como quedó en el paso ${nEsp}. Escribe solo el material extra de provocación que te gustaría poner.</p>
+  /* 4. con horario: mi aula/atelier con intención = una tarjeta por lugar, para toda la semana (Dani 21/12): su sala y cada espacio que usan */
+  const lugs = horLugaresSem(gH, l);
+  html += `<h2 class="py-h"><span class="n">${nh()}</span>Mi aula/atelier con intención</h2><p class="py-sub">Una tarjeta por lugar, para toda la semana: primero su sala y después cada atelier o patio que usan en el horario (paso ${nEsp}). En cada una, lo que se trabaja ahí y el material extra que van a poner esta semana.</p>
     <div class="note yellow small" style="margin-bottom:10px">¿Estoy intencionando mucho que vaya a este resultado? Menos es más: pocos materiales bien elegidos. El espacio es el que pregunta.</div>`;
-  if (!pares.length) html += `<div class="note small" style="margin-bottom:10px">Todavía no hay proyectos en el horario de esta semana. Elíjanlos en el paso ${nEsp} («Cada hora: dónde y qué pregunta»): cada lugar con su proyecto queda aquí como una tarjeta.</div>`;
-  html += pares.map((x, i) => pyProvCard(l, s, x, i)).join('');
+  html += lugs.map((x, i) => pyLugCard(gH, l, s, x, i)).join('');
+  if (lugs.length < 2) html += `<div class="note small" style="margin-bottom:10px">Los ateliers y patios salen aquí cuando los ponen en el horario de esta semana, en el paso ${nEsp} («Cada hora: dónde y qué pregunta»).</div>`;
   html += pyMasIdeas(l, s, 0, true);
   /* 5. notas de la semana */
   html += `<h2 class="py-h"><span class="n">${nh()}</span>Notas de la semana</h2>${pyCampo(['semanas', l, 'notas'], s.notas || '', {id:'py-notas', area:true, rows:3, aria:'Notas de la semana'})}`;
@@ -4042,7 +4052,7 @@ function pyTabSemana(){
     <div class="row noprint" style="margin-top:8px;gap:10px;flex-wrap:wrap"><button class="btn btn-ghost" data-pya="tareas">Pasar a Tareas</button>${s.tareasHechas.length ? `<span class="tiny">Ya pasaste ${pl(s.tareasHechas.length, 'tarea', 'tareas')} de esta semana.</span>` : ''}</div>`;
 
   /* 7. con horario (Dani 21/12): al final, el calendario de la semana ya lleno, con el lugar y el proyecto de cada hora. Sin horario: la hoja para la sala, como antes */
-  html += (modoHor ? `<h2 class="py-h"><span class="n">${nh()}</span>Mi semana ${esc(horRangoSem(l))} se ve así</h2><p class="py-sub">El horario de ${esc(pyGrupoNombre())} ya lleno: el lugar de cada hora y el proyecto que se trabaja ahí. Para pegarlo en la sala y que todo el equipo sepa qué pregunta se investiga en cada lugar.</p>`
+  html += (modoHor ? `<h2 class="py-h"><span class="n">${nh()}</span>Mi semana ${esc(horRangoSem(l))} se ve así</h2><p class="py-sub">El horario de ${esc(pyGrupoNombre())} ya lleno: el lugar de cada hora y el ${horOPil(pyGid(), 'proyecto o pilar', 'proyecto')} que se trabaja ahí. Para pegarlo en la sala y que todo el equipo sepa qué pregunta se investiga en cada lugar.</p>`
     + (horTieneSem(gH, l) ? horSemanaHTML(gH, {l}) : `<div class="note small" style="margin-bottom:10px">Todavía no hay lugares esta semana. Llénenlos en el paso ${nEsp} («Cada hora: dónde y qué pregunta») y aquí queda el calendario de la semana.</div>`)
     : `<h2 class="py-h"><span class="n">${nh()}</span>La hoja para la sala</h2><p class="py-sub">Igual a la Agenda semanal de Dani, con las experiencias de cada día, y al final las preguntas, los lenguajes y los rincones. Para pegarla en la sala y que todo el equipo sepa qué pregunta se está investigando.</p>`) + `
     <div class="row noprint" style="gap:10px;flex-wrap:wrap"><button class="btn btn-primary" data-pya="imprimir">Imprimir o guardar en PDF</button><button class="btn btn-ghost" data-pya="ver">${st.ver ? 'Ocultar la hoja' : 'Ver la hoja'}</button></div>
@@ -4205,10 +4215,10 @@ document.addEventListener('click', e => {
   if (!l) return;
   const s = pySem(l);
   if (act === 'prov-usar') {
-    const k = String(a.dataset.k || ''), p = proyecto(k.split('|')[1]), t = p ? String(pyLengSem(l, p)[a.dataset.lg] || '').trim() : ''; if (!t) return;
-    const cur = String(s.provoca[k] || '');
+    const k = String(a.dataset.k || ''), p = proyecto(a.dataset.p), t = p ? String(pyLengSem(l, p)[a.dataset.lg] || '').trim() : ''; if (!k || !t) return;
+    const cur = String(s.provocaLugar[k] || '');
     if (cur.split('\n').some(x => normTxt(x) === normTxt(t))) { toast('Esa ya está en el material'); return; }
-    s.provoca[k] = conTexto(cur) ? cur.replace(/\s+$/, '') + '\n' + t : t; save(); keepScroll(); toast('Listo: quedó en el material'); return;
+    s.provocaLugar[k] = conTexto(cur) ? cur.replace(/\s+$/, '') + '\n' + t : t; save(); keepScroll(); toast('Listo: quedó en el material'); return;
   }
   if (act === 'copiar-claude') { const el = document.getElementById('py-info'); if (el) s.info = el.value; save(); return pyCopiar(pyTextoClaude(l, s)); }
   if (act === 'ordenar') { if (PY_DIAS.every((z, di) => calPySin(l, di))) { toast('Esta semana no hay niños: no se ponen experiencias'); return; } const antes = JSON.parse(JSON.stringify(s.agenda)), n = pyOrdenar(l); if (n) { st.deshacer = {msg:'Ordené ' + pl(n, 'experiencia', 'experiencias') + ' en la semana.', fn:() => { s.agenda = antes; }}; save(); keepScroll(); toast('Listo: ' + pl(n, 'experiencia', 'experiencias') + '. Revísenlas y ajústenlas'); } else if (pyIdeasSemana(l).length) toast('No quedan experiencias vacías'); return; }
@@ -5458,8 +5468,22 @@ function horMezclar(g, x){
 
 /* ---------- el proyecto de cada hora (de la semana de Proyectar; aquí solo se lee) ---------- */
 function horProyMapa(g, l){ const y = db.py && db.py.g && db.py.g[g], s = y && y.semanas && y.semanas[l]; return s && s.hor && typeof s.hor === 'object' && !Array.isArray(s.hor) ? s.hor : {}; }
+/* 21/12 (Dani): los pilares del año del centro también se eligen en una hora («cuando ponemos atelier del cuerpo, o una sala donde
+   queremos enfocarlo en otra cosa, no en algún proyecto»). En s.hor van como 'pilar:<id>'. Salen de la configuración del centro
+   (la misma de Pilares del año); no son proyectos: no tienen pregunta de la semana ni ideas por lenguaje, y no entran en db.proyectos */
+const HOR_PIL = 'pilar:';
+const horEsPilar = id => String(id || '').startsWith(HOR_PIL);
+function horPilares(g){
+  return pilCfg(centroDe(g)).pilares.filter(p => p && p.id && conTexto(p.nombre)).map(p => { const n = String(p.nombre).trim();
+    return {id:HOR_PIL + p.id, esPilar:true, nombre:n, hilo:'Pilar: ' + n, preguntas:(p.preguntas || []).filter(q => q && conTexto(q.texto)).map(q => String(q.texto).trim())}; });
+}
+/* lo que se puede elegir en una hora: los proyectos en curso y los pilares del centro */
+const horElegibles = g => pyProys().map(p => p.id).concat(horPilares(g).map(p => p.id));
+/* los textos dicen «proyecto o pilar» solo donde el centro tiene pilares del año; en los otros centros, como antes */
+const horOPil = (g, con, sin) => horPilares(g).length ? con : sin;
 function horProy(g, l, d, fid){
   const id = horProyMapa(g, l)[d + '|' + fid]; if (!id) return null;
+  if (horEsPilar(id)) return horPilares(g).find(p => p.id === id) || null;
   const y = db.py && db.py.g && db.py.g[g], fuera = y && Array.isArray(y.fuera) ? y.fuera : [];
   return fuera.includes(id) ? null : db.proyectos.find(p => p && p.id === id && !p.pilar && p.grupo === g) || null;
 }
@@ -5470,25 +5494,36 @@ function horCuenta(g, l){
   PY_DIAS.forEach(([d], di) => { if (horSinDia(g, pyMas(l, di))) return; h.franjas.filter(horValida).forEach(f => { if (!horLugar(g, horDiaDe(h, l, d)[f.id])) return; const p = horProy(g, l, d, f.id); if (p) n[p.id] = (n[p.id] || 0) + 1; }); });
   return n;
 }
-/* los pares lugar + proyecto de la semana, en el orden en que aparecen (lunes primero, por hora), con cuándo */
-function horPares(g, l){
-  const h = horDb()[g], out = [], por = {}; if (!h) return out;
-  PY_DIAS.forEach(([d], di) => {
+/* los lugares de la semana, para «Mi aula/atelier con intención» (Dani 21/12): primero su sala (siempre, aunque esa semana no esté
+   en el horario) y después cada espacio del centro que el grupo usa al menos una vez esa semana, con o sin proyecto: los ateliers
+   y después patios y otros, en el orden de la lista del centro. Cada uno con cuándo se usa y lo que se trabaja ahí (proyectos y pilares).
+   Los días sin niños no cuentan */
+function horLugaresSem(g, l){
+  const h = horDb()[g], usos = {};
+  if (h) PY_DIAS.forEach(([d], di) => {
     if (horSinDia(g, pyMas(l, di))) return;
     horOrden(h).filter(horValida).forEach(f => {
-      const L = horLugar(g, horDiaDe(h, l, d)[f.id]), p = L ? horProy(g, l, d, f.id) : null; if (!p) return;
-      const k = L.id + '|' + p.id;
-      if (!por[k]) out.push(por[k] = {k, L, p, cuando:[]});
-      por[k].cuando.push({d, f});
+      const id = horDiaDe(h, l, d)[f.id], L = horLugar(g, id); if (!L) return;
+      const u = usos[id] || (usos[id] = {cuando:[], ps:[]}), p = horProy(g, l, d, f.id);
+      u.cuando.push({d, f});
+      if (p && !u.ps.some(x => x.id === p.id)) u.ps.push(p);
     });
   });
+  const uno = id => ({id, L:horLugar(g, id), cuando:(usos[id] || {}).cuando || [], ps:(usos[id] || {}).ps || []});
+  const out = [uno(HOR_SALA)];
+  PY_ESP_TIPOS.forEach(([t]) => horEspacios(g).forEach(e => { if ((e.tipo === 'atelier' ? 'atelier' : 'patio') === t && usos[e.id]) out.push(uno(e.id)); }));
   return out;
 }
-const horCuando = x => x.cuando.map(c => horDiaCorto(c.d) + ' ' + horH(c.f.desde)).join(' · ');
+/* cuándo se usa un lugar, junto por día: «lun 9:00 · 12:30 · mar 14:00» (largo, para Claude: «lunes 9:00, 12:30; martes 14:00») */
+function horCuandoLug(x, largo){
+  const por = [];
+  x.cuando.forEach(c => { let z = por.find(y => y.d === c.d); if (!z) por.push(z = {d:c.d, hs:[]}); const t = horH(c.f.desde); if (!z.hs.includes(t)) z.hs.push(t); });
+  return por.map(z => (largo ? horDiaNom(z.d).toLowerCase() : horDiaCorto(z.d)) + ' ' + z.hs.join(largo ? ', ' : ' · ')).join(largo ? '; ' : ' · ');
+}
 /* Hoy, en la tarjeta de Proyectar: «10:00 Atelier de luz: La luz y lo que transforma» */
 function horHoyProys(g, l, d){
   const h = horDb()[g]; if (!h) return [];
-  return horOrden(h).filter(horValida).map(f => { const L = horLugar(g, horDiaDe(h, l, d)[f.id]), p = L ? horProy(g, l, d, f.id) : null; return p ? horH(f.desde) + ' ' + L.nombre + ': ' + p.hilo : ''; }).filter(Boolean);
+  return horOrden(h).filter(horValida).map(f => { const L = horLugar(g, horDiaDe(h, l, d)[f.id]), p = L ? horProy(g, l, d, f.id) : null; return p ? horH(f.desde) + ' ' + L.nombre + ' (' + p.hilo + ')' : ''; }).filter(Boolean);
 }
 
 /* ---------- el calendario semanal (o.l = el lunes de la semana; o.px = escala; o.print = para la hoja) ---------- */
@@ -5518,7 +5553,7 @@ function horSemanaHTML(g, o){
   const eje = `<div class="hor-eje">${horas.map(m => `<span class="hor-eje-h" style="top:${y(m)}px">${Math.floor(m / 60)}:00</span>`).join('')}</div>`;
   const quien = o.print ? '' : horQuien(horSemDe(h, l));
   return `<div class="hor-wrap"><div class="hor-sem" style="--alto:${alto}px" aria-label="Horario de ${esc((GRUPOS[g] || {}).nombre || g)}, semana ${esc(horRangoSem(l))}"><div class="hor-dh"></div>${cab}${eje}${cols}</div></div>
-    <div class="hor-ley"><span><i class="hor-atelier"></i>Atelier</span><span><i class="hor-patio"></i>Patio u otro espacio</span><span><i class="hor-sala"></i>Su sala</span><span><i class="hor-vacio"></i>Sin lugar</span>${hayP ? '<span><em>En cursiva, el proyecto que se trabaja ahí</em></span>' : ''}${hayCh ? '<span>⚠ Otro grupo tiene ese espacio a esa hora</span>' : ''}</div>
+    <div class="hor-ley"><span><i class="hor-atelier"></i>Atelier</span><span><i class="hor-patio"></i>Patio u otro espacio</span><span><i class="hor-sala"></i>Su sala</span><span><i class="hor-vacio"></i>Sin lugar</span>${hayP ? '<span><em>En cursiva, el ' + horOPil(g, 'proyecto o pilar', 'proyecto') + ' que se trabaja ahí</em></span>' : ''}${hayCh ? '<span>⚠ Otro grupo tiene ese espacio a esa hora</span>' : ''}</div>
     ${o.print ? '' : quien ? `<p class="tiny" style="margin:0 0 12px">${esc(quien)}</p>` : '<div style="margin-bottom:12px"></div>'}`;
 }
 
@@ -5528,19 +5563,20 @@ function horEditorHTML(g, o){
   const st = horEst(), h = horGet(g), l = o.l || horSemDef(g), py = o.ctx === 'py', d = PY_DIAS.some(([k]) => k === st.dia) ? st.dia : 'lun', di = PY_DIAS.findIndex(([k]) => k === d), D = horDiaNom(d);
   const fs = horOrden(h), nv = fs.filter(horValida).length, sn = horSinDia(g, pyMas(l, di));
   const E = horEspacios(g), sala = horSalaNombre(g), tiene = horTieneSem(g, l), nomG = (GRUPOS[g] || {}).nombre || g, centro = centroDe(g), gl = `data-g="${esc(g)}" data-l="${esc(l)}"`;
-  const prs = py ? pyProys() : [], cuenta = py ? horCuenta(g, l) : {}, mapa = py ? horProyMapa(g, l) : {};
+  const prs = py ? pyProys() : [], pils = py ? horPilares(g) : [], todos = prs.concat(pils), cuenta = py ? horCuenta(g, l) : {}, mapa = py ? horProyMapa(g, l) : {};
   const opts = id => {
     let x = `<option value="">Elegir el lugar</option><option value="${HOR_SALA}"${id === HOR_SALA ? ' selected' : ''}>${esc(sala)}</option>`;
     PY_ESP_TIPOS.forEach(([t, T]) => { const es = E.filter(e => (e.tipo === 'atelier' ? 'atelier' : 'patio') === t); if (es.length) x += `<optgroup label="${esc(T)}">${es.map(e => `<option value="${esc(e.id)}"${e.id === id ? ' selected' : ''}>${esc(String(e.nombre).trim())}</option>`).join('')}</optgroup>`; });
     if (id && !horLugar(g, id)) x += `<option value="${esc(id)}" selected>Ese espacio ya no está</option>`;
     return x;
   };
-  const optsP = pid => `<option value="">Sin proyecto</option>` + prs.map(p => { const q = pyPreg(l, p).texto, n = cuenta[p.id] || 0; return `<option value="${esc(p.id)}"${p.id === pid ? ' selected' : ''}>${esc(p.hilo + (conTexto(q) ? ' · ' + horCorta(q, 58) : '') + (n ? ' (' + pl(n, 'hora', 'horas') + ' esta semana)' : ''))}</option>`; }).join('');
+  const optsP = pid => `<option value="">Sin proyecto</option>` + prs.map(p => { const q = pyPreg(l, p).texto, n = cuenta[p.id] || 0; return `<option value="${esc(p.id)}"${p.id === pid ? ' selected' : ''}>${esc(p.hilo + (conTexto(q) ? ' · ' + horCorta(q, 58) : '') + (n ? ' (' + pl(n, 'hora', 'horas') + ' esta semana)' : ''))}</option>`; }).join('')
+    + (pils.length ? `<optgroup label="Pilares de ${esc(centro)}">${pils.map(p => { const n = cuenta[p.id] || 0; return `<option value="${esc(p.id)}"${p.id === pid ? ' selected' : ''}>${esc(p.nombre + (n ? ' (' + pl(n, 'hora', 'horas') + ' esta semana)' : ''))}</option>`; }).join('')}</optgroup>` : '');
   let x = `<div class="card hor-ed noprint" id="hor-ed-${esc(g)}"><div class="row between" style="gap:8px;align-items:baseline;flex-wrap:wrap"><b>${esc(nomG)} · semana ${esc(horRangoSem(l))}</b>${tiene && !py ? `<a class="link small" data-hor="cerrar" ${gl}>Listo, ver la semana</a>` : ''}</div>
-    <p class="tiny" style="margin-top:2px">Elige el lugar de cada hora, un día a la vez${py ? ', y si va, el proyecto que se trabaja ahí' : ''}. ${E.length ? '' : 'Todavía no hay espacios de ' + esc(centro) + ': por ahora sale solo su sala. '}Si falta un espacio, agrégalo ${py ? 'más abajo' : 'abajo'}, en «Los espacios de ${esc(centro)}», y aparece en la lista.</p>
+    <p class="tiny" style="margin-top:2px">Elige el lugar de cada hora, un día a la vez${py ? ', y si va, el proyecto' + (pils.length ? ' o el pilar' : '') + ' que se trabaja ahí' : ''}. ${E.length ? '' : 'Todavía no hay espacios de ' + esc(centro) + ': por ahora sale solo su sala. '}Si falta un espacio, agrégalo ${py ? 'más abajo' : 'abajo'}, en «Los espacios de ${esc(centro)}», y aparece en la lista.</p>
     <div class="py-tabs hor-dias" role="tablist" aria-label="Día">${PY_DIAS.map(([k, K], ki) => `<button type="button" role="tab" aria-selected="${k === d}" class="${k === d ? 'on' : ''}" data-hor="dia" data-v="${k}" ${gl}>${esc(K)}<small>${horSinDia(g, pyMas(l, ki)) ? 'sin niños' : horLlenas(g, l, k) + '/' + nv}</small></button>`).join('')}</div>`;
-  if (py && prs.length) { const con = prs.filter(p => cuenta[p.id]); x += `<p class="tiny hor-cuenta">${con.length ? 'En la semana: ' + esc(con.map(p => p.hilo + ', ' + pl(cuenta[p.id], 'hora', 'horas')).join(' · ')) : 'Todavía no eligen proyectos para esta semana.'}</p>`; }
-  if (py && !prs.length) x += `<p class="tiny hor-cuenta">Todavía no tienen proyectos en curso: sin eso, aquí van solo los lugares.</p>`;
+  if (py && todos.length) { const con = todos.filter(p => cuenta[p.id]); x += `<p class="tiny hor-cuenta">${con.length ? 'En la semana: ' + esc(con.map(p => p.hilo + ', ' + pl(cuenta[p.id], 'hora', 'horas')).join(' · ')) : 'Todavía no eligen proyectos' + (pils.length ? ' ni pilares' : '') + ' para esta semana.'}</p>`; }
+  if (py && !todos.length) x += `<p class="tiny hor-cuenta">Todavía no tienen proyectos en curso: sin eso, aquí van solo los lugares.</p>`;
   if (sn) x += `<div class="note small hor-sn-ed">Este día no hay niños (${esc(sn.titulo || calTipoNom(sn.tipo))}): no se llena.</div>`;
   const fila = f => {
     const id = horDiaDe(h, l, d)[f.id], L = horLugar(g, id), ch = sn ? [] : horChoques(g, l, d, f, id), mala = !horValida(f), quePar = `${D.toLowerCase()} de ${horRango(f)}`;
@@ -5575,8 +5611,8 @@ function horPartirHTML(g, l, py){
   let x = '';
   if (!horTieneSem(g, l) && horTieneSem(g, prev)) x += `<div class="note small noprint hor-partir" style="margin-bottom:10px"><span>Esta semana todavía no tiene lugares.</span><button type="button" class="btn btn-ghost" data-hor="partir" ${gl}>Partir de los lugares de la semana pasada</button><span class="tiny">Se copian solo los lugares (de la semana ${esc(horRangoSem(prev))}) y después los cambian según lo que vieron.</span></div>`;
   if (py && horTieneSem(g, l) && !Object.keys(horCuenta(g, l)).length) {
-    const ids = pyProys().map(p => p.id), pm = horProyMapa(g, prev);
-    if (Object.keys(pm).some(k => ids.includes(pm[k]))) x += `<div class="note small noprint hor-partir" style="margin-bottom:10px"><span>Esta semana todavía no tiene proyectos en el horario.</span><button type="button" class="btn btn-ghost" data-hor="copiar-proy" ${gl}>Copiar los proyectos de la semana pasada</button><span class="tiny">Cada hora toma el proyecto que tenía la semana pasada, con la pregunta de esta semana.</span></div>`;
+    const ids = horElegibles(g), pm = horProyMapa(g, prev);
+    if (Object.keys(pm).some(k => ids.includes(pm[k]))) x += `<div class="note small noprint hor-partir" style="margin-bottom:10px"><span>Esta semana todavía no tiene proyectos en el horario.</span><button type="button" class="btn btn-ghost" data-hor="copiar-proy" ${gl}>Copiar los proyectos de la semana pasada</button><span class="tiny">${horOPil(g, 'Cada hora toma el proyecto o pilar que tenía la semana pasada (los proyectos, con la pregunta de esta semana).', 'Cada hora toma el proyecto que tenía la semana pasada, con la pregunta de esta semana.')}</span></div>`;
   }
   return x;
 }
@@ -5612,7 +5648,7 @@ SCREENS.horario = () => {
   if (isDir() && gs.length > 1) html += `<div class="row noprint" role="tablist" aria-label="Grupo" style="gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px"><span class="small muted">Grupo:</span>${gs.map(k => `<span class="chip ${k === g ? 'on' : ''}" role="tab" aria-selected="${k === g}" data-hor="grupo" data-v="${esc(k)}">${esc((GRUPOS[k] || {}).nombre || k)}${GRUPOS[k] && GRUPOS[k].edades ? ` <small>${esc(GRUPOS[k].edades)}</small>` : ''}</span>`).join('')}</div>`;
   html += `<div class="py-weeks noprint hor-semanas" role="tablist" aria-label="Semana">${ws.map((w, i) => `<span class="chip ${w === l ? 'on' : ''}" role="tab" aria-selected="${w === l}" data-hor="sem" data-v="${w}">${enPy ? `Semana ${i + 1} <small>${esc(pyCorta(w))} al ${esc(pyCorta(pyMas(w, 4)))}</small>` : `${esc(pyCorta(w))} al ${esc(pyCorta(pyMas(w, 4)))}`}${horTieneSem(g, w) ? ' ·' : ''}</span>`).join('')}</div>`;
   html += horBloque(g, {ctx:'pantalla', l});
-  if (enPy) html += `<p class="tiny noprint" style="margin:-4px 0 10px">El proyecto que se trabaja en cada hora se elige en <a class="link" data-hor="ir-proyectar" data-g="${esc(g)}" data-l="${esc(l)}">Proyectar la semana</a>, en «Cada hora: dónde y qué pregunta».</p>`;
+  if (enPy) html += `<p class="tiny noprint" style="margin:-4px 0 10px">El ${horOPil(g, 'proyecto o pilar', 'proyecto')} que se trabaja en cada hora se elige en <a class="link" data-hor="ir-proyectar" data-g="${esc(g)}" data-l="${esc(l)}">Proyectar la semana</a>, en «Cada hora: dónde y qué pregunta».</p>`;
   html += horEspaciosHTML(g);
   html += `<p class="tiny" style="margin-top:12px">En la maqueta cada computador guarda lo suyo: el horario le llega a la otra educadora en el archivo del grupo.</p>`;
   return html;
@@ -5637,42 +5673,56 @@ function horHoyCard(){
 /* ---------- Proyectar con horario: las tarjetas de «Mi aula/atelier con intención», el texto para Claude y la hoja ---------- */
 function pyMasIdeas(l, s, n, hor){
   return `<div class="card" style="margin-top:12px"><label class="py-fl" for="py-info" style="margin-top:0">¿Quieren más ideas? Lo que saben de sus niños esta semana</label>${pyCampo(['semanas', l, 'info'], s.info || '', {id:'py-info', area:true, rows:3, ph:'Quiénes vienen y qué edades tienen, qué les gusta, qué les cuesta, y lo que creen que puede funcionar', aria:'Lo que saben de sus niños esta semana'})}
-      <div class="row noprint" style="gap:10px;margin-top:8px;flex-wrap:wrap;align-items:center"><button class="btn btn-ghost" data-pya="copiar-claude">Copiar para pedirle ideas a Claude</button><span class="tiny">La maqueta no piensa sola: lo copias, lo pegas en el chat con Claude y te propone ${hor ? 'material extra de provocación para cada lugar con su proyecto' : n + ' experiencias por día con sus proyectos y sus espacios'}. Va con los niños del grupo (edad y jornada) y lo que dicen sus diagnósticos e informes.</span></div></div>`;
+      <div class="row noprint" style="gap:10px;margin-top:8px;flex-wrap:wrap;align-items:center"><button class="btn btn-ghost" data-pya="copiar-claude">Copiar para pedirle ideas a Claude</button><span class="tiny">La maqueta no piensa sola: lo copias, lo pegas en el chat con Claude y te propone ${hor ? 'material extra de provocación para cada lugar, para toda la semana' : n + ' experiencias por día con sus proyectos y sus espacios'}. Va con los niños del grupo (edad y jornada) y lo que dicen sus diagnósticos e informes.</span></div></div>`;
 }
-/* una tarjeta: «Atelier de luz · La luz y lo que transforma», la pregunta, cuándo, sus notas (primero las que le calzan al lugar) y el material extra */
-function pyProvCard(l, s, x, i){
-  const q = pyPreg(l, x.p).texto, m = pyLengSem(l, x.p), e = x.L.tipo === 'sala' ? null : pyEspacio(x.L.id), lengs = e && Array.isArray(e.lengs) ? e.lengs : [];
-  const ideas = Object.keys(m).filter(lg => conTexto(m[lg])).map(lg => ({lg, t:String(m[lg]).trim(), calza:lengs.includes(lg)}));
-  const si = ideas.filter(z => z.calza), no = ideas.filter(z => !z.calza);
-  const li = z => `<li><span>${esc(LENG_CORTO(z.lg))}:</span> ${esc(z.t)} <a class="link small noprint" data-pya="prov-usar" data-k="${esc(x.k)}" data-lg="${esc(z.lg)}" aria-label="Usar la idea de ${esc(LENG_CORTO(z.lg))}">Usar</a></li>`;
-  const notas = ideas.length ? `<div class="py-prov-notas"><div class="tiny" style="font-weight:700">De tus notas:</div>${si.length ? `<div class="py-prov-calza">le calzan a este lugar</div><ul>${si.map(li).join('')}</ul>` : ''}${no.length ? `${si.length ? '<div class="py-prov-otras">otras de este proyecto</div>' : ''}<ul>${no.map(li).join('')}</ul>` : ''}</div>` : '';
-  return `<div class="card py-prov py-prov-${x.L.tipo}"><b class="py-prov-t">${esc(x.L.nombre)} · ${esc(x.p.hilo)}</b>${conTexto(q) ? `<p class="quote" style="font-size:14px;margin:4px 0">${esc(q)}</p>` : ''}<div class="py-prov-c">${esc(horCuando(x))}</div>${notas}
-    <label class="py-fl" for="py-prov-${i}">Material extra de provocación que te gustaría poner</label>${pyCampo(['semanas', l, 'provoca', x.k], (s.provoca || {})[x.k] || '', {id:'py-prov-' + i, area:true, rows:2, aria:'Material extra de provocación para ' + x.L.nombre + ' · ' + x.p.hilo})}</div>`;
+/* las ideas por lenguaje de los proyectos que van en un lugar (los pilares no tienen), sin repetir; en un atelier o patio, primero las que le calzan */
+function pyLugIdeas(g, l, x){
+  const e = x.L.tipo === 'sala' ? null : horEspacios(g).find(z => z.id === x.id), out = [], vistos = new Set();
+  x.ps.forEach(p => { if (p.esPilar) return; const m = pyLengSem(l, p); Object.keys(m).forEach(lg => { const t = String(m[lg] || '').trim(), k = normTxt(t); if (!conTexto(t) || vistos.has(k)) return; vistos.add(k); out.push({p, lg, t, calza:!!e && pyCalza({leng:lg}, e)}); }); });
+  return out;
+}
+/* una tarjeta por lugar: «Mi aula: Sala Stella» o «Atelier de luz», cuándo se usa, qué se trabaja ahí, sus notas y el material extra de la semana */
+function pyLugCard(g, l, s, x, i){
+  const sala = x.L.tipo === 'sala', ideas = pyLugIdeas(g, l, x), si = ideas.filter(z => z.calza), no = ideas.filter(z => !z.calza), varios = new Set(ideas.map(z => z.p.id)).size > 1;
+  const li = z => `<li><span>${esc(LENG_CORTO(z.lg))}:</span> ${esc(z.t)}${varios ? ` <span class="tiny">(${esc(z.p.hilo)})</span>` : ''} <a class="link small noprint" data-pya="prov-usar" data-k="${esc(x.id)}" data-p="${esc(z.p.id)}" data-lg="${esc(z.lg)}" aria-label="Usar la idea de ${esc(LENG_CORTO(z.lg))}">Usar</a></li>`;
+  const notas = ideas.length ? `<div class="py-prov-notas"><div class="tiny" style="font-weight:700">De tus notas:</div>${si.length ? `<div class="py-prov-calza">le calzan a este lugar</div><ul>${si.map(li).join('')}</ul>` : ''}${no.length ? `${si.length ? `<div class="py-prov-otras">otras de ${varios ? 'sus proyectos' : 'este proyecto'}</div>` : ''}<ul>${no.map(li).join('')}</ul>` : ''}</div>` : '';
+  const que = x.ps.length ? `<ul class="py-lug-que">${x.ps.map(p => { const q = p.esPilar ? '' : pyPreg(l, p).texto; return `<li><b>${esc(p.hilo)}</b>${conTexto(q) ? `: <i>${esc(q)}</i>` : ''}</li>`; }).join('')}</ul>` : '<p class="small muted" style="margin:2px 0">Sin proyecto esta semana</p>';
+  return `<div class="card py-prov py-prov-${x.L.tipo}"><div class="eyebrow">${sala ? 'Su sala' : x.L.tipo === 'atelier' ? 'Atelier' : 'Patio u otro espacio'}</div><b class="py-prov-t">${sala ? 'Mi aula: ' : ''}${esc(x.L.nombre)}</b>
+    <div class="py-prov-c">${x.cuando.length ? esc(horCuandoLug(x)) : 'Esta semana no está en el horario'}</div>
+    <div class="py-fl">Qué se trabaja ahí</div>${que}${notas}
+    <label class="py-fl" for="py-lug-${i}">Material extra que vamos a poner esta semana</label>${pyCampo(['semanas', l, 'provocaLugar', x.id], (s.provocaLugar || {})[x.id] || '', {id:'py-lug-' + i, area:true, rows:3, aria:'Material extra que vamos a poner esta semana en ' + x.L.nombre})}</div>`;
 }
 /* lo escrito en las tarjetas, para la Reunión semanal */
-function pyProvLista(l, s){ if (!horUsa(pyGid())) return []; return horPares(pyGid(), l).filter(x => conTexto((s.provoca || {})[x.k])).map(x => x.L.nombre + ' · ' + x.p.hilo + ': ' + String(s.provoca[x.k]).trim().replace(/\s*\n+\s*/g, ', ')); }
+function pyProvLista(l, s){ const g = pyGid(); if (!horUsa(g)) return []; return horLugaresSem(g, l).filter(x => conTexto((s.provocaLugar || {})[x.id])).map(x => x.L.nombre + ': ' + String(s.provocaLugar[x.id]).trim().replace(/\s*\n+\s*/g, ', ')); }
 function pyTextoClaudeHor(l, s){
   const y = pyP(), gd = pyGrupoDef() || {}, p = y.periodo, g = pyGid(), h = horGet(g);
   const proys = pyProys().map(pr => { const q = pyPreg(l, pr).texto, m = pyLengSem(l, pr), ls = Object.keys(m); return '- ' + pr.hilo + (conTexto(q) ? '. Pregunta de esta semana: ' + q : '') + (ls.length ? '\n' + ls.map(lg => '  · ' + lg + (conTexto(m[lg]) ? ': ' + m[lg] : '')).join('\n') : ''); }).join('\n');
   const dias = PY_DIAS.map(([d, D], di) => {
     const sn = horSinDia(g, pyMas(l, di));
     if (sn) return '- ' + D + ': no hay niños (' + (sn.titulo || calTipoNom(sn.tipo)) + ')';
-    const fr = horOrden(h).filter(horValida).map(f => { const L = horLugar(g, horDiaDe(h, l, d)[f.id]); if (!L) return ''; const pr = horProy(g, l, d, f.id); return horRango(f) + ' ' + L.nombre + (pr ? ' (proyecto: ' + pr.hilo + ')' : ''); }).filter(Boolean);
+    const fr = horOrden(h).filter(horValida).map(f => { const L = horLugar(g, horDiaDe(h, l, d)[f.id]); if (!L) return ''; const pr = horProy(g, l, d, f.id); return horRango(f) + ' ' + L.nombre + (pr ? (pr.esPilar ? ' (pilar del año: ' + pr.nombre + ')' : ' (proyecto: ' + pr.hilo + ')') : ''); }).filter(Boolean);
     return '- ' + D + ': ' + (fr.length ? fr.join('; ') : 'todavía sin lugares');
   }).join('\n');
-  const pares = horPares(g, l).map(x => { const e = x.L.tipo === 'sala' ? null : pyEspacio(x.L.id), ls = e ? (e.lengs || []).map(LENG_CORTO) : [], mat = (s.provoca || {})[x.k], q = pyPreg(l, x.p).texto;
-    return '- ' + x.L.nombre + (ls.length ? ' (le calzan: ' + ls.join(', ') + ')' : '') + ' · ' + x.p.hilo + ': ' + x.cuando.map(c => horDiaNom(c.d).toLowerCase() + ' ' + horH(c.f.desde)).join(', ') + '.' + (conTexto(q) ? ' Pregunta: ' + horPunto(q) : '') + (conTexto(mat) ? ' Material que ya pensamos: ' + horPunto(String(mat).trim().replace(/\s*\n+\s*/g, '; ')) : ''); }).join('\n');
+  /* cada lugar de la semana (su sala primero), con lo que se trabaja ahí y el material que ya pensaron para toda la semana */
+  const lugs = horLugaresSem(g, l), pils = [];
+  lugs.forEach(x => x.ps.forEach(p => { if (p.esPilar && !pils.some(z => z.id === p.id)) pils.push(p); }));
+  const lugares = lugs.map(x => { const e = x.L.tipo === 'sala' ? null : horEspacios(g).find(z => z.id === x.id), ls = e ? (e.lengs || []).map(LENG_CORTO) : [], mat = String((s.provocaLugar || {})[x.id] || '').trim();
+    const que = x.ps.map(p => { if (p.esPilar) return 'el pilar ' + p.nombre; const q = pyPreg(l, p).texto; return 'el proyecto ' + p.hilo + (conTexto(q) ? ' (pregunta: ' + q + ')' : ''); });
+    return '- ' + (x.L.tipo === 'sala' ? 'Nuestra sala, ' : '') + x.L.nombre + (ls.length ? ' (le calzan: ' + ls.join(', ') + ')' : '') + ': ' + (x.cuando.length ? horCuandoLug(x, true) : 'esta semana no está en el horario') + '.'
+      + (que.length ? ' Ahí se trabaja ' + joinY(que) + '.' : ' Sin proyecto esta semana.') + (conTexto(mat) ? ' Material que ya pensamos: ' + horPunto(mat.replace(/\s*\n+\s*/g, '; ')) : ''); }).join('\n');
+  const pilTxt = pils.length ? 'Los pilares del año de ' + centroDe(g) + ' que trabajamos esta semana (no son proyectos: es lo que miramos en los niños todo el año):\n' + pils.map(p => '- ' + p.nombre + (p.preguntas.length ? '. Lo que observamos: ' + horPunto(p.preguntas.join(' ')) : '')).join('\n') + '\n\n' : '';
   return 'Hola Claude. Estamos proyectando la semana del ' + pyDia(l) + ' al ' + pyDia(pyMas(l, 4)) + ' del ' + (p.nombre || 'periodo') + ', grupo ' + (gd.nombre || '') + (gd.edades ? ' (' + gd.edades + ')' : '') + (conTexto(p.educadoras) ? ', con ' + p.educadoras : '') + '.\n\n'
     + 'Nuestros proyectos (se trabajan todos a la vez), con la pregunta de esta semana y cómo los llevamos a los lenguajes:\n' + (proys || '- (todavía sin proyectos)') + '\n\n'
-    + 'Nuestro horario de esta semana: cada franja con su lugar y, si va, el proyecto que se trabaja ahí:\n' + dias + '\n\n'
-    + 'Cada lugar con su proyecto:\n' + (pares || '- (todavía sin proyectos en el horario)') + '\n\n'
+    + 'Nuestro horario de esta semana: cada franja con su lugar y, si va, el ' + horOPil(g, 'proyecto o el pilar del año', 'proyecto') + ' que se trabaja ahí:\n' + dias + '\n\n'
+    + 'Los lugares de la semana (primero nuestra sala; después cada atelier o patio que usamos), con lo que se trabaja en cada uno:\n' + lugares + '\n\n'
+    + pilTxt
     + 'Lo que sabemos de los niños y lo que creemos que puede funcionar:\n' + (conTexto(s.info) ? s.info : '(todavía nada)') + '\n\n'
     + (ninosParaClaude(g) ? ninosParaClaude(g) + '\n\n' : '')
-    + 'Te pedimos, para cada lugar con su proyecto, el material extra de provocación que podríamos poner: pocos materiales bien elegidos y por qué, que le calcen al lugar por su lenguaje, la pregunta que hacen y qué observar. Como en Progettazione: experiencias abiertas, sin actividades dirigidas.';
+    + 'Te pedimos, para cada lugar, el material extra de provocación que podríamos poner para toda la semana: pocos materiales bien elegidos y por qué, que le calcen al lugar por su lenguaje y a lo que se trabaja ahí, y qué observar. Como en Progettazione: experiencias abiertas, sin actividades dirigidas.';
 }
 /* la hoja impresa con horario: pág. 1 el calendario de la semana con los proyectos; pág. 2 preguntas, lenguajes, las tarjetas y las notas */
 function pyHojaHor(l, s, head, pie){
-  const g = pyGid(), pares = horPares(g, l), pregs = pyPregsSemana(l);
+  const g = pyGid(), lugs = horLugaresSem(g, l), pregs = pyPregsSemana(l);
   const cal = horTieneSem(g, l) ? horSemanaHTML(g, {l, px:0.95, print:true}) : '<p class="hoja-vacio">Todavía sin lugares esta semana.</p>';
   return `<div class="hoja">
     <div class="hoja-page">${head}<div class="hoja-sec">Mi semana ${esc(horRangoSem(l))}: dónde y qué pregunta</div>${cal}${pie('Horario de la semana')}</div>
@@ -5680,7 +5730,7 @@ function pyHojaHor(l, s, head, pie){
     <div class="hoja-sec">Preguntas de la semana y lenguajes</div>
     ${pregs.length ? pregs.map(({p: pr, q}) => { const m = pyLengSem(l, pr), ls = Object.keys(m); return `<div class="hoja-q"><b>${esc(pr.hilo)}:</b> <i>${esc(q.texto)}</i>${ls.length ? `<ul>${ls.map(lg => `<li><b>${esc(lg)}:</b> ${esc(m[lg] || '')}</li>`).join('')}</ul>` : ''}</div>`; }).join('') : '<p class="hoja-vacio">Sin proyecto todavía: semana de propuestas abiertas para observar.</p>'}
     <div class="hoja-sec">Mi aula/atelier con intención</div>
-    ${pares.length ? `<table><colgroup><col style="width:24%"><col style="width:28%"><col style="width:14%"><col style="width:34%"></colgroup><thead><tr><th>Lugar · proyecto</th><th>Pregunta</th><th>Cuándo</th><th>Material extra de provocación</th></tr></thead><tbody>${pares.map(x => `<tr><td><b>${esc(x.L.nombre)}</b> · ${esc(x.p.hilo)}</td><td><i>${esc(pyPreg(l, x.p).texto)}</i></td><td>${esc(horCuando(x))}</td><td style="white-space:pre-wrap">${esc((s.provoca || {})[x.k] || '')}</td></tr>`).join('')}</tbody></table>` : '<p class="hoja-vacio">Sin proyectos en el horario todavía.</p>'}
+    <table><colgroup><col style="width:22%"><col style="width:30%"><col style="width:14%"><col style="width:34%"></colgroup><thead><tr><th>Lugar</th><th>Qué se trabaja</th><th>Cuándo</th><th>Material</th></tr></thead><tbody>${lugs.map(x => `<tr><td><b>${x.L.tipo === 'sala' ? 'Mi aula: ' : ''}${esc(x.L.nombre)}</b></td><td>${x.ps.length ? x.ps.map(p => { const q = p.esPilar ? '' : pyPreg(l, p).texto; return `<div>${esc(p.hilo)}${conTexto(q) ? `: <i>${esc(q)}</i>` : ''}</div>`; }).join('') : '<i>Sin proyecto esta semana</i>'}</td><td>${esc(x.cuando.length ? horCuandoLug(x) : 'No está en el horario')}</td><td style="white-space:pre-wrap">${esc((s.provocaLugar || {})[x.id] || '')}</td></tr>`).join('')}</tbody></table>
     <div class="hoja-notas corta"><div class="hoja-sec">Notas semana</div><div>${esc(s.notas || '')}</div></div>
     ${pie('La infancia no se acelera. Se honra.')}</div></div>`;
 }
@@ -5748,10 +5798,10 @@ document.addEventListener('click', e => {
   }
   if (act === 'copiar-proy') {
     if (g !== pyGid()) return;
-    const sp = pySem(l), prev = horProyMapa(g, pyMas(l, -7)), ids = pyProys().map(p => p.id), antes = JSON.stringify(sp.hor);
+    const sp = pySem(l), prev = horProyMapa(g, pyMas(l, -7)), ids = horElegibles(g), antes = JSON.stringify(sp.hor);
     let n = 0; Object.keys(prev).forEach(k => { if (ids.includes(prev[k])) { sp.hor[k] = prev[k]; n++; } });
     if (!n) { toast('La semana pasada no tiene proyectos que sigan en curso'); return; }
-    st.deshacer = {g, pantalla:state.screen, msg:'Copiaste los proyectos de la semana pasada.', fn:() => { pySem(l).hor = JSON.parse(antes); }};
+    st.deshacer = {g, pantalla:state.screen, msg:'Copiaste los proyectos' + horOPil(g, ' y pilares', '') + ' de la semana pasada.', fn:() => { pySem(l).hor = JSON.parse(antes); }};
     save(); keepScroll(); toast('Listo: revisen que calcen con los lugares de esta semana'); return;
   }
 });
@@ -5770,7 +5820,7 @@ document.addEventListener('change', e => {
   if (t.dataset.horproy) {
     const g = t.dataset.g; if (!GRUPOS[g] || !l || g !== pyGid()) return;
     const st = horEst(), sp = pySem(l), k = st.dia + '|' + t.dataset.horproy;
-    if (t.value && pyProys().some(p => p.id === t.value)) sp.hor[k] = t.value; else delete sp.hor[k];
+    if (t.value && horElegibles(g).includes(t.value)) sp.hor[k] = t.value; else delete sp.hor[k];
     st.deshacer = null; save(); return keepScroll();
   }
   /* las horas se guardan sin redibujar (así se puede seguir escribiendo); se ordenan al tocar cualquier otra cosa */
