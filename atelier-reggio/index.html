@@ -790,6 +790,52 @@ hr.soft{border:none;border-top:1px solid var(--border);margin:14px 0}
 .py-sn-t{display:block;font-weight:700 !important;color:#7a6510 !important;white-space:normal;max-width:96px;margin:2px auto 0;line-height:1.25}
 .py-esp-t.sn0 tbody tr:not(.py-esp-sec):not(.py-esp-sala)>:nth-child(2),.py-esp-t.sn1 tbody tr:not(.py-esp-sec):not(.py-esp-sala)>:nth-child(3),.py-esp-t.sn2 tbody tr:not(.py-esp-sec):not(.py-esp-sala)>:nth-child(4),.py-esp-t.sn3 tbody tr:not(.py-esp-sec):not(.py-esp-sala)>:nth-child(5),.py-esp-t.sn4 tbody tr:not(.py-esp-sec):not(.py-esp-sala)>:nth-child(6){background:var(--yellow-soft)}
 .py-sn-dia{background:var(--yellow-soft)}
+/* 21/12: horario de cada grupo */
+.hor-ed{margin-bottom:14px}
+.hor-ed .py-tabs{margin:10px 0 6px}
+.hor-dias button small{font-weight:500;opacity:.75;margin-left:3px}
+.hor-fila{display:grid;grid-template-columns:132px 1fr;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--border)}
+.hor-fila.horas{grid-template-columns:auto 1fr auto}
+.hor-fila select.inp{padding:8px 10px;font-size:14px}
+.hor-fila.vacia select.inp{color:var(--gray-light);background:var(--cream)}
+.hor-h{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+.hor-hs{display:flex;align-items:center;gap:6px;font-size:13px}
+.hor-hs .inp{width:auto;padding:6px 8px;font-size:13px}
+.hor-quitar{padding:6px 10px;font-size:13px}
+.hor-acc{gap:8px;flex-wrap:wrap;margin-top:12px}
+.hor-cp{margin-top:10px;background:var(--cream);border-radius:var(--r-sm);padding:10px 12px}
+.hor-wrap{overflow-x:auto;margin-bottom:6px;-webkit-overflow-scrolling:touch}
+.hor-sem{display:grid;grid-template-columns:44px repeat(5,minmax(104px,1fr));min-width:580px;background:var(--white);border:1px solid var(--border);border-radius:var(--r-md);padding:10px 8px 12px 0}
+.hor-dh{text-align:center;font-size:13px;padding:0 2px 8px;line-height:1.25}
+.hor-dh small{display:block;font-size:11px;color:var(--gray-light)}
+.hor-dh small.hor-sn-t{color:#8a3b12;font-weight:600}
+.hor-eje,.hor-col{position:relative;height:var(--alto)}
+.hor-col{border-left:1px solid var(--border)}
+.hor-col.sn{background:repeating-linear-gradient(135deg,#F6F1E6 0 6px,#fff 6px 12px)}
+.hor-col.sn .hor-b{opacity:.45}
+.hor-eje-h{position:absolute;right:6px;transform:translateY(-50%);font-size:11px;color:var(--gray-light);font-variant-numeric:tabular-nums}
+.hor-linea{position:absolute;left:0;right:0;border-top:1px dashed #ECE6D8}
+.hor-b{position:absolute;left:3px;right:3px;border-radius:6px;padding:3px 6px;overflow:hidden;font-size:12px;line-height:1.2;display:flex;flex-direction:column;justify-content:center;border:1px solid transparent;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.hor-b.corto{flex-direction:row;align-items:center;padding:0 6px;font-size:11px}
+.hor-b-n{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hor-b.corto .hor-b-n{font-weight:600}
+.hor-b-h{font-size:11px;opacity:.8;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hor-atelier{background:var(--green-pastel);color:var(--moss);border-color:var(--green-mid)}
+.hor-patio{background:var(--yellow-soft);color:#5F4F10;border-color:#E9D78E}
+.hor-sala{background:#F1ECE2;color:var(--dark);border-color:#DCD3C2}
+.hor-vacio{background:transparent;color:var(--gray-light);border:1px dashed #D5CDBD}
+.hor-b.hor-ch{box-shadow:inset 3px 0 0 #C0562A}
+.hor-ley{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--gray);margin:6px 0 4px}
+.hor-ley span{display:inline-flex;align-items:center;gap:5px}
+.hor-ley i{display:inline-block;width:14px;height:12px;border-radius:3px;border-width:1px;border-style:solid;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.hor-ley i.hor-vacio{border-style:dashed}
+.hor-hoy{margin-top:12px}
+.hor-hoy-l{display:flex;flex-wrap:wrap;gap:3px 12px;font-size:12px;color:var(--gray)}
+.hor-hoy-i.on{color:var(--moss);font-weight:700}
+.hor-esp-l{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.hor-esp-add{display:grid;grid-template-columns:1fr 150px auto;gap:8px;margin-top:10px}
+@media(max-width:600px){.hor-fila{grid-template-columns:1fr;gap:4px}.hor-fila.horas{grid-template-columns:1fr auto}.hor-fila.horas .hor-hs{grid-column:1 / -1}.hor-esp-add{grid-template-columns:1fr}}
+@media print{.hor-wrap{overflow:visible}.hor-sem{min-width:0;border:none;padding-right:0}}
 </style>
 </head>
 <body>
@@ -842,6 +888,7 @@ const I = {
   lapiz:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>',
   pilar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><path d="M6 20V9M12 20V6M18 20V9"/><path d="M3 9l9-5 9 5"/></svg>',
   cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h2M14 14h2M8 17.2h2"/></svg>',
+  reloj:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
   carpeta:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6H9l2 2h8.5A1.5 1.5 0 0 1 21 9.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg>'
 };
 
@@ -958,6 +1005,9 @@ function completar(s){
   Object.keys(s.calendario).forEach(c => { const a = Array.isArray(s.calendario[c]) ? s.calendario[c] : []; s.calendario[c] = a.filter(e => e && typeof e === 'object' && /^\d{4}-\d{2}-\d{2}$/.test(e.desde || ''));
     s.calendario[c].forEach((e, i) => { if (!e.id) e.id = 'cal' + i + '-' + e.desde; if (!/^\d{4}-\d{2}-\d{2}$/.test(e.hasta || '') || e.hasta < e.desde) e.hasta = e.desde; if (!['feriado', 'vacaciones', 'sinninos', 'reuniones', 'encuentro', 'familia', 'celebracion', 'otro'].includes(e.tipo)) e.tipo = 'otro'; if (!e.para) e.para = 'centro'; if (typeof e.titulo !== 'string') e.titulo = String(e.titulo == null ? '' : e.titulo); }); });
   if (!s.reunListos || typeof s.reunListos !== 'object' || Array.isArray(s.reunListos)) s.reunListos = {};
+  /* 21/12: el horario de cada grupo (Parte 3). Si no estaba, parte vacío: cada grupo toma sus horas la primera vez que se abre */
+  if (!s.horarios || typeof s.horarios !== 'object' || Array.isArray(s.horarios)) s.horarios = {};
+  Object.keys(s.horarios).forEach(g => { const h = horLimpio(s.horarios[g]); if (h) s.horarios[g] = h; else delete s.horarios[g]; });
   /* Registros: lo antiguo se convierte al leerlo, sin borrar nada. La observación (obs u observacion) pasa a ser una acción
      con su interés si lo tenía (si no, queda en "Sin interés todavía") y "sus palabras" pasa a ser una cita.
      Los registros de ejemplo recuperan su interés de SEED. Solo funciones declaradas aquí: esto corre antes que el resto.
@@ -1120,6 +1170,7 @@ const NAV = [
   {id:'registros', label:'Registros', icon:'lista'},
   {id:'tareas', label:'Tareas', icon:'tareas'},
   {id:'calendario', label:'Calendario', icon:'cal'},
+  {id:'horario', label:'Horario', icon:'reloj'},
   {sep:'Acompañar el proceso'},
   {id:'proyectos', label:'Intereses y preguntas', icon:'proyectos'},
   {id:'delinteres', label:'Del interés al proyecto', icon:'brote', only:'educadora'},
@@ -1140,7 +1191,7 @@ const NAV = [
   {sep:'Tu Educadora Amiga', tuea:true},
   {id:'aprende', label:'Aprende con tu Educadora Amiga', icon:'aprende'}
 ];
-const MAS = ['calendario','registros','proyectos','delinteres','proyectar','pilares','ideas','documentar','objetivos','reunion','comunica','jefatura','equipo','autocuidado','porque','planes','aprende'];
+const MAS = ['calendario','horario','registros','proyectos','delinteres','proyectar','pilares','ideas','documentar','objetivos','reunion','comunica','jefatura','equipo','autocuidado','porque','planes','aprende'];
 const navItems = () => NAV.filter(x => (!x.only || x.only === state.view) && (!x.cond || x.cond()));
 const lbl = x => typeof x.label === 'function' ? x.label() : x.label;
 
@@ -1231,6 +1282,7 @@ SCREENS.hoy = () => {
       <p class="small muted" style="margin-top:6px">Pregunta de esta semana</p><p class="quote">${esc(p.preguntas[p.elegida] || p.preguntas[0] || '')}</p></div>`).join('')}</div>`;
     if (mios.length < 4) html += `<div class="card click dip-hoy" data-go="delinteres"><div class="row" style="gap:12px;align-items:flex-start"><div class="why-ico">${I.brote}</div><div style="flex:1;min-width:0"><div class="eyebrow">Del interés al proyecto</div><h3 style="font-size:17px;margin:2px 0 4px">¿Ya sabes qué investiga tu grupo?</h3><p class="small" style="margin-bottom:6px">Con los intereses que registraste, elige entre 4 y 6 proyectos para el año, sus preguntas y cómo llevarlos a los lenguajes. Paso a paso.</p><span class="link">${state.dip && state.dip.paso > 1 ? 'Seguir donde quedaste' : 'Empezar'}</span></div></div></div>`;
   }
+  if (!isDir()) html += horHoyCard();
   html += calLoQueViene();
   if (!isDir()) html += pyHoyCard();
   html += `<div class="sec"><h2>${isDir() ? 'Tareas del equipo' : 'Tus tareas'}</h2><a data-go="tareas">Ver todas</a></div>
@@ -1542,7 +1594,7 @@ function datosGrupo(g){
     proyectos:db.proyectos.filter(pp => pp.grupo === g && !pp.pilar), py:(r.g || {})[g] || null, pyGrupo:(r.grupos || []).find(x => x.id === g) || null, centro:(r.centros || {})[pyCentroDe(g)] || null,
     pilares:db.proyectos.filter(pp => pp && pp.pilar && pp.porGrupo && pp.porGrupo[g]).map(pp => ({id:pp.id, preguntas:pp.porGrupo[g].preguntas, elegida:pp.porGrupo[g].elegida})),
     pilObs:Object.fromEntries(ns.filter(n => pilObsDb()[n.id]).map(n => [n.id, pilObsDb()[n.id]])), centroCfg:pilCentros()[centroDe(g)] || null,
-    calendario:calArr(centroDe(g)).slice(), reunListos:Object.fromEntries(Object.entries(calListosDb()).map(([ev, m]) => [ev, Object.fromEntries(Object.keys(m || {}).filter(id => ids.has(id) && m[id]).map(id => [id, true]))]).filter(([ev, m]) => Object.keys(m).length))};
+    calendario:calArr(centroDe(g)).slice(), horario:horDb()[g] || null, reunListos:Object.fromEntries(Object.entries(calListosDb()).map(([ev, m]) => [ev, Object.fromEntries(Object.keys(m || {}).filter(id => ids.has(id) && m[id]).map(id => [id, true]))]).filter(([ev, m]) => Object.keys(m).length))};
 }
 function exportarGrupo(g){
   const d = datosGrupo(g), u = URL.createObjectURL(new Blob([JSON.stringify(d)], {type:'application/json'})), a = document.createElement('a');
@@ -1585,9 +1637,12 @@ async function importarGrupo(file){
   if (Array.isArray(d.calendario)) { const arr = calArr(centroDe(g)), ids2 = new Set(arr.map(e => e.id)), ks = new Set(arr.map(calClave));
     d.calendario.forEach(e => { if (!e || typeof e !== 'object' || !calISO(e.desde) || ids2.has(e.id)) return; const x = Object.assign({}, e); if (!calISO(x.hasta) || x.hasta < x.desde) x.hasta = x.desde; if (!CAL_TIPOS.some(t => t[0] === x.tipo)) x.tipo = 'otro'; if (!x.para) x.para = 'centro'; x.titulo = String(x.titulo == null ? '' : x.titulo); if (!x.id) x.id = calId(); const k = calClave(x); if (ks.has(k)) return; arr.push(x); ids2.add(x.id); ks.add(k); calNuevas++; }); }
   if (d.reunListos && typeof d.reunListos === 'object' && !Array.isArray(d.reunListos)) { const rl = calListosDb(); Object.keys(d.reunListos).forEach(ev => { const m = d.reunListos[ev]; if (!m || typeof m !== 'object') return; Object.keys(m).forEach(id => { if (!nuevos.has(id) || !m[id]) return; if (!rl[ev] || typeof rl[ev] !== 'object') rl[ev] = {}; rl[ev][id] = true; }); }); }
+  /* horario del grupo: si aquí no tiene lugares, se toma el del archivo; si tiene, gana el que se cambió último */
+  let horTomado = false;
+  if (d.horario) { const imp = horLimpio(d.horario), hs = horDb(), loc = hs[g]; if (imp && (!loc || !horTiene(g) || String(imp.cuando || '') > String(loc.cuando || ''))) { hs[g] = imp; horTomado = true; } }
   for (const x of diags()) if (nuevos.has(x.nino)) for (const dc of (x.docs || [])) { let b = null; try { b = await idbGet(dc.id); } catch (e) {} dc.sinArchivo = !b; }
   save(); state.view = 'educadora'; miGrupoA(g); save(); go('ninos', {grupo:g});
-  toast(d.nombre + ' quedó en este computador' + (calNuevas ? ', con ' + pl(calNuevas, 'fecha nueva', 'fechas nuevas') + ' en el calendario' : ''));
+  toast(d.nombre + ' quedó en este computador' + (calNuevas ? ', con ' + pl(calNuevas, 'fecha nueva', 'fechas nuevas') + ' en el calendario' : '') + (horTomado && horTiene(g) ? (calNuevas ? ' y su horario' : ', con su horario') : ''));
 }
 /* borrar un nino o nina agregado por error. los de ejemplo no se borran (sus registros de ejemplo se rearman al abrir) */
 const borrable = n => !!n && /^n\d+$/.test(n.id);
@@ -3420,7 +3475,8 @@ const pyEspacio = id => pyEspacios().find(e => e.id === id);
 const pySalaNombre = () => { const p = pyP().periodo; return conTexto(p.sala) ? String(p.sala).trim() : 'Sala ' + pyGrupoNombre(); };
 /* la sala de un grupo (la propia o la de otro): no choca con nadie. Un espacio del centro que se llame «Sala de…» no es sala de grupo */
 const pyEsSala = n => { const t = normTxt(n); if (!t) return true; if (pyEspacios().some(e => normTxt(e.nombre) === t)) return false; return t === 'sala' || t.startsWith('sala ') || t === normTxt(pySalaNombre()); };
-const pyEspDia = (s, d) => (s && s.esp && Array.isArray(s.esp[d]) ? s.esp[d] : []).map(pyEspacio).filter(Boolean);
+/* 21/12: si el grupo tiene lugares en su horario, los espacios de cada día salen de ahí; si no, de lo marcado en la semana (s.esp, que no se toca) */
+const pyEspDia = (s, d) => horTiene(pyGid()) ? horEspIds(pyGid(), d).map(pyEspacio).filter(Boolean) : (s && s.esp && Array.isArray(s.esp[d]) ? s.esp[d] : []).map(pyEspacio).filter(Boolean);
 const pyCalza = (i, e) => (e.lengs || []).includes(i.leng) || (conTexto(i.donde) && normTxt(i.donde) === normTxt(e.nombre));
 /* las experiencias del día (Dani: "2 por día, o más adelante serán 4"). La experiencia 1 es a la misma hora en todos los grupos
    del centro. Si el centro baja el número, las que ya tienen algo anotado se siguen viendo. */
@@ -3898,10 +3954,9 @@ function pyTabSemana(){
 
   /* 3. los espacios que tienen cada día */
   const E = pyEspacios(), cfg = pyCentroCfg(), centro = pyCentroDe(pyGid()), nEsp = nh();
-  html += `<h2 class="py-h"><span class="n">${nEsp}</span>¿Qué espacios tienen cada día?</h2><p class="py-sub">Marquen los espacios de ${esc(centro)} que le tocan a ${esc(pyGrupoNombre())} cada día. Su sala está siempre. Se marcan una vez: la semana siguiente vienen puestos.</p>`;
-  html += `<div class="card py-esp"><table class="py-esp-t${PY_DIAS.map((z, di) => calPySin(l, di) ? ' sn' + di : '').join('')}"><thead><tr><th scope="col" style="text-align:left">Espacio</th>${PY_DIAS.map(([d, D], di) => `<th scope="col"${calPySin(l, di) ? ' class="py-sn"' : ''}>${esc(D.slice(0, 3))}<small>${esc(pyDM(pyMas(l, di)))}</small>${calPySinTh(l, di)}</th>`).join('')}</tr></thead><tbody>
-    ${PY_ESP_TIPOS.map(([t, T]) => { const es = E.filter(e => (e.tipo === 'atelier' ? 'atelier' : 'patio') === t); return es.length ? `<tr class="py-esp-sec"><td colspan="6">${esc(T)}</td></tr>` + es.map(e => `<tr><th scope="row">${esc(e.nombre)}<small>${esc((e.lengs || []).map(LENG_CORTO).join(' · ') || 'Sin lenguajes')}</small></th>${PY_DIAS.map(([d, D]) => `<td><input type="checkbox" data-pyesp="${d}" value="${esc(e.id)}" ${(s.esp[d] || []).includes(e.id) ? 'checked' : ''} aria-label="${esc(e.nombre)}, ${esc(D.toLowerCase())}"></td>`).join('')}</tr>`).join('') : ''; }).join('')}
-    <tr class="py-esp-sala"><th scope="row">${esc(pySalaNombre())}<small>Su sala</small></th><td colspan="5">Siempre</td></tr></tbody></table></div>`;
+  /* 21/12 (Dani): el horario del grupo reemplaza la tabla para marcar los espacios de cada día. Lo marcado antes (s.esp) queda guardado */
+  html += `<h2 class="py-h"><span class="n">${nEsp}</span>Mi semana ${esc(horRangoSem(l))} se ve así</h2><p class="py-sub">El horario de ${esc(pyGrupoNombre())}: el lugar de cada hora, también el de las rutinas. Es el mismo todas las semanas y lo pueden llenar la educadora o la directora. De aquí salen los espacios de cada día para sus experiencias.</p>`;
+  html += horBloque(pyGid(), {l, ctx:'py'});
   html += `<details class="card py-centro noprint" ${st.centroAbierto ? 'open' : ''}><summary>Los espacios de ${esc(centro)} (${E.length}): los pone la dirección una vez, para todos los grupos</summary>
     <p class="small" style="margin:8px 0">Cada espacio con los lenguajes que le calzan: así cada idea va al espacio que le corresponde. Las salas de cada grupo no van aquí. <span class="tiny">(Los lenguajes de cada espacio son una propuesta mía: corrígelos.)</span></p>
     <label class="py-fl">Experiencias por día</label><div class="chips">${[2, 3, 4].map(n => `<span class="chip ${cfg.exps === n ? 'on' : ''}" data-pya="exps" data-v="${n}">${cfg.exps === n ? '✓ ' : ''}${n}</span>`).join('')}</div>
@@ -3913,14 +3968,14 @@ function pyTabSemana(){
   /* 4. la semana: las experiencias de cada día */
   const B = pyBloq(s), ideas = pyIdeasSemana(l), ctx = {s, ideas};
   const hayAg = PY_DIAS.some(([d]) => B.some(([b]) => (s.agenda[d + '-' + b] || []).some(pyLleno)));
-  const sinEsp = E.length && !PY_DIAS.some(([d]) => (s.esp[d] || []).length);
+  const sinEsp = E.length && !horTiene(pyGid()) && !PY_DIAS.some(([d]) => (s.esp[d] || []).length);
   const prevS = y.semanas[prevL];
   html += `<h2 class="py-h"><span class="n">${nh()}</span>La semana: ${B.length} experiencias por día</h2><p class="py-sub">Con las ideas de todos sus proyectos, que se trabajan a la vez. Cada idea va al día en que tienen el espacio que le calza por su lenguaje. Se prepara el espacio: el ambiente es el tercer educador.</p>`;
-  if (sinEsp) html += `<div class="note yellow small noprint" style="margin-bottom:10px">Marquen primero sus espacios de cada día (paso ${nEsp}): sin eso, todas las experiencias quedan en su sala.</div>`;
+  if (sinEsp) html += `<div class="note yellow small noprint" style="margin-bottom:10px">Llenen primero su horario (paso ${nEsp}): sin eso, todas las experiencias quedan en su sala.</div>`;
   html += `<div class="row noprint" style="gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px"><button class="btn btn-primary" data-pya="ordenar">${hayAg ? 'Completar las experiencias vacías' : 'Ordenar la semana'}</button>${hayAg ? '<a class="link small" data-pya="ag-vaciar">Ordenar de nuevo toda la semana</a>' : ''}<span class="tiny">${pl(ideas.length, 'idea', 'ideas')} de ${pl(new Set(ideas.map(i => i.proy)).size, 'proyecto', 'proyectos')}</span></div>`;
   if (!hayAg && prevS && pySemTiene(prevS)) html += `<div class="note small noprint" style="margin-bottom:10px">¿Parten de la semana pasada? <a class="link" data-pya="ag-copiar">Copiarla y ajustarla</a></div>`;
   html += PY_DIAS.map(([d, D], di) => { const sn = calPySin(l, di), lleno = !!sn && B.some(([b]) => (s.agenda[d + '-' + b] || []).some(pyLleno)); if (sn && !lleno) return calPyDiaSin(D, l, di, sn);
-    return `<div class="card py-day${sn ? ' py-sn-dia' : ''}"><h3>${D} <span class="tiny">${esc(pyDM(pyMas(l, di)))}</span></h3>${sn ? calPyAviso(sn) : ''}<p class="tiny" style="margin:2px 0 0">Espacios: ${esc([pySalaNombre()].concat(pyEspDia(s, d).map(e => e.nombre)).join(' · '))}</p>
+    return `<div class="card py-day${sn ? ' py-sn-dia' : ''}"><h3>${D} <span class="tiny">${esc(pyDM(pyMas(l, di)))}</span></h3>${sn ? calPyAviso(sn) : ''}<p class="tiny" style="margin:2px 0 0">${horTiene(pyGid()) ? 'Horario: ' + esc(horLineaDia(pyGid(), d) || 'sin lugares este día') : 'Espacios: ' + esc([pySalaNombre()].concat(pyEspDia(s, d).map(e => e.nombre)).join(' · '))}</p>
       ${B.map(([b, Bn]) => { const k = d + '-' + b, arr = s.agenda[k] || []; return `<div class="py-bl"><div class="py-bl-t">${Bn}</div>${arr.map((x, i) => pyRow(l, k, i, x, dlPreg, ctx)).join('') || '<p class="tiny" style="margin:4px 0">Sin experiencia todavía.</p>'}<a class="link small noprint" data-pya="ag-add" data-k="${k}">+ ${arr.length ? 'Otro espacio a la vez' : 'Agregar a mano'}</a></div>`; }).join('')}</div>`; }).join('');
   html += pyIdeasLista(l, s, ideas, B);
   html += `<label class="py-fl" for="py-notas" style="margin-top:14px">Notas de la semana</label>${pyCampo(['semanas', l, 'notas'], s.notas || '', {id:'py-notas', area:true, rows:3, aria:'Notas de la semana'})}`;
@@ -5188,6 +5243,271 @@ document.addEventListener('change', e => {
     const n = rv.items.filter(z => z.inc).length, b = document.getElementById('cal-rev-btn'); if (b) { b.textContent = calRevBtn(n); b.disabled = !n; }
   } else if (t.dataset.calrev === 'tipo' && x) x.tipo = t.value;
   else if (t.dataset.calrev === 'anio') { const y = +t.value; if (y >= 2000 && y <= 2100 && y !== rv.anio) { state.calRev = calRevisar(rv.texto, y, rv.archivo); keepScroll(); } }
+});
+/* ============ HORARIO DE CADA GRUPO (Parte 3, 21/12) ============
+   Dani: «necesito que los lugares vayan con horario». Cada franja del día de un grupo tiene su lugar, también las rutinas
+   («la colación es en atelier del gusto»). Lo llenan la educadora o la directora, eligiendo de la lista de espacios del centro.
+   Es el mismo todas las semanas. Un solo editor y un solo calendario semanal: en la pantalla Horario y en el paso 3 de
+   Proyectar la semana (Dani 21/12: reemplaza «¿Qué espacios tienen cada día?»). Proyectar saca de aquí los espacios de cada día.
+   db.horarios[grupo] = {franjas:[{id, desde:'08:00', hasta:'09:00'}], dias:{lun:{idFranja:idEspacio | '_sala'}, mar, mie, jue, vie}, por, cuando} */
+const HOR_SALA = '_sala';
+const HOR_PX = 1.6; /* alto del calendario semanal: píxeles por minuto */
+/* las horas reales de Bianca Stella (Dani 21/12); los demás grupos parten con las de su foto (8 a 12) */
+const HOR_DEF = {
+  stella:[['08:00','09:00'],['09:00','09:20'],['09:30','10:00'],['10:00','10:45'],['10:45','11:30'],['11:30','12:00'],['12:00','12:30'],['12:30','13:00'],['13:00','14:00'],['14:00','14:30'],['14:30','15:00'],['15:00','15:40'],['15:45','16:15'],['16:15','16:30']],
+  'luna-sole':[['08:00','09:00'],['09:00','09:20'],['09:20','10:00'],['10:00','11:00'],['11:00','11:45'],['11:45','12:00'],['12:00','13:00'],['13:00','14:00'],['14:00','14:45'],['14:45','15:00'],['15:00','15:30'],['15:30','16:20'],['16:20','16:30']],
+  otro:[['08:00','09:00'],['09:00','10:00'],['10:00','11:00'],['11:00','12:00']]
+};
+/* corre en completar(), antes que el resto: solo literales */
+function horLimpio(h){
+  if (!h || typeof h !== 'object' || Array.isArray(h)) return null;
+  const ok = t => /^([01]\d|2[0-3]):[0-5]\d$/.test(String(t || '')), vistos = new Set(), dias = {};
+  const fr = (Array.isArray(h.franjas) ? h.franjas : []).filter(f => f && typeof f === 'object' && ok(f.desde) && ok(f.hasta)).map((f, i) => {
+    let id = String(f.id || 'f' + i); if (vistos.has(id)) id += '-' + i; vistos.add(id); return {id, desde:f.desde, hasta:f.hasta}; });
+  ['lun', 'mar', 'mie', 'jue', 'vie'].forEach(d => {
+    const src = h.dias && typeof h.dias === 'object' && h.dias[d] && typeof h.dias[d] === 'object' ? h.dias[d] : {};
+    dias[d] = {}; fr.forEach(f => { const v = src[f.id]; if (typeof v === 'string' && v) dias[d][f.id] = v; });
+  });
+  return {franjas:fr, dias, por:typeof h.por === 'string' ? h.por : '', cuando:typeof h.cuando === 'string' ? h.cuando : ''};
+}
+const horMin = t => { const m = /^(\d{1,2}):(\d{2})$/.exec(String(t || '')); return m ? +m[1] * 60 + +m[2] : NaN; };
+const horT = n => String(Math.floor(n / 60)).padStart(2, '0') + ':' + String(n % 60).padStart(2, '0');
+const horH = t => { const n = horMin(t); return isNaN(n) ? '' : Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0'); };
+const horHc = t => { const n = horMin(t); return isNaN(n) ? '' : Math.floor(n / 60) + (n % 60 ? ':' + String(n % 60).padStart(2, '0') : ''); };
+const horRango = f => horH(f.desde) + ' a ' + horH(f.hasta);
+const horValida = f => !!f && horMin(f.hasta) > horMin(f.desde);
+const horDiaNom = d => (PY_DIAS.find(x => x[0] === d) || ['', ''])[1];
+function horDb(){ if (!db.horarios || typeof db.horarios !== 'object' || Array.isArray(db.horarios)) db.horarios = {}; return db.horarios; }
+function horGet(g){
+  const hs = horDb();
+  if (!hs[g] || typeof hs[g] !== 'object') hs[g] = {franjas:(HOR_DEF[g] || HOR_DEF.otro).map(([desde, hasta], i) => ({id:'f' + (i + 1), desde, hasta})), dias:{}, por:'', cuando:''};
+  const h = hs[g];
+  if (!Array.isArray(h.franjas)) h.franjas = [];
+  if (!h.dias || typeof h.dias !== 'object') h.dias = {};
+  PY_DIAS.forEach(([d]) => { if (!h.dias[d] || typeof h.dias[d] !== 'object') h.dias[d] = {}; });
+  return h;
+}
+const horOrden = h => (h.franjas || []).slice().sort((a, b) => horMin(a.desde) - horMin(b.desde) || horMin(a.hasta) - horMin(b.hasta));
+const horDiaDe = (h, d) => (h && h.dias && h.dias[d]) || {};
+function horSalaNombre(g){
+  const y = db.py && db.py.g && db.py.g[g], sl = y && y.periodo && y.periodo.sala;
+  if (conTexto(sl)) return String(sl).trim();
+  return 'Sala ' + String((GRUPOS[g] || {}).nombre || g).replace(/^grupo\s+/i, '');
+}
+const horEspacios = g => pyCentroCfg(centroDe(g)).espacios.filter(e => e && conTexto(e.nombre));
+function horLugar(g, id){
+  if (!id) return null;
+  if (id === HOR_SALA) return {id, nombre:horSalaNombre(g), tipo:'sala'};
+  const e = horEspacios(g).find(x => x.id === id);
+  return e ? {id, nombre:String(e.nombre).trim(), tipo:e.tipo === 'atelier' ? 'atelier' : 'patio'} : null;
+}
+/* ¿tiene al menos un lugar puesto? (sin eso, Proyectar sigue con lo marcado en la semana) */
+function horTiene(g){ const h = horDb()[g]; return !!h && Array.isArray(h.franjas) && PY_DIAS.some(([d]) => h.franjas.some(f => horLugar(g, horDiaDe(h, d)[f.id]))); }
+function horLlenas(g, d){ const h = horGet(g); return h.franjas.filter(f => horValida(f) && horLugar(g, horDiaDe(h, d)[f.id])).length; }
+/* los espacios del centro de un día, en orden de hora y sin repetir (la sala no): para Proyectar la semana */
+function horEspIds(g, d){
+  const h = horDb()[g], out = []; if (!h) return out;
+  horOrden(h).forEach(f => { const id = horDiaDe(h, d)[f.id]; if (id && id !== HOR_SALA && !out.includes(id) && horLugar(g, id)) out.push(id); });
+  return out;
+}
+/* «8-9 Sala Stella · 9-9:20 Atelier del gusto · …» */
+function horLineaDia(g, d){
+  const h = horDb()[g]; if (!h) return '';
+  return horOrden(h).filter(horValida).map(f => { const L = horLugar(g, horDiaDe(h, d)[f.id]); return L ? horHc(f.desde) + '-' + horHc(f.hasta) + ' ' + L.nombre : ''; }).filter(Boolean).join(' · ');
+}
+const horArt = n => { const w = normTxt(n).split(' ')[0] || ''; return (/a$/.test(w) ? 'la ' : 'el ') + n; };
+/* otro grupo del mismo centro con el mismo espacio, el mismo día, en horas que se cruzan (avisa, no bloquea) */
+function horChoques(g, d, f, id){
+  const L = horLugar(g, id); if (!L || id === HOR_SALA || !horValida(f)) return [];
+  const c = centroDe(g), hs = horDb(), a = horMin(f.desde), b = horMin(f.hasta), D = horDiaNom(d).toLowerCase(), out = [];
+  Object.keys(GRUPOS).forEach(og => {
+    const h = hs[og]; if (og === g || centroDe(og) !== c || !h || !Array.isArray(h.franjas)) return;
+    horOrden(h).forEach(f2 => { if (horDiaDe(h, d)[f2.id] !== id || !horValida(f2)) return; if (a < horMin(f2.hasta) && horMin(f2.desde) < b) out.push(((GRUPOS[og] || {}).nombre || og) + ' ya tiene ' + horArt(L.nombre) + ' el ' + D + ' de ' + horRango(f2)); });
+  });
+  return out;
+}
+/* «del 4 al 8 de enero» o «del 29 de diciembre al 2 de enero» */
+function horRangoSem(l){
+  const a = pyD(l), b = pyD(pyMas(l, 4)); if (!a || !b) return '';
+  return a.getMonth() === b.getMonth() ? 'del ' + a.getDate() + ' al ' + b.getDate() + ' de ' + MESES_NAC[b.getMonth()] : 'del ' + a.getDate() + ' de ' + MESES_NAC[a.getMonth()] + ' al ' + b.getDate() + ' de ' + MESES_NAC[b.getMonth()];
+}
+function horSinDia(g, iso){ return calEventos(centroDe(g)).find(e => calSin(e) && e.desde <= iso && iso <= e.hasta && calAplica(e, g)) || null; }
+function horEst(){ if (!state.hor) state.hor = {g:null, dia:'lun', horas:false, copiar:false, copiarA:[], abierto:null, deshacer:null, espAbierto:false}; return state.hor; }
+function horMarcar(h){ h.por = yo(); h.cuando = calAhora(); }
+function horQuien(h){ const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}:\d{2})/.exec(h.cuando || ''); return conTexto(h.por) && m ? 'Lo cambió ' + h.por + ' · ' + (+m[3]) + '/' + (+m[2]) + ' ' + m[4] : ''; }
+
+/* ---------- el calendario semanal (o.l = el lunes de la semana: pone las fechas y marca los días sin niños) ---------- */
+function horSemanaHTML(g, o){
+  o = o || {};
+  const h = horGet(g), fs = horOrden(h).filter(horValida);
+  if (!fs.length) return '';
+  const t0 = Math.floor(Math.min(...fs.map(f => horMin(f.desde))) / 60) * 60, t1 = Math.max(...fs.map(f => horMin(f.hasta))), alto = Math.round((t1 - t0) * HOR_PX), y = m => Math.round((m - t0) * HOR_PX);
+  const horas = []; for (let m = t0; m <= t1; m += 60) horas.push(m);
+  const lineas = horas.map(m => `<span class="hor-linea" style="top:${y(m)}px"></span>`).join('');
+  let hayCh = false;
+  const cab = PY_DIAS.map(([d, D], di) => { const sn = o.l ? horSinDia(g, pyMas(o.l, di)) : null; return `<div class="hor-dh"><b>${esc(D)}</b>${o.l ? `<small>${esc(pyDM(pyMas(o.l, di)))}</small>` : ''}${sn ? `<small class="hor-sn-t">Sin niños: ${esc(sn.titulo || calTipoNom(sn.tipo))}</small>` : ''}</div>`; }).join('');
+  const cols = PY_DIAS.map(([d, D], di) => {
+    const sn = o.l ? horSinDia(g, pyMas(o.l, di)) : null;
+    return `<div class="hor-col${sn ? ' sn' : ''}">${lineas}${fs.map(f => {
+      const id = horDiaDe(h, d)[f.id], L = horLugar(g, id), ch = L ? horChoques(g, d, f, id) : [], hh = Math.max(Math.round((horMin(f.hasta) - horMin(f.desde)) * HOR_PX) - 2, 10), corto = hh < 36, nom = L ? L.nombre : 'Sin lugar';
+      if (ch.length) hayCh = true;
+      const tit = D + ' ' + horRango(f) + ': ' + nom + (ch.length ? '. ' + ch.join('. ') : '');
+      return `<div class="hor-b ${L ? 'hor-' + L.tipo : 'hor-vacio'}${ch.length ? ' hor-ch' : ''}${corto ? ' corto' : ''}" style="top:${y(horMin(f.desde))}px;height:${hh}px" title="${esc(tit)}">${corto ? `<span class="hor-b-n">${ch.length ? '⚠ ' : ''}${esc(horH(f.desde))} ${esc(nom)}</span>` : `<span class="hor-b-n">${ch.length ? '⚠ ' : ''}${esc(nom)}</span><span class="hor-b-h">${esc(horRango(f))}</span>`}</div>`;
+    }).join('')}</div>`;
+  }).join('');
+  const eje = `<div class="hor-eje">${horas.map(m => `<span class="hor-eje-h" style="top:${y(m)}px">${Math.floor(m / 60)}:00</span>`).join('')}</div>`;
+  const quien = horQuien(h);
+  return `<div class="hor-wrap"><div class="hor-sem" style="--alto:${alto}px" aria-label="Horario de la semana de ${esc((GRUPOS[g] || {}).nombre || g)}"><div class="hor-dh"></div>${cab}${eje}${cols}</div></div>
+    <div class="hor-ley"><span><i class="hor-atelier"></i>Atelier</span><span><i class="hor-patio"></i>Patio u otro espacio</span><span><i class="hor-sala"></i>Su sala</span><span><i class="hor-vacio"></i>Sin lugar</span>${hayCh ? '<span>⚠ Otro grupo tiene ese espacio a esa hora</span>' : ''}</div>
+    ${quien ? `<p class="tiny" style="margin:0 0 12px">${esc(quien)}</p>` : '<div style="margin-bottom:12px"></div>'}`;
+}
+
+/* ---------- el editor: un día a la vez, el lugar de cada hora con la flechita ---------- */
+function horEditorHTML(g, o){
+  o = o || {};
+  const st = horEst(), h = horGet(g), d = PY_DIAS.some(([k]) => k === st.dia) ? st.dia : 'lun', D = horDiaNom(d), fs = horOrden(h), nv = fs.filter(horValida).length;
+  const E = horEspacios(g), sala = horSalaNombre(g), tiene = horTiene(g), nomG = (GRUPOS[g] || {}).nombre || g, centro = centroDe(g);
+  const opts = id => {
+    let x = `<option value="">Elegir el lugar</option><option value="${HOR_SALA}"${id === HOR_SALA ? ' selected' : ''}>${esc(sala)}</option>`;
+    PY_ESP_TIPOS.forEach(([t, T]) => { const es = E.filter(e => (e.tipo === 'atelier' ? 'atelier' : 'patio') === t); if (es.length) x += `<optgroup label="${esc(T)}">${es.map(e => `<option value="${esc(e.id)}"${e.id === id ? ' selected' : ''}>${esc(String(e.nombre).trim())}</option>`).join('')}</optgroup>`; });
+    if (id && !horLugar(g, id)) x += `<option value="${esc(id)}" selected>Ese espacio ya no está</option>`;
+    return x;
+  };
+  let x = `<div class="card hor-ed noprint" id="hor-ed-${esc(g)}"><div class="row between" style="gap:8px;align-items:baseline;flex-wrap:wrap"><b>El horario de ${esc(nomG)}</b>${tiene ? `<a class="link small" data-hor="cerrar" data-g="${esc(g)}">Listo, ver la semana</a>` : ''}</div>
+    <p class="tiny" style="margin-top:2px">Elige el lugar de cada hora, un día a la vez. ${E.length ? '' : 'Todavía no hay espacios de ' + esc(centro) + ': por ahora sale solo su sala. '}Si falta un espacio, agrégalo ${o.ctx === 'py' ? 'más abajo, en «Los espacios de ' + esc(centro) + '»' : 'abajo, en «Los espacios de ' + esc(centro) + '»'} y aparece en la lista.</p>
+    <div class="py-tabs hor-dias" role="tablist" aria-label="Día">${PY_DIAS.map(([k, K]) => `<button type="button" role="tab" aria-selected="${k === d}" class="${k === d ? 'on' : ''}" data-hor="dia" data-v="${k}" data-g="${esc(g)}">${esc(K)}<small>${horLlenas(g, k)}/${nv}</small></button>`).join('')}</div>`;
+  x += fs.map(f => {
+    const id = horDiaDe(h, d)[f.id], L = horLugar(g, id), ch = horChoques(g, d, f, id), mala = !horValida(f);
+    const hrs = st.horas ? `<span class="hor-hs"><input type="time" class="inp" step="300" data-hort="${esc(f.id)}|desde" data-g="${esc(g)}" value="${esc(f.desde)}" aria-label="Desde"> a <input type="time" class="inp" step="300" data-hort="${esc(f.id)}|hasta" data-g="${esc(g)}" value="${esc(f.hasta)}" aria-label="Hasta"></span>` : `<span class="hor-h">${esc(horRango(f))}</span>`;
+    return `<div class="hor-fila${st.horas ? ' horas' : ''}${L ? '' : ' vacia'}">${hrs}<select class="inp" data-horsel="${esc(f.id)}" data-g="${esc(g)}" aria-label="Lugar del ${esc(D.toLowerCase())} de ${esc(horRango(f))}">${opts(id)}</select>${st.horas ? `<button type="button" class="btn btn-ghost hor-quitar" data-hor="quitar" data-f="${esc(f.id)}" data-g="${esc(g)}" aria-label="Quitar la franja de ${esc(horRango(f))}">Quitar</button>` : ''}</div>`
+      + (mala ? '<div class="py-choque">⚠ Esta franja termina antes de empezar: revisa las horas.</div>' : '')
+      + (id && !L ? '<div class="py-choque">⚠ Ese espacio ya no está en la lista del centro: elige otro.</div>' : '')
+      + ch.map(t => `<div class="py-choque">⚠ ${esc(t)}</div>`).join('');
+  }).join('');
+  if (!fs.length) x += '<p class="small muted" style="margin:8px 0">No hay horas todavía. Agrega la primera franja.</p>';
+  x += `<div class="row hor-acc">${fs.length ? `<button type="button" class="btn btn-ghost" data-hor="copiar" data-g="${esc(g)}">Copiar este día a…</button>` : ''}<button type="button" class="btn btn-ghost" data-hor="horas" data-g="${esc(g)}">${st.horas ? 'Listo con las horas' : 'Cambiar las horas'}</button>${st.horas || !fs.length ? `<button type="button" class="btn btn-ghost" data-hor="mas-franja" data-g="${esc(g)}">+ Agregar una franja</button>` : ''}</div>`;
+  if (st.horas) x += '<p class="tiny" style="margin-top:6px">Las horas son las mismas todos los días. Si quitas una franja, se van también sus lugares (puedes deshacerlo).</p>';
+  if (st.copiar && fs.length) x += `<div class="hor-cp"><div class="small" style="margin-bottom:6px"><b>Copiar el ${esc(D.toLowerCase())} a:</b></div><div class="row" style="gap:14px;flex-wrap:wrap">${PY_DIAS.filter(([k]) => k !== d).map(([k, K]) => `<label class="check" style="padding:0"><input type="checkbox" data-horcp="${k}" data-g="${esc(g)}"${st.copiarA.includes(k) ? ' checked' : ''}><span class="small">${esc(K)}</span></label>`).join('')}</div>
+    <p class="tiny" style="margin:6px 0 8px">Lo que tengan esos días se cambia por lo del ${esc(D.toLowerCase())}.</p><button type="button" class="btn btn-primary" data-hor="copiar-ok" data-g="${esc(g)}">Copiar</button></div>`;
+  const quien = horQuien(h);
+  if (quien) x += `<p class="tiny" style="margin-top:10px">${esc(quien)}</p>`;
+  return x + '</div>';
+}
+/* el bloque que usan Horario y Proyectar: el botón (o el editor abierto) y el calendario semanal. Vacío: el editor se abre solo */
+function horBloque(g, o){
+  o = o || {};
+  const st = horEst(), tiene = horTiene(g), abierto = !tiene || st.abierto === g;
+  let x = '';
+  if (st.deshacer && st.deshacer.g === g && st.deshacer.pantalla === state.screen) x += `<div class="note yellow noprint" style="margin-bottom:12px">${esc(st.deshacer.msg)} <a class="link" data-hor="deshacer" data-g="${esc(g)}">Deshacer</a></div>`;
+  if (abierto) x += horEditorHTML(g, o);
+  else x += `<div class="row noprint" style="gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px"><button type="button" class="btn btn-ghost" data-hor="abrir" data-g="${esc(g)}">Llenar o cambiar el horario</button>${o.ctx === 'pantalla' ? '<button type="button" class="btn btn-ghost" data-hor="imprimir">Imprimir</button>' : ''}</div>`;
+  if (tiene) x += (o.ctx === 'pantalla' ? `<div class="sec"><h2>Así se ve la semana de ${esc((GRUPOS[g] || {}).nombre || g)}</h2></div>` : '') + horSemanaHTML(g, o);
+  return x;
+}
+/* los espacios del centro, en la pantalla Horario (en Proyectar ya están en el paso 3, con sus lenguajes) */
+function horEspaciosHTML(g){
+  const st = horEst(), c = centroDe(g), E = horEspacios(g), enPy = pyRaiz().grupos.some(x => x.id === g);
+  return `<details class="card noprint hor-espd" ${st.espAbierto ? 'open' : ''} style="margin-top:14px"><summary>Los espacios de ${esc(c)} (${E.length})</summary>
+    <p class="small" style="margin:8px 0">Son los que salen en la lista de cada hora, para todos los grupos de ${esc(c)}. La sala de cada grupo ya está.</p>
+    ${PY_ESP_TIPOS.map(([t, T]) => { const es = E.filter(e => (e.tipo === 'atelier' ? 'atelier' : 'patio') === t); return es.length ? `<div class="tiny" style="font-weight:700;margin-top:8px">${esc(T)}</div><div class="hor-esp-l">${es.map(e => `<span class="chip static">${esc(String(e.nombre).trim())} <a class="link" data-hor="esp-del" data-e="${esc(e.id)}" data-g="${esc(g)}" aria-label="Quitar ${esc(String(e.nombre).trim())}" style="margin-left:4px">×</a></span>`).join('')}</div>` : ''; }).join('') || '<p class="tiny">Todavía no hay espacios.</p>'}
+    <div class="hor-esp-add"><input class="inp" id="hor-esp-n" placeholder="Nombre, ej.: Atelier de luz" aria-label="Nombre del espacio nuevo" autocomplete="off"><select class="inp" id="hor-esp-t" aria-label="Tipo de espacio"><option value="atelier">Atelier</option><option value="patio">Patio u otro</option></select><button type="button" class="btn btn-ghost" data-hor="esp-add" data-g="${esc(g)}">Agregar</button></div>
+    ${enPy ? `<p class="tiny" style="margin-top:8px">Los lenguajes de cada espacio (para que cada idea vaya al espacio que le calza) se eligen en <a class="link" data-hor="ir-espacios" data-g="${esc(g)}">Proyectar la semana</a>.</p>` : ''}</details>`;
+}
+
+/* ---------- la pantalla ---------- */
+SCREENS.horario = () => {
+  const st = horEst(), gs = isDir() ? calGruposCentro(CENTRO) : [MI_GRUPO];
+  if (!gs.includes(st.g)) st.g = gs.includes(MI_GRUPO) ? MI_GRUPO : gs[0];
+  const g = st.g, c = centroDe(g), G = GRUPOS[g] || {};
+  let html = `<div class="eyebrow">${isDir() ? esc(c) : esc(G.nombre || '') + ' · ' + esc(c)}</div><h1 class="h1">Horario</h1>
+    <p class="lead">En qué lugar está ${isDir() ? 'cada grupo' : 'tu grupo'} a cada hora: su sala, un atelier, un patio. Es el mismo todas las semanas y lo pueden llenar la educadora o la directora.</p>`;
+  if (isDir() && gs.length > 1) html += `<div class="row noprint" role="tablist" aria-label="Grupo" style="gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px"><span class="small muted">Grupo:</span>${gs.map(k => `<span class="chip ${k === g ? 'on' : ''}" role="tab" aria-selected="${k === g}" data-hor="grupo" data-v="${esc(k)}">${esc((GRUPOS[k] || {}).nombre || k)}${GRUPOS[k] && GRUPOS[k].edades ? ` <small>${esc(GRUPOS[k].edades)}</small>` : ''}</span>`).join('')}</div>`;
+  html += horBloque(g, {ctx:'pantalla'});
+  html += horEspaciosHTML(g);
+  html += `<p class="tiny" style="margin-top:12px">En la maqueta cada computador guarda lo suyo: el horario le llega a la otra educadora en el archivo del grupo.</p>`;
+  return html;
+};
+/* Hoy: dónde están ahora y lo que sigue */
+function horHoyCard(){
+  const g = MI_GRUPO; if (!GRUPOS[g] || !horTiene(g)) return '';
+  const now = new Date(), dw = now.getDay(); if (dw < 1 || dw > 5) return '';
+  if (horSinDia(g, hoyISO())) return '';
+  const d = PY_DIAS[dw - 1][0], h = horGet(g), fs = horOrden(h).filter(horValida).map(f => ({f, L:horLugar(g, horDiaDe(h, d)[f.id])})).filter(x => x.L);
+  if (!fs.length) return '';
+  const m = now.getHours() * 60 + now.getMinutes(), cur = fs.find(x => horMin(x.f.desde) <= m && m < horMin(x.f.hasta)), sig = fs.find(x => horMin(x.f.desde) > m && x !== cur);
+  let txt;
+  if (cur) txt = `<b>Ahora: ${esc(cur.L.nombre)}</b>, hasta las ${esc(horH(cur.f.hasta))}.` + (sig ? ` Lo que sigue: ${esc(horH(sig.f.desde))}, ${esc(sig.L.nombre)}.` : ' Es lo último del día.');
+  else if (m < horMin(fs[0].f.desde)) txt = `Parten a las <b>${esc(horH(fs[0].f.desde))}</b> en <b>${esc(fs[0].L.nombre)}</b>.`;
+  else if (sig) txt = `<b>Lo que sigue: ${esc(horH(sig.f.desde))}, ${esc(sig.L.nombre)}</b>.`;
+  else txt = 'Ya terminó el horario de hoy.';
+  return `<div class="card click hor-hoy" data-go="horario"><div class="row between" style="gap:8px;align-items:baseline"><div class="eyebrow">Horario de hoy · ${esc(GRUPOS[g].nombre)}</div><span class="link small noprint">Ver la semana</span></div><p class="small" style="margin:4px 0 6px">${txt}</p><div class="hor-hoy-l">${fs.map(x => `<span class="hor-hoy-i${x === cur ? ' on' : ''}">${esc(horHc(x.f.desde) + '-' + horHc(x.f.hasta))} ${esc(x.L.nombre)}</span>`).join('')}</div></div>`;
+}
+
+/* ---------- eventos (data-hor, data-horsel, data-hort, data-horcp): en Horario y en Proyectar ---------- */
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-hor]'); if (!a || !['horario', 'proyectar'].includes(state.screen)) return;
+  const st = horEst(), act = a.dataset.hor, v = a.dataset.v, g = a.dataset.g;
+  if (act === 'imprimir') { window.print(); return; }
+  if (act === 'grupo') { if (GRUPOS[v]) { st.g = v; st.abierto = null; st.copiar = false; st.deshacer = null; } return keepScroll(); }
+  if (!g || !GRUPOS[g]) return;
+  if (act === 'deshacer') { if (st.deshacer && st.deshacer.g === g) { st.deshacer.fn(); st.deshacer = null; save(); keepScroll(); toast('Listo, volvió'); } return; }
+  if (act === 'esp-add') {
+    const n = document.getElementById('hor-esp-n'), tp = document.getElementById('hor-esp-t'), nom = nombreLimpio(n ? n.value : ''), cfg = pyCentroCfg(centroDe(g));
+    if (!nom) { toast('Escribe el nombre del espacio'); return; }
+    if (cfg.espacios.some(x => x && normTxt(x.nombre) === normTxt(nom))) { toast('Ese espacio ya está'); return; }
+    cfg.espacios.push({id:'e' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), tipo:tp && tp.value === 'atelier' ? 'atelier' : 'patio', nombre:nom, lengs:[]}); st.espAbierto = true; save(); keepScroll(); toast('Listo: ' + nom + ' ya sale en la lista'); return;
+  }
+  if (act === 'esp-del') {
+    const cfg = pyCentroCfg(centroDe(g)), i = cfg.espacios.findIndex(x => x && x.id === a.dataset.e); if (i < 0) return;
+    const x = cfg.espacios[i]; cfg.espacios.splice(i, 1); st.espAbierto = true;
+    st.deshacer = {g, pantalla:state.screen, msg:'Quitaste ' + String(x.nombre || 'el espacio').trim() + ' de los espacios. Donde estaba en el horario, esa hora queda sin lugar.', fn:() => { cfg.espacios.splice(Math.min(i, cfg.espacios.length), 0, x); }};
+    save(); return keepScroll();
+  }
+  if (act === 'ir-espacios') { const r = pyRaiz(); if (r.grupos.some(x => x.id === g)) r.cur = g; const ps = pyEstado(); ps.tab = 'semana'; ps.centroAbierto = true; ps.deshacer = null; go('proyectar'); return; }
+  if (act === 'abrir') { st.abierto = g; st.copiar = false; keepScroll(); const ed = document.getElementById('hor-ed-' + g); if (ed) ed.scrollIntoView({block:'nearest'}); return; }
+  if (act === 'cerrar') { st.abierto = null; st.horas = false; st.copiar = false; st.deshacer = null; return keepScroll(); }
+  const h = horGet(g), foto = msg => { const antes = JSON.stringify(h); st.deshacer = {g, pantalla:state.screen, msg, fn:() => { horDb()[g] = JSON.parse(antes); }}; };
+  st.abierto = g;
+  if (act === 'dia') { if (PY_DIAS.some(([k]) => k === v)) st.dia = v; st.copiar = false; return keepScroll(); }
+  if (act === 'horas') { st.horas = !st.horas; return keepScroll(); }
+  if (act === 'copiar') { st.copiar = !st.copiar; st.copiarA = PY_DIAS.map(([k]) => k).filter(k => k !== st.dia); return keepScroll(); }
+  if (act === 'copiar-ok') {
+    const ds = st.copiarA.filter(k => k !== st.dia && PY_DIAS.some(([x]) => x === k)), nom = k => horDiaNom(k).toLowerCase();
+    if (!ds.length) { toast('Elige a qué días copiarlo'); return; }
+    foto('Copiaste el ' + nom(st.dia) + ' al ' + joinY(ds.map(nom)) + '.');
+    ds.forEach(k => { h.dias[k] = Object.assign({}, horDiaDe(h, st.dia)); });
+    horMarcar(h); st.copiar = false; save(); keepScroll(); toast('Listo: el ' + nom(st.dia) + ' quedó también en ' + pl(ds.length, 'otro día', 'otros días')); return;
+  }
+  if (act === 'mas-franja') {
+    const fs = horOrden(h).filter(horValida), ini = Math.min(fs.length ? horMin(fs[fs.length - 1].hasta) : 8 * 60, 23 * 60), f = {id:'f' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), desde:horT(ini), hasta:horT(Math.min(ini + 30, 23 * 60 + 59))};
+    h.franjas.push(f); horMarcar(h); st.horas = true; save(); keepScroll();
+    const i = document.querySelector('[data-hort="' + f.id + '|desde"]'); if (i) i.focus({preventScroll:true}); return;
+  }
+  if (act === 'quitar') {
+    const f = h.franjas.find(x => x.id === a.dataset.f); if (!f) return;
+    foto('Quitaste la franja de ' + horRango(f) + (PY_DIAS.some(([k]) => horDiaDe(h, k)[f.id]) ? ', con sus lugares.' : '.'));
+    h.franjas = h.franjas.filter(x => x !== f); PY_DIAS.forEach(([k]) => { if (h.dias[k]) delete h.dias[k][f.id]; });
+    horMarcar(h); save(); return keepScroll();
+  }
+});
+/* abrir y cerrar «Los espacios de …» se recuerda al redibujar */
+document.addEventListener('toggle', e => { const t = e.target; if (t && t.classList && t.classList.contains('hor-espd')) horEst().espAbierto = t.open; }, true);
+document.addEventListener('change', e => {
+  const t = e.target; if (!t || !t.dataset || !['horario', 'proyectar'].includes(state.screen)) return;
+  if (t.dataset.horsel) {
+    const g = t.dataset.g; if (!GRUPOS[g]) return;
+    const st = horEst(), h = horGet(g), fid = t.dataset.horsel; if (!h.franjas.some(f => f.id === fid)) return;
+    const dia = h.dias[st.dia] || (h.dias[st.dia] = {});
+    if (t.value) dia[fid] = t.value; else delete dia[fid];
+    horMarcar(h); st.abierto = g; st.deshacer = null; save(); return keepScroll();
+  }
+  /* las horas se guardan sin redibujar (así se puede seguir escribiendo); se ordenan al tocar cualquier otra cosa */
+  if (t.dataset.hort) {
+    const g = t.dataset.g, [fid, k] = t.dataset.hort.split('|'), h = GRUPOS[g] ? horGet(g) : null, f = h && h.franjas.find(x => x.id === fid);
+    if (!f || !['desde', 'hasta'].includes(k) || isNaN(horMin(t.value))) return;
+    f[k] = t.value; horMarcar(h); save(); return;
+  }
+  if (t.dataset.horcp) { const st = horEst(), k = t.dataset.horcp; st.copiarA = st.copiarA.filter(x => x !== k); if (t.checked) st.copiarA.push(k); }
 });
 render();
 </script>
