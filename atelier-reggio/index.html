@@ -3524,9 +3524,13 @@ const PY_ESP_BS = [
   ['patio', 'Terraza', ['Luz/Sombra/Espacio', 'Gráfica/Dibujo/Plástica/Visual', 'Naturaleza']],
   ['patio', 'Huerto', ['Naturaleza']],
   ['patio', 'Puente', ['Cuerpo/Movimiento/Gestual']],
-  ['patio', 'Granjita', ['Naturaleza']]
+  ['patio', 'Granjita', ['Naturaleza']],
+  ['patio', 'Baño', []]
 ].map(([tipo, nombre, lengs]) => ({id:slug(nombre), tipo, nombre, lengs}));
 const PY_ESP_TIPOS = [['atelier', 'Ateliers'], ['patio', 'Patios y otros espacios']];
+/* 22/12 (Dani): espacios que se suman después a los computadores que ya tenían su lista. Se agregan una sola vez:
+   si alguien lo quita, no vuelve; si ya tenía uno con ese nombre, no se repite */
+const PY_ESP_NUEVOS = ['bano'];
 const pyCentroDe = gid => (GRUPOS[gid] || {}).centro || 'Bianca Stella';
 function pyCentroCfg(c){
   const r = pyRaiz(); c = c || pyCentroDe(r.cur);
@@ -3535,6 +3539,15 @@ function pyCentroCfg(c){
   if (!x || typeof x !== 'object') x = r.centros[c] = {espacios:c === 'Bianca Stella' ? JSON.parse(JSON.stringify(PY_ESP_BS)) : [], exps:2};
   if (!Array.isArray(x.espacios)) x.espacios = [];
   x.espacios.forEach((e, i) => { if (e && !e.id) e.id = 'e' + i + '-' + slug(e.nombre || ''); if (e && !Array.isArray(e.lengs)) e.lengs = []; });
+  if (c === 'Bianca Stella') {
+    if (!Array.isArray(x.espNuevos)) x.espNuevos = [];
+    PY_ESP_NUEVOS.forEach(id => {
+      if (x.espNuevos.includes(id)) return;
+      x.espNuevos.push(id);
+      const n = PY_ESP_BS.find(e => e.id === id);
+      if (n && !x.espacios.some(e => e && (e.id === id || normTxt(e.nombre) === normTxt(n.nombre)))) x.espacios.push(JSON.parse(JSON.stringify(n)));
+    });
+  }
   if (![2, 3, 4].includes(x.exps)) x.exps = 2;
   return x;
 }
