@@ -4438,7 +4438,7 @@ function pyPrepItems(g, l, s){
   const ed = s.prepEdit && typeof s.prepEdit === 'object' ? s.prepEdit : {}, fu = s.prepFuera && typeof s.prepFuera === 'object' ? s.prepFuera : {}, hechas = s.tareasHechas || [], out = [];
   horLugaresSem(g, l).forEach(x => {
     const m = pyMontaje(g, l, x.id); if (m.de || !conTexto(m.t)) return;
-    const lineas = txt => txt.split('\n').map(t => t.trim().replace(/^(?:[-–—•*·]+|\d+[.)])\s*/, '').trim()).filter(t => t && !/:$/.test(t));
+    const lineas = txt => txt.split('\n').map(t => t.trim().replace(/^(?:[-–—•*·]+|\d+\s*[.)\-–—])\s*/, '').trim()).filter(t => t && !/:$/.test(t));
     const antes = lineas(pyMontaje(g, pyMas(l, -7), x.id).t).map(normTxt);
     const vistas = new Set();
     lineas(m.t).forEach(t => {
