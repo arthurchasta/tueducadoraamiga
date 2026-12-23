@@ -1841,11 +1841,10 @@ const COMO = [
     {k:'ritmo', l:'Ritmo', c:'Ritmo', o:['Calmado', 'Rápido']}]},
   {s:'Su atención', qs:[{k:'atencion', o:['Se queda en lo suyo mucho rato', 'Cambia cuando ve otro material', 'Cambia cuando un compañero usa algo', 'Cambia de acción']}]},
   {s:'Con los demás', qs:[
-    {k:'juega', l:'¿Cómo juega?', c:'Cómo juega', o:['Juega solo', 'Al lado de otros', 'Con otros', 'Liderando', 'Aportando ideas', 'Esperando instrucciones de los demás']},
+    {k:'juega', l:'¿Cómo juega?', c:'Cómo juega', o:['Juega solo', 'Al lado de otros', 'Con otros', 'Liderando', 'Aportando ideas', 'Esperando instrucciones de los demás', 'Imitando a otros']},
     /* Dani 23/12: no se trata de que preste lo que está usando; el material es de todos: no se acapara y, cuando termina, queda para los demás.
        «Se acaparan de todo, entonces hay que hablarles de compartir con los amigos» */
     {k:'suelta', l:'¿Cómo se relaciona con el material de todos?', ay:'Mientras usa algo no tiene por qué prestarlo. Pero el material es de todos: no se acapara y, cuando termina, queda para los demás.', c:'Con el material de todos', o:['Toma lo que va a usar', 'Acapara todo el material', 'Necesita que le conversemos de compartir con los amigos', 'Cuando termina, lo deja disponible para los demás', 'Cuando termina, se lo pasa a quien lo estaba esperando', 'Cuando termina, le cuesta soltarlo']},
-    {k:'imita', l:'¿Imita a otros o propone ideas?', o:['Imita a otros', 'Propone ideas a otros']},
     /* Dani 23/12: el cómo, sobre todo cuando juega con otros o imita a otros (sin nombrar a quién) */
     {k:'adulto', l:'Busca al adulto', c:'Busca al adulto', o:['Para mostrar', 'Para pedir ayuda', 'Para confirmar'], txts:[{k:'demasDesc', l:'Descríbelo: ¿cómo lo hace con los demás?', ph:'Ej.: cuando juega con otros, propone a qué jugar; imita un gesto y después lo cambia'}]}]},
   {s:'Sus emociones', qs:[
@@ -1861,7 +1860,8 @@ const COMO_QS = COMO.flatMap(x => x.qs);
 const COMO_TXTS = COMO_QS.flatMap(q => q.txts || []);
 /* respuestas antiguas que ya no se preguntan así: se siguen mostrando ("uso" no, porque se sacó) */
 /* «Cómo comprende una invitación» se sacó el 23/12 (Dani: muy parecida a otra de más arriba); lo ya marcado se sigue viendo */
-const COMO_VIEJAS = [{k:'texturas', c:'Con texturas como barro o pintura'}, {k:'nuevo', c:'Ante algo nuevo o un error'}, {k:'invita', c:'Invitación a'}, {k:'comprende', c:'Comprende una invitación'}, {k:'comparte', c:'Compartir (pregunta anterior)'}];
+const COMO_VIEJAS = [{k:'texturas', c:'Con texturas como barro o pintura'}, {k:'nuevo', c:'Ante algo nuevo o un error'}, {k:'invita', c:'Invitación a'}, {k:'comprende', c:'Comprende una invitación'}, {k:'comparte', c:'Compartir (pregunta anterior)'}, {k:'imita', c:'Imita o propone (pregunta anterior)'}];
+/* Dani 23/12: «Imita a otros» pasó a «¿Cómo juega?» y «Propone ideas» se repetía con «Aportando ideas»: hay que cuidar el tiempo de las educadoras */
 const INVITA_O = ['Explorar', 'Jugar', 'Pintar', 'Crear', 'Construir', 'Escribir'];
 /* una respuesta antigua de una sola opción se lee como un arreglo de una */
 const comoArr = v => Array.isArray(v) ? v.filter(x => typeof x === 'string' && x) : (typeof v === 'string' && v ? [v] : []);
@@ -2219,7 +2219,7 @@ function esNina(n){ if (n.genero) return n.genero === 'f'; return /a$/.test(sinT
 const fm = (n, f, m) => esNina(n) ? f : m;
 function diasDesde(iso){ const a = new Date(hoyISO() + 'T12:00:00'), b = new Date(iso + 'T12:00:00'); return Math.round((a - b) / 864e5); }
 /* qué sección de "Cómo es" tiene alguna respuesta (las 9 del borrador) */
-const SECC_DE = Object.fromEntries(COMO.flatMap((sec, i) => sec.qs.map(q => [q.k, i])).concat([['uso', 1], ['texturas', 1], ['nuevo', 7], ['invita', 6], ['comprende', 6], ['comparte', 4]]));
+const SECC_DE = Object.fromEntries(COMO.flatMap((sec, i) => sec.qs.map(q => [q.k, i])).concat([['uso', 1], ['texturas', 1], ['nuevo', 7], ['invita', 6], ['comprende', 6], ['comparte', 4], ['imita', 4]]));
 function seccionesRespondidas(n){
   const st = new Set();
   comoDeNino(n).forEach(r => { const c = r.como && r.como[n.id]; if (!c) return; Object.keys(c).forEach(k => { if (!(k in SECC_DE)) return; const v = c[k]; const ok = k === 'tex' ? texFilas(v).length : k === 'ante' ? !!anteTxt(v) : comoArr(v).length; if (ok) st.add(SECC_DE[k]); }); });
@@ -2295,10 +2295,13 @@ function temaResp(k, c, tipo){
     if (has('adulto', 'Para pedir ayuda')) B.push('Busca al adulto para pedir ayuda');
     if (has('cuida', 'Con ayuda')) B.push('Cuida el espacio: con ayuda');
     if (has('termina', 'Cuando se le avisa')) B.push('Termina cuando se le avisa');
+    if (has('juega', 'Esperando instrucciones de los demás')) B.push('Juega esperando instrucciones de los demás');
   } else if (k === 'conf') {
     if (has('entra', 'Entra directo')) A.push('Entra directo');
     if (has('repite', 'Prueba muchas cosas distintas')) A.push('Prueba muchas cosas distintas');
     if (has('imita', 'Propone ideas a otros')) A.push('Propone ideas a otros');
+    if (has('juega', 'Aportando ideas')) A.push('Aporta ideas al jugar');
+    if (has('juega', 'Liderando')) A.push('Lidera el juego');
     if (has('termina', 'Quiere mostrar lo que hizo')) A.push('Quiere mostrar lo que hizo');
     tex.forEach(f => comoArr(f.o).forEach(o => { if (o === 'La busca') A.push(texTxt({cual:f.cual, o:[o]})); if (o === 'Con cautela' || o === 'La evita') B.push(texTxt({cual:f.cual, o:[o]})); }));
     texV.forEach(o => { if (o === 'Las busca') A.push('Texturas: las busca'); if (o === 'Con cautela' || o === 'Las evita') B.push('Texturas: ' + minus(o)); });
