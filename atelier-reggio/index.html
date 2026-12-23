@@ -5656,7 +5656,7 @@ const HOR_PAL = {
   blanco:['#FFFFFF', '#C9C1B1', '#2B2B2B'],         // Baño
   fucsia:['#F3AAD6', '#D671AF', '#5E1446'],         // Atelier del cuerpo (Dani: «así estaba antes», rosado)
   rosado:['#FBDBEC', '#EBACCD', '#76274F'],         // Atelier de arte: el rosa pastel (Dani), más suave que el Atelier del cuerpo
-  lima:['#DCEB97', '#B2CB52', '#3C4706'],           // Gran atelier (propuesta mía): verde lima, distinto de los otros verdes y del amarillo
+  turquesa:['#9EDDE0', '#5BBCC2', '#0E4A4F'],       // Gran atelier (Dani eligió turquesa)
   cafe:['#DDBE89', '#BE9852', '#4E340B'],
   verdeOscuro:['#4E7A5B', '#3B6347', '#FFFFFF']
 };
@@ -5670,7 +5670,7 @@ function horPal(g, L){
   if (h('cuerpo', 'movimiento', 'mov')) return 'fucsia';
   if (h('gusto')) return 'verdeAgua';
   if (h('terraza')) return 'terracota';
-  if (h('gran') && h('atelier')) return 'lima';
+  if (h('gran') && h('atelier')) return 'turquesa';
   if (h('bano', 'banos')) return 'blanco';
   if (h('arte')) return 'rosado';
   if (h('huerto')) return 'verde';
