@@ -1226,7 +1226,7 @@ function comoMini(r){
     const c = r.como[id] || {}, n = nino(id); if (!n) return '';
     const marc = COMO_QS.map(q => { const v = c[q.k]; if (q.tipo === 'texturas') return texFilas(v).map(texTxt).join(' · '); if (q.tipo === 'pasos') return anteTxt(v); const arr = comoArr(v); return arr.length ? comoTxt(q, arr) : ''; })
       .concat(COMO_VIEJAS.map(v => { const arr = comoArr(c[v.k]); return arr.length ? v.c + ': ' + joinY(arr.map(minus)) : ''; })).filter(Boolean);
-    const extra = [c.nota ? 'Cómo lo noté: ' + c.nota : '', c.calma ? 'Le ayudó a volver a la calma: ' + c.calma : '', c.demora ? 'Se demoró en volver a estar bien: ' + c.demora : ''].filter(Boolean);
+    const extra = [c.nota ? 'Cómo lo noté: ' + c.nota : '', c.frustraDesc ? 'Cuando se frustra: ' + c.frustraDesc : '', c.calma ? 'Le ayudó a volver a la calma: ' + c.calma : '', c.demora ? 'Se demoró en volver a estar bien: ' + c.demora : ''].filter(Boolean);
     if (!marc.length && !extra.length) return '';
     return `<div class="como-mini"><b>Cómo es ${esc(n.nombre)}:</b> ${esc(marc.join(' · '))}${extra.map(t => `<div>${esc(t)}</div>`).join('')}</div>`;
   }).join('');
@@ -1443,7 +1443,7 @@ function textosDe(id, fn){
     if (r.lengDet) Object.keys(r.lengDet).forEach(k => { if (typeof r.lengDet[k] === 'string') r.lengDet[k] = fn(r.lengDet[k]); });
     [r.acciones, r.citas].forEach(arr => (Array.isArray(arr) ? arr : []).forEach(x => { if (x && typeof x.texto === 'string') x.texto = fn(x.texto); }));
     if (r.ofreci && typeof r.ofreci.txt === 'string') r.ofreci.txt = fn(r.ofreci.txt);
-    if (r.como) Object.values(r.como).forEach(c => { if (!c) return; ['nota', 'calma', 'demora'].forEach(k => { if (typeof c[k] === 'string') c[k] = fn(c[k]); }); if (Array.isArray(c.tex)) c.tex.forEach(f => { if (f && typeof f.cual === 'string') f.cual = fn(f.cual); }); });
+    if (r.como) Object.values(r.como).forEach(c => { if (!c) return; ['nota', 'frustraDesc', 'calma', 'demora'].forEach(k => { if (typeof c[k] === 'string') c[k] = fn(c[k]); }); if (Array.isArray(c.tex)) c.tex.forEach(f => { if (f && typeof f.cual === 'string') f.cual = fn(f.cual); }); });
   });
   db.comunicaciones.filter(c => c.nino === id).forEach(c => {
     Object.keys(c.campos || {}).forEach(k => { if (typeof c.campos[k] === 'string') c.campos[k] = fn(c.campos[k]); });
@@ -1847,10 +1847,12 @@ const COMO = [
     {k:'adulto', l:'Busca al adulto', c:'Busca al adulto', o:['Para mostrar', 'Para pedir ayuda', 'Para confirmar']}]},
   {s:'Sus emociones', qs:[
     {k:'emocion', l:'¿Estaba emocionada o emocionado con la experiencia?', c:'Emocionada o emocionado', o:['Sí', 'Tranquila o tranquilo', 'No mucho'], txts:[{k:'nota', l:'¿Cómo lo notaste?', ph:'Ej.: se reía y llamaba a sus compañeros para mostrarles'}]},
-    {k:'frustra', l:'Cuando se frustra', c:'Cuando se frustra', o:['Se enoja', 'Se pone triste', 'Se asusta', 'Insiste', 'Pide ayuda', 'Se retira'], txts:[{k:'calma', l:'¿Qué le ayudó a volver a la calma?', ph:'Ej.: que me sentara a su lado sin apurarla'}, {k:'demora', l:'¿Cuánto se demoró en volver a estar bien?', ph:'Ej.: unos diez minutos', corto:true}]}]},
-  {s:'Cómo lo comunica', qs:[{k:'comunica', c:'Lo comunica', o:['Con palabras', 'Con gestos', 'Con el cuerpo', 'Con sonidos', 'Hace preguntas']}]},
+    {k:'frustra', l:'Cuando se frustra', c:'Cuando se frustra', o:['Se enoja', 'Se pone triste', 'Se asusta', 'Insiste', 'Pide ayuda', 'Se retira']},
+    /* Dani 23/12: falta el cómo, cómo lo comunica */
+    {k:'frustraCom', l:'¿Cómo comunica su frustración?', c:'Su frustración la comunica', o:['Con palabras', 'Con gestos', 'Con el cuerpo', 'Con sonidos', 'Con llanto'], txts:[{k:'frustraDesc', l:'Descríbelo', ph:'Ej.: aprieta los puños, dice «no» y se va a un rincón'}, {k:'calma', l:'¿Qué le ayudó a volver a la calma?', ph:'Ej.: que me sentara a su lado sin apurarla'}, {k:'demora', l:'¿Cuánto se demoró en volver a estar bien?', ph:'Ej.: unos diez minutos', corto:true}]}]},
+  {s:'Cómo se comunica (en general)', qs:[{k:'comunica', c:'Lo comunica', o:['Con palabras', 'Con gestos', 'Con el cuerpo', 'Con sonidos', 'Hace preguntas']}]},
   {s:'Ante algo nuevo o un error', qs:[{k:'ante', tipo:'pasos', o:['Observa', 'Se frustra', 'Lo vuelve a intentar', 'Prueba otra manera', 'Pide ayuda', 'Lo deja']}]},
-  {s:'Cómo termina', qs:[{k:'termina', c:'Termina', o:['Termina solo', 'Cuando se le avisa', 'Le cuesta terminar', 'Quiere mostrar lo que hizo', 'Ordena lo que usó', 'Quiere seguir después', 'Le pone nombre a lo que hizo', 'Se lo regala a alguien', 'Se va de a poco a otro espacio']}]}
+  {s:'¿Cómo termina las experiencias?', qs:[{k:'termina', c:'Termina', o:['Termina solo', 'Cuando se le avisa', 'Le cuesta terminar', 'Quiere mostrar lo que hizo', 'Ordena lo que usó', 'Quiere seguir después', 'Le pone nombre a lo que hizo', 'Se lo regala a alguien', 'Se va de a poco a otro espacio']}]}
 ];
 const COMO_QS = COMO.flatMap(x => x.qs);
 const COMO_TXTS = COMO_QS.flatMap(q => q.txts || []);
@@ -2334,7 +2336,7 @@ function asiSeMuestra(n){
   const comp = tipos.length ? tipos.map(t => linea(t ? 'Invitación a ' + minus(t) : 'Invitación (sin tipo)', 'Entiende a la primera', 'Necesita que se lo muestres o repitas', 'comp', t)).join('')
     : '';
   /* frustración y calma */
-  const fr = rs.filter(r => { const c = r.como[n.id]; return comoArr(c.frustra).length || (c.ante && (c.ante.primero === 'Se frustra' || c.ante.despues === 'Se frustra')); });
+  const fr = rs.filter(r => { const c = r.como[n.id]; return comoArr(c.frustra).length || comoArr(c.frustraCom).length || String(c.frustraDesc || '').trim() || (c.ante && (c.ante.primero === 'Se frustra' || c.ante.despues === 'Se frustra')); });
   const reac = {}; fr.forEach(r => comoArr(r.como[n.id].frustra).forEach(o => reac[o] = (reac[o] || 0) + 1));
   const top = Object.entries(reac).sort((x, y) => y[1] - x[1]).slice(0, 3);
   const calma = rs.filter(r => String(r.como[n.id].calma || '').trim()).slice(0, 2), dem = rs.find(r => String(r.como[n.id].demora || '').trim());
@@ -2342,7 +2344,7 @@ function asiSeMuestra(n){
       ${top.length ? `<span class="small asi-dato2">Lo que más hace: ${esc(top.map(([o, c]) => minus(o) + ' (' + c + ')').join(', '))}</span>` : ''}` : falta}</summary>
     ${calma.length ? `<div class="tiny" style="font-weight:700;margin-top:6px">Lo que le ayudó a volver a la calma</div>${calma.map(r => `<p class="small" style="margin-top:3px">${esc(r.como[n.id].calma)} <span class="tiny">· ${esc(r.fecha)}</span></p>`).join('')}` : ''}
     ${dem ? `<p class="small" style="margin-top:6px">Cuánto se demoró en volver a estar bien: ${esc(dem.como[n.id].demora)} <span class="tiny">· ${esc(dem.fecha)}</span></p>` : ''}
-    ${lista(fr.map(r => ({r, t:[comoArr(r.como[n.id].frustra).map(minus).join(', '), anteTxt(r.como[n.id].ante)].filter(Boolean).join(' · ')})))}</details>`;
+    ${lista(fr.map(r => ({r, t:[comoArr(r.como[n.id].frustra).map(minus).join(', '), comoArr(r.como[n.id].frustraCom).length ? 'lo comunica ' + joinY(comoArr(r.como[n.id].frustraCom).map(minus)) : '', String(r.como[n.id].frustraDesc || '').trim(), anteTxt(r.como[n.id].ante)].filter(Boolean).join(' · ')})))}</details>`;
   /* con los demás: reparto */
   const JUEGA = ['Juega solo', 'Al lado de otros', 'Con otros'], cj = Object.fromEntries(JUEGA.map(o => [o, 0]));
   const rj = rs.filter(r => comoArr(r.como[n.id].juega).length); rj.forEach(r => comoArr(r.como[n.id].juega).forEach(o => { if (o in cj) cj[o]++; }));
@@ -3191,7 +3193,7 @@ function comoPlano(c){
   c = c || {};
   const marc = COMO_QS.map(q => { const v = c[q.k]; if (q.tipo === 'texturas') return texFilas(v).map(texTxt).join(' · '); if (q.tipo === 'pasos') return anteTxt(v); const arr = comoArr(v); return arr.length ? comoTxt(q, arr) : ''; })
     .concat(COMO_VIEJAS.map(v => { const arr = comoArr(c[v.k]); return arr.length ? v.c + ': ' + joinY(arr.map(minus)) : ''; }));
-  return marc.concat([c.nota ? 'Cómo lo noté: ' + c.nota : '', c.calma ? 'Le ayudó a volver a la calma: ' + c.calma : '', c.demora ? 'Se demoró en volver a estar bien: ' + c.demora : '']).filter(Boolean).join(' · ');
+  return marc.concat([c.nota ? 'Cómo lo noté: ' + c.nota : '', c.frustraDesc ? 'Cuando se frustra: ' + c.frustraDesc : '', c.calma ? 'Le ayudó a volver a la calma: ' + c.calma : '', c.demora ? 'Se demoró en volver a estar bien: ' + c.demora : '']).filter(Boolean).join(' · ');
 }
 function regPersonalidad(){
   const s = state.nuevo, ns = ordenar(db.ninos.filter(x => gruposVisibles().includes(x.grupo)));
