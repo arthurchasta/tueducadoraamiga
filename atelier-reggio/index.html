@@ -905,6 +905,7 @@ hr.soft{border:none;border-top:1px solid var(--border);margin:14px 0}
 .hoja .hoja-lug td{height:30px}
 @media print{body.print-agenda .hoja-page.hoja-lug{display:flex;flex-direction:column;min-height:190mm}body.print-agenda .hoja-lug>.hoja-notas.corta{flex:1 0 auto;min-height:48px;break-inside:avoid}}
 @media(max-width:600px){.hor-fila.con-p,.hor-fila.horas.con-p{grid-template-columns:1fr}.hor-fila.horas.con-p .hor-quitar{justify-self:start}.hor-cab{display:none}}
+.py-prep-lista{list-style:none;margin:6px 0 10px;padding:0;display:grid;gap:6px}.py-prep-lista .inp{flex:1;min-width:0}.py-prep-lista textarea.inp{field-sizing:content;min-height:0;resize:none;padding-top:9px;padding-bottom:9px}
 </style>
 </head>
 <body>
@@ -4203,6 +4204,7 @@ function pyTabSemana(){
   /* 3. cada hora: dónde y qué pregunta (Parte 4, Dani 21/12). Las horas son fijas; los lugares y los proyectos son de esta semana.
      Con lugares en alguna semana (modoHor), la semana se arma con el horario: el calendario queda al final */
   const E = pyEspacios(), cfg = pyCentroCfg(), centro = pyCentroDe(pyGid()), gH = pyGid(), modoHor = horUsa(gH), nEsp = nh();
+  let nLug = 0;
   html += `<h2 class="py-h"><span class="n">${nEsp}</span>Cada hora: dónde y qué pregunta</h2><p class="py-sub">Las horas de ${esc(pyGrupoNombre())} son las mismas todas las semanas. Los lugares no: cada semana el equipo los elige según lo que vio la semana anterior. Para cada hora, el lugar (también el de las rutinas) y, si va, ${horOPil(pyGid(), 'el proyecto que se trabaja ahí (con su pregunta de esta semana) o uno de los pilares del año', 'el proyecto que se trabaja ahí, con su pregunta de esta semana')}. Lo pueden llenar la educadora o la directora.</p>`;
   html += horDeshacerHTML(gH) + horPartirHTML(gH, l, true) + horEditorHTML(gH, {l, ctx:'py'});
   html += `<details class="card py-centro noprint" ${st.centroAbierto ? 'open' : ''}><summary>Los espacios de ${esc(centro)} (${E.length}): los pone la dirección una vez, para todos los grupos</summary>
@@ -4244,7 +4246,7 @@ function pyTabSemana(){
   } else {
   /* 4. con horario: mi aula/atelier con intención = una tarjeta por lugar, para toda la semana (Dani 21/12): su sala y cada espacio que usan */
   const lugs = horLugaresSem(gH, l);
-  html += `<h2 class="py-h"><span class="n">${nh()}</span>Mi aula/atelier con intención</h2><p class="py-sub">Una tarjeta por lugar, para toda la semana: primero su sala y después cada atelier o patio que usan en el horario (paso ${nEsp}). En cada una, lo que se trabaja ahí y el material extra que van a poner esta semana.</p>
+  html += `<h2 class="py-h"><span class="n">${nLug = nh()}</span>Mi aula/atelier con intención</h2><p class="py-sub">Una tarjeta por lugar, para toda la semana: primero su sala y después cada atelier o patio que usan en el horario (paso ${nEsp}). En cada una, lo que se trabaja ahí y el material extra que van a poner esta semana.</p>
     <div class="note yellow small" style="margin-bottom:10px">¿Estoy intencionando mucho que vaya a este resultado? Menos es más: pocos materiales bien elegidos. El espacio es el que pregunta.</div>`;
   const cand = pyCandado(l), lineas = cand ? [] : pyReuLineas(l), Rp = y.reuniones[pyMas(l, -7)] || {};
   if (cand) html += `<div class="note yellow small py-candado" style="margin-bottom:10px">Para cambiar el montaje, primero escriban la Reunión semanal de la semana ${esc(horRangoSem(cand))}. <a class="link" data-pya="reunion-de" data-v="${cand}">Abrir esa Reunión semanal</a></div>`;
@@ -4257,9 +4259,10 @@ function pyTabSemana(){
   }
 
   /* 6. lo que hay que preparar -> Tareas */
-  html += `<h2 class="py-h"><span class="n">${nh()}</span>Lo que hay que preparar</h2><p class="py-sub">Una cosa por línea (conseguir materiales, armar un rincón). Pasan a Tareas con fecha del viernes anterior.</p>
-    ${pyCampo(['semanas', l, 'preparar'], s.preparar || '', {id:'py-prep', area:true, rows:3, ph:'Ej.: conseguir celofanes de colores\nArmar el rincón de la luz', aria:'Lo que hay que preparar'})}
-    <div class="row noprint" style="margin-top:8px;gap:10px;flex-wrap:wrap"><button class="btn btn-ghost" data-pya="tareas">Pasar a Tareas</button>${s.tareasHechas.length ? `<span class="tiny">Ya pasaste ${pl(s.tareasHechas.length, 'tarea', 'tareas')} de esta semana.</span>` : ''}</div>`;
+  html += `<h2 class="py-h"><span class="n">${nh()}</span>Lo que hay que preparar</h2><p class="py-sub">${modoHor ? `Sale solo de lo que escribieron en el paso ${nLug} («Material extra que vamos a poner esta semana», en cada lugar): lo nuevo de esta semana, no lo que ya estaba puesto. Pueden cambiar el texto, quitar lo que no haga falta y agregar más abajo. ` : 'Una cosa por línea (conseguir materiales, armar un rincón). '}Pasan a Tareas con fecha del viernes anterior.</p>
+    ${modoHor ? `<div id="py-prep-items" data-paso="${nLug}">${pyPrepListaHTML(gH, l, s, nLug)}</div><label class="py-fl" for="py-prep">Algo más que preparar</label>` : ''}
+    ${pyCampo(['semanas', l, 'preparar'], s.preparar || '', {id:'py-prep', area:true, rows:3, ph:'Ej.: conseguir celofanes de colores\nArmar el rincón de la luz', aria:modoHor ? 'Algo más que preparar' : 'Lo que hay que preparar'})}
+    <div class="row noprint" style="margin-top:8px;gap:10px;flex-wrap:wrap"><button class="btn btn-ghost" data-pya="tareas">Pasar a Tareas</button>${s.tareasHechas.filter(t => !String(t).startsWith('k:')).length ? `<span class="tiny">Ya pasaste ${pl(s.tareasHechas.filter(t => !String(t).startsWith('k:')).length, 'tarea', 'tareas')} de esta semana.</span>` : ''}</div>`;
 
   /* 7. con horario (Dani 21/12): al final, el calendario de la semana ya lleno, con el lugar y el proyecto de cada hora. Sin horario: la hoja para la sala, como antes */
   html += (modoHor ? `<h2 class="py-h"><span class="n">${nh()}</span>Mi semana ${esc(horRangoSem(l))} se ve así</h2><p class="py-sub">El horario de ${esc(pyGrupoNombre())} ya lleno: el lugar de cada hora y el ${horOPil(pyGid(), 'proyecto o pilar', 'proyecto')} que se trabaja ahí. Para pegarlo en la sala y que todo el equipo sepa qué pregunta se investiga en cada lugar.</p>`
@@ -4394,6 +4397,29 @@ function pyAgregarPregunta(pid){
   if (p.preguntas.length >= 10) { toast('Ya tiene 10 preguntas'); return; }
   p.preguntas.push(v); st.q[pid] = ''; save(); keepScroll(); toast('Pregunta agregada');
 }
+/* Dani 23/12: lo del paso 4 (el material extra de cada lugar) se va solo a «Lo que hay que preparar»: una cosa por línea,
+   solo lo nuevo de esta semana (lo que ya estaba puesto la semana anterior no se vuelve a preparar). Se puede cambiar el texto
+   (prepEdit) y quitar (prepFuera); lo que pasa a Tareas queda marcado por su clave («k:» en tareasHechas) */
+function pyPrepItems(g, l, s){
+  const ed = s.prepEdit && typeof s.prepEdit === 'object' ? s.prepEdit : {}, fu = s.prepFuera && typeof s.prepFuera === 'object' ? s.prepFuera : {}, hechas = s.tareasHechas || [], out = [];
+  horLugaresSem(g, l).forEach(x => {
+    const m = pyMontaje(g, l, x.id); if (m.de || !conTexto(m.t)) return;
+    const antes = pyMontaje(g, pyMas(l, -7), x.id).t.split('\n').map(normTxt).filter(Boolean);
+    const vistas = new Set();
+    m.t.split('\n').map(t => t.trim()).filter(Boolean).forEach(t => {
+      const n = normTxt(t); if (!n || antes.includes(n) || vistas.has(n)) return; vistas.add(n);
+      const key = x.id + '|' + n, def = cap(t) + ' (' + x.L.nombre + ')';
+      out.push({key, def, txt:typeof ed[key] === 'string' ? ed[key] : def, lugar:x.L.nombre, fuera:!!fu[key], hecha:hechas.includes('k:' + key)});
+    });
+  });
+  return out;
+}
+function pyPrepListaHTML(g, l, s, paso){
+  const it = pyPrepItems(g, l, s), ve = it.filter(z => !z.fuera), fuera = it.length - ve.length;
+  return (ve.length ? `<ul class="py-prep-lista">${ve.map(z => `<li><div class="row" style="gap:8px;align-items:center;flex-wrap:nowrap">${pyCampo(['semanas', l, 'prepEdit', z.key], z.txt, {area:true, aria:'Para preparar: ' + z.txt})}${z.hecha ? '<span class="tiny" style="white-space:nowrap">Ya en Tareas</span>' : ''}<a class="link small noprint" data-pya="prep-fuera" data-k="${esc(z.key)}" aria-label="Quitar ${esc(z.txt)}">Quitar</a></div></li>`).join('')}</ul>`
+      : `<p class="small muted" style="margin:4px 0 10px">Todavía no hay material nuevo en los lugares del paso ${paso}. Lo que escriban ahí aparece aquí.</p>`)
+    + (fuera ? `<p class="tiny noprint" style="margin:-2px 0 10px">Quitaste ${pl(fuera, 'cosa', 'cosas')}. <a class="link" data-pya="prep-vuelve">Volver a mostrarlas</a></p>` : '');
+}
 function pyTareas(lineas, fecha, hechas){
   const nuevas = String(lineas || '').split('\n').map(nombreLimpio).filter(Boolean).filter(t => !hechas.includes(normTxt(t)));
   nuevas.forEach(t => { db.tareas.unshift({id:'t' + Date.now() + '-' + Math.random().toString(36).slice(2, 6), txt:pyGrupoNombre() + ': ' + t, fecha, estado:'pendiente', quien:yo()}); hechas.push(normTxt(t)); });
@@ -4477,7 +4503,11 @@ document.addEventListener('click', e => {
   if (act === 'obs') { const x = s.agenda[a.dataset.k][+a.dataset.i]; if (!x) return; x.obs = !x.obs; save(); return keepScroll(); }
   if (act === 'ag-copiar') { const ps = y.semanas[pyMas(l, -7)]; if (!ps) return; s.agenda = JSON.parse(JSON.stringify(ps.agenda || {})); pySem(l); save(); keepScroll(); toast('Copiada: ajústala a esta semana'); return; }
   if (act === 'deshacer') { if (st.deshacer) { st.deshacer.fn(); st.deshacer = null; save(); keepScroll(); toast('Listo, volvió'); } return; }
-  if (act === 'tareas') { const el = document.getElementById('py-prep'); const n = pyTareas(el ? el.value : s.preparar, pyDM(pyMas(l, -3)), s.tareasHechas); save(); keepScroll(); toast(n ? pl(n, 'tarea agregada', 'tareas agregadas') + ' a Tareas' : 'No hay tareas nuevas que pasar'); return; }
+  if (act === 'prep-fuera') { pySet(['semanas', l, 'prepFuera', a.dataset.k], true); save(); return keepScroll(); }
+  if (act === 'prep-vuelve') { pySet(['semanas', l, 'prepFuera'], {}); save(); return keepScroll(); }
+  if (act === 'tareas') { const el = document.getElementById('py-prep'), fecha = pyDM(pyMas(l, -3)); let n = 0;
+    if (horUsa(pyGid())) pyPrepItems(pyGid(), l, s).filter(z => !z.fuera && !z.hecha && conTexto(z.txt)).forEach(z => { db.tareas.unshift({id:'t' + Date.now() + '-' + Math.random().toString(36).slice(2, 6), txt:pyGrupoNombre() + ': ' + nombreLimpio(z.txt), fecha, estado:'pendiente', quien:yo()}); s.tareasHechas.push('k:' + z.key, normTxt(z.txt)); n++; });
+    n += pyTareas(el ? el.value : s.preparar, fecha, s.tareasHechas); save(); keepScroll(); toast(n ? pl(n, 'tarea agregada', 'tareas agregadas') + ' a Tareas' : 'No hay tareas nuevas que pasar'); return; }
   if (act === 'reu-tareas') { const R = y.reuniones[l] || {}; R.tareasHechas = Array.isArray(R.tareasHechas) ? R.tareasHechas : []; y.reuniones[l] = R; const n = pyTareas(R.acuerdos, pyDM(pyMas(l, 7)), R.tareasHechas); save(); keepScroll(); toast(n ? pl(n, 'tarea agregada', 'tareas agregadas') + ' a Tareas' : 'No hay acuerdos nuevos que pasar'); return; }
   if (act === 'ver') { st.ver = !st.ver; return keepScroll(); }
   if (act === 'imprimir') { document.body.classList.add('print-agenda'); setTimeout(() => window.print(), 50); return; }
@@ -4488,7 +4518,7 @@ document.addEventListener('input', e => {
   if (state.screen !== 'proyectar') return;
   const t = e.target;
   if (t.dataset && t.dataset.pyc != null) { const x = pyCentroCfg().espacios[+t.dataset.pyc]; if (x) { x.nombre = t.value; save(); } return; }
-  if (t.dataset && t.dataset.py) { let path; try { path = JSON.parse(t.dataset.py); } catch (err) { return; } pySet(path, t.value); if (path[0] === 'semanas' && path[2] === 'provocaLugar') pyVacio(path[1], path[3], t); save(); return; }
+  if (t.dataset && t.dataset.py) { let path; try { path = JSON.parse(t.dataset.py); } catch (err) { return; } pySet(path, t.value); if (path[0] === 'semanas' && path[2] === 'provocaLugar') { pyVacio(path[1], path[3], t); const box = document.getElementById('py-prep-items'); if (box && path[1] === pySemActual()) box.innerHTML = pyPrepListaHTML(pyGid(), path[1], pySem(path[1]), box.dataset.paso); } save(); return; }
   if (t.dataset && t.dataset.pyn) { pyEstado().nuevo[t.dataset.pyn] = t.value; return; }
   if (t.dataset && t.dataset.pyq) { pyEstado().q[t.dataset.pyq] = t.value; return; }
 });
