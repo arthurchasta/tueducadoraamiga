@@ -1616,7 +1616,7 @@ function regDiag(){
         <button type="button" class="link small" data-act="dgquitar" data-i="${i}">Quitar</button></div>`).join('')}
       <input type="file" id="dg-file" multiple accept=".pdf,.docx,.doc,.txt,.md" hidden>
       <button type="button" class="btn btn-ghost" style="margin-top:10px" data-act="dgadd">+ Añadir documento</button></div>
-    ${n ? diagRelleno(n, d) : '<p class="small muted" style="margin:0 0 16px">Elige de quién es para anotar lo que le gusta y cómo es.</p>'}
+    ${diagRelleno(n || ninoX(), d)}
     <button class="btn btn-primary btn-big btn-block" data-act="dgguardar" ${leyendo ? 'disabled' : ''}>${leyendo ? 'Leyendo los documentos…' : 'Guardar' + (n ? ' en la ficha de ' + esc(n.nombre) : '')}</button>`;
   return h;
 }
@@ -1631,7 +1631,7 @@ function diagArchivos(files){
 async function guardarDiag(){
   diagSync();
   const d = state.diag, n = d && nino(d.nino);
-  if (!n) { toast('Elige de quién es'); return; }
+  if (!n) { faltaQuien('Elige arriba de quién es'); return; }
   const gustos = diagGustosSel(d, n.id).slice(), como = comoLimpio(pn(n.id).como);
   if (!conTexto(d.texto) && !d.docs.length && !gustos.length && !Object.keys(como).length) { toast('Anota algo: lo que le gusta, cómo es, lo que observaron o un documento'); return; }
   if (d.docs.some(x => x.leyendo)) { toast('Espera: todavía estoy leyendo un documento'); return; }
@@ -2091,6 +2091,17 @@ function seccionNino(n, pSel){
     <div class="field"><label class="lbl" for="hip-${sk}">Mi hipótesis en construcción sobre lo que está investigando o trabajando <span class="tiny">(opcional)</span></label><div class="help">Puede cambiar con el próximo registro.</div><textarea class="inp" id="hip-${sk}" data-n="${n.id}" data-hip="1" style="min-height:60px" placeholder="Creo que está investigando…">${esc(d.hip)}</textarea></div>`;
 }
 
+/* Dani 23/12: «+ Registrar» es la misma página que «Registrar a X» desde su ficha: si vienes del niño, su nombre sale arriba;
+   si no, lo tocas arriba. Todo lo de abajo se ve desde el comienzo: mientras no eliges, lo de cada niño se anota en «este niño o niña»
+   (NX) y pasa al niño que elijas (pasarX) */
+const NX = '_sin';
+function ninoX(){ const gs = gruposVisibles(); return {id:NX, nombre:'este niño o niña', grupo:gs.includes(MI_GRUPO) ? MI_GRUPO : gs[0]}; }
+function pasarX(id){
+  const s = state.nuevo; if (!s || !s.porNino || !s.porNino[NX]) return;
+  const x = s.porNino[NX]; delete s.porNino[NX];
+  if (tieneAlgo(x) && !(s.porNino[id] && tieneAlgo(s.porNino[id]))) s.porNino[id] = x;
+}
+function faltaQuien(msg){ toast(msg); const c = document.querySelector('.reg-quien'); if (c) c.scrollIntoView({block:'center', behavior:'smooth'}); }
 const REG_TIPOS = [['exp', 'Una experiencia'], ['sit', 'Una situación'], ['per', 'Personalidad'], ['pil', 'Un pilar'], ['diag', 'Un diagnóstico, informe o documento']];
 SCREENS.registrar = () => {
   const editando = !!(state.nuevo && state.nuevo.editId), tipo = editando ? 'exp' : (REG_TIPOS.some(x => x[0] === state.regTipo) ? state.regTipo : 'exp');
@@ -2108,12 +2119,12 @@ function regExperiencia(){
   const pSel = prs.find(p => p.id === prSel);
   const qSel = s['f-preg'] != null ? +s['f-preg'] : (pSel ? pSel.elegida : 0);
   if (!fijo && elegidos.length && !elegidos.some(n => n.id === s.abierto)) s.abierto = elegidos[0].id;
-  let html = fijo
-    ? `<div class="eyebrow">${s.editId ? 'Editar registro' : 'Nuevo registro'}</div><h1 class="h1">${s.editId ? 'Editar el registro de ' : 'Registro de '}${esc(fijo.nombre)}</h1>
-       <p class="noprint" style="margin:-2px 0 10px"><a class="link" data-go="nino" data-nino="${fijo.id}">← Volver a su ficha</a></p>
-       <p class="lead">Lo que observaste de ${esc(fijo.nombre)} en esta experiencia y sus palabras. La interpretación viene al final, si quieres, y siempre es una hipótesis en construcción. Cómo es (lo que le gusta, cómo reacciona) va en su diagnóstico.</p>`
-    : `<div class="eyebrow">Nuevo registro</div><h1 class="h1">Registrar una experiencia</h1>
-       <p class="lead">Primero lo común de la experiencia y después lo de cada niño o niña que observaste. Lo de cada uno queda en su ficha. ¿Es de un solo niño? También puedes registrar desde su ficha. Cómo es cada uno (lo que le gusta, cómo reacciona) va en su diagnóstico.</p>`;
+  let html = `<div class="eyebrow">${s.editId ? 'Editar registro' : 'Nuevo registro'}</div><h1 class="h1">${fijo ? (s.editId ? 'Editar el registro de ' : 'Registro de ') + esc(fijo.nombre) : s.editId ? 'Editar el registro' : 'Registrar una experiencia'}</h1>
+       ${fijo ? `<p class="noprint" style="margin:-2px 0 10px"><a class="link" data-go="nino" data-nino="${fijo.id}">← Volver a su ficha</a></p>` : ''}
+       <p class="lead">Lo que observaste${fijo ? ' de ' + esc(fijo.nombre) : ''} en esta experiencia y sus palabras. La interpretación viene al final, si quieres, y siempre es una hipótesis en construcción. Cómo es${fijo ? '' : ' cada uno'} (lo que le gusta, cómo reacciona) va en su diagnóstico.</p>`;
+  if (!fijo) html += `<div class="field"><label class="lbl">¿A quiénes observaste?</label><div class="help">Toca sus nombres. Puedes marcar varios: lo de cada uno queda en su ficha.</div>
+      <div class="chips reg-quien">${ns.map(x => { const on = s.ninos.includes(x.id); return `<span class="chip ${on ? 'on' : ''}" data-act="quienes" data-v="${x.id}">${on ? '✓ ' : ''}${esc(x.nombre)}</span>`; }).join('')}</div>
+      ${ns.length ? '' : '<p class="muted small" style="margin-top:8px">Todavía no hay niños en tu grupo. Agrégalos en Mi grupo.</p>'}</div>`;
   html += `<div class="field"><label class="lbl" for="f-fecha">Fecha</label><input class="inp" type="date" id="f-fecha" value="${esc(s['f-fecha'] || hoyISO())}" style="max-width:220px"></div>
     <div class="field"><label class="lbl" for="f-pr">¿De qué proyecto?</label><select class="inp" id="f-pr" data-act="prsel">${prs.map(p => `<option value="${p.id}" ${p.id === prSel ? 'selected' : ''}>${esc(p.hilo)}</option>`).join('')}<option value="" ${!pSel ? 'selected' : ''}>Ninguno todavía</option></select>
       <div class="help" id="f-pr-hint" style="margin:7px 0 0" ${pSel ? 'hidden' : ''}>Al comienzo del año, registra sin proyecto: los proyectos nacen de lo que observas.</div></div>
@@ -2124,16 +2135,14 @@ function regExperiencia(){
       <input class="inp" id="f-ofr" value="${esc(s['f-ofr'] || '')}" placeholder="¿Qué era? Ej.: agua con bolas de Navidad, cucharas, un cucharón y potes con tapa" autocomplete="off"></div>
     <div class="field"><label class="lbl" for="f-acu">¿Qué acuerdos mostraste antes? <span class="tiny">(opcional)</span></label><input class="inp" id="f-acu" value="${esc(s['f-acu'] || '')}" placeholder="Ej: la toalla por si se moja" autocomplete="off"></div>`;
   if (fijo) html += seccionNino(fijo, pSel);
+  else if (elegidos.length < 2) html += seccionNino(elegidos[0] || ninoX(), pSel);
   else {
-    html += `<div class="field"><label class="lbl">¿A quiénes observaste?</label><div class="help">Toca sus nombres. Puedes marcar varios.</div>
-      <div class="chips reg-quien">${ns.map(x => { const on = s.ninos.includes(x.id); return `<span class="chip ${on ? 'on' : ''}" data-act="quienes" data-v="${x.id}">${on ? '✓ ' : ''}${esc(x.nombre)}</span>`; }).join('')}</div>
-      ${ns.length ? '' : '<p class="muted small" style="margin-top:8px">Todavía no hay niños en tu grupo. Agrégalos en Mi grupo.</p>'}</div>`;
-    if (elegidos.length) html += `<div class="acc-ninos">${elegidos.map(n => { const ab = n.id === s.abierto, ok = tieneAlgo(sinComo(s.porNino[n.id])); return `<section class="accn ${ab ? 'open' : ''}">
+    html += `<div class="acc-ninos">${elegidos.map(n => { const ab = n.id === s.abierto, ok = tieneAlgo(sinComo(s.porNino[n.id])); return `<section class="accn ${ab ? 'open' : ''}">
         <button type="button" class="accn-h" data-act="abrir" data-v="${n.id}" aria-expanded="${ab}">${avatar(n)}<span class="accn-n">${esc(n.nombre)}</span><span class="accn-m ${ok ? 'ok' : ''}">${ok ? '✓ Con algo anotado' : 'Sin anotar todavía'}</span><span class="accn-c">${ab ? '−' : '+'}</span></button>
         ${ab ? `<div class="accn-b">${seccionNino(n, pSel)}</div>` : ''}</section>`; }).join('')}</div>`;
   }
-  html += `<div class="field"><label class="lbl" for="f-foto">${I.foto.replace('<svg', '<svg style="width:17px;height:17px;vertical-align:-3px;margin-right:4px"')}${fijo ? '¿Qué muestra la foto?' : 'Fotos de la experiencia'}</label>
-      <div class="help">${fijo ? '' : 'Una sola vez para toda la experiencia. '}No subas la foto: descríbela. La foto queda en tu carpeta autorizada, no aquí. Después la pones tú en tu documentación.</div>
+  html += `<div class="field"><label class="lbl" for="f-foto">${I.foto.replace('<svg', '<svg style="width:17px;height:17px;vertical-align:-3px;margin-right:4px"')}Fotos de la experiencia</label>
+      <div class="help">${!fijo && elegidos.length > 1 ? 'Una sola vez para toda la experiencia. ' : ''}No subas la foto: descríbela. La foto queda en tu carpeta autorizada, no aquí. Después la pones tú en tu documentación.</div>
       <textarea class="inp" id="f-foto" style="min-height:60px" placeholder="Ej.: Foto 1: las manos de Ema trasvasijando agua con el cucharón. Foto 2: el tarro azul con las bolas de Navidad.">${esc(s['f-foto'] || '')}</textarea></div>
     <div class="carpeta">
       <div class="carpeta-t">${I.carpeta}<span>Guarda estas fotos en una carpeta con este nombre:</span></div>
@@ -3112,7 +3121,7 @@ function regSituacion(){
     ${fijo ? `<p class="noprint" style="margin:-2px 0 10px"><a class="link" data-go="nino" data-nino="${fijo.id}">← Volver a su ficha</a></p>` : ''}
     <p class="lead">Para algo que pasó fuera de una experiencia: un conflicto con un compañero, una frustración, un golpe, una despedida difícil.</p>
     ${fijo ? '' : `<div class="field"><label class="lbl">¿Con quién pasó?</label><div class="help">Toca sus nombres. Puedes marcar varios.</div>
-      <div class="chips">${ns.map(x => { const on = st.ninos.includes(x.id); return `<span class="chip ${on ? 'on' : ''}" data-act="stnino" data-v="${x.id}">${on ? '✓ ' : ''}${esc(x.nombre)}</span>`; }).join('')}</div>
+      <div class="chips reg-quien">${ns.map(x => { const on = st.ninos.includes(x.id); return `<span class="chip ${on ? 'on' : ''}" data-act="stnino" data-v="${x.id}">${on ? '✓ ' : ''}${esc(x.nombre)}</span>`; }).join('')}</div>
       ${ns.length ? '' : '<p class="muted small" style="margin-top:8px">Todavía no hay niños en tu grupo. Agrégalos en Mi grupo.</p>'}</div>`}
     <div class="field"><label class="lbl" for="st-fecha">Fecha</label><input class="inp" type="date" id="st-fecha" value="${esc(st.fecha || hoyISO())}" style="max-width:220px"></div>
     <div class="card com-form">${SIT_CAMPOS.map((f, i) => `<div class="field"><label class="lbl" for="st-${f.k}"><span class="cn">${i + 1}</span>${esc(f.l)}</label><div class="help">${esc(f.h)}</div>${f.corto ? `<input class="inp" id="st-${f.k}" data-stc="${f.k}" placeholder="${esc(f.ph)}" value="${esc(st.campos[f.k] || '')}" autocomplete="off">` : `<textarea class="inp" id="st-${f.k}" data-stc="${f.k}" placeholder="${esc(f.ph)}">${esc(st.campos[f.k] || '')}</textarea>`}</div>`).join('')}</div>
@@ -3123,7 +3132,7 @@ function guardarSituacion(){
   sitSync();
   const st = state.sit; if (!st) return;
   const ns = ordenar(st.ninos.map(nino).filter(Boolean));
-  if (!ns.length) { toast('Elige con quién pasó'); return; }
+  if (!ns.length) { faltaQuien('Elige arriba con quién pasó'); return; }
   const campos = {}; SIT_CAMPOS.forEach(f => { const v = String(st.campos[f.k] || '').trim(); if (v) campos[f.k] = v; });
   if (!Object.keys(campos).length) { toast('Anota al menos una cosa para guardar'); return; }
   const iso = /^\d{4}-\d{2}-\d{2}$/.test(st.fecha || '') ? st.fecha : hoyISO();
@@ -3158,12 +3167,12 @@ function regPilar(){
     ${fijo ? `<p class="noprint" style="margin:-2px 0 10px"><a class="link" data-go="nino" data-nino="${fijo.id}">← Volver a su ficha</a></p>` : ''}
     <p class="lead">Lo que ves de un niño o niña desde la pregunta de un pilar del año. Queda en su ficha y te ayuda a escribir sus Pilares del año.</p>`;
   if (!ps.length) return html + `<div class="note">${esc(c)} no tiene pilares. Si tu centro los usa, los anota la directora en Pilares del año.</div>`;
-  html += `<div class="field"><label class="lbl">¿Qué pilar?</label><div class="chips">${ps.map(x => { const on = x.id === st.pilar; return `<span class="chip ${on ? 'on' : ''}" data-act="prpil" data-v="${esc(x.id)}">${on ? '✓ ' : ''}${esc(x.nombre)}</span>`; }).join('')}</div></div>`;
-  if (!p) return html;
-  html += `<div class="field"><label class="lbl">¿Desde qué pregunta lo miraste?</label><div class="chips">${p.preguntas.map(q => { const on = q.id === st.preg; return `<span class="chip ${on ? 'on' : ''}" data-act="prpreg" data-v="${esc(q.id)}">${on ? '✓ ' : ''}${esc(q.texto)}</span>`; }).join('')}</div></div>`;
   if (!fijo) html += `<div class="field"><label class="lbl">¿De quién?</label><div class="help">Toca sus nombres. Puedes marcar varios.</div>
-      <div class="chips">${ns.map(x => { const on = st.ninos.includes(x.id); return `<span class="chip ${on ? 'on' : ''}" data-act="prnino" data-v="${x.id}">${on ? '✓ ' : ''}${esc(x.nombre)}</span>`; }).join('')}</div>
+      <div class="chips reg-quien">${ns.map(x => { const on = st.ninos.includes(x.id); return `<span class="chip ${on ? 'on' : ''}" data-act="prnino" data-v="${x.id}">${on ? '✓ ' : ''}${esc(x.nombre)}</span>`; }).join('')}</div>
       ${ns.length ? '' : '<p class="muted small" style="margin-top:8px">Todavía no hay niños en tu grupo. Agrégalos en Mi grupo.</p>'}</div>`;
+  html += `<div class="field"><label class="lbl">¿Qué pilar?</label><div class="chips">${ps.map(x => { const on = x.id === st.pilar; return `<span class="chip ${on ? 'on' : ''}" data-act="prpil" data-v="${esc(x.id)}">${on ? '✓ ' : ''}${esc(x.nombre)}</span>`; }).join('')}</div></div>`;
+  if (!p) html += `<div class="field"><label class="lbl">¿Desde qué pregunta lo miraste?</label><p class="small muted" style="margin:0">Elige el pilar y aquí salen sus preguntas.</p></div>`;
+  else html += `<div class="field"><label class="lbl">¿Desde qué pregunta lo miraste?</label><div class="chips">${p.preguntas.map(q => { const on = q.id === st.preg; return `<span class="chip ${on ? 'on' : ''}" data-act="prpreg" data-v="${esc(q.id)}">${on ? '✓ ' : ''}${esc(q.texto)}</span>`; }).join('')}</div></div>`;
   return html + `<div class="field"><label class="lbl" for="pr-fecha">Fecha</label><input class="inp" type="date" id="pr-fecha" value="${esc(st.fecha || hoyISO())}" style="max-width:220px"></div>
     <div class="field"><label class="lbl" for="pr-obs">Lo que viste</label><div class="help">Lo que hizo, con un ejemplo concreto. No una etiqueta.</div>
       <textarea class="inp" id="pr-obs" style="min-height:90px" placeholder="Ej.: Cuando se le cayó la torre, se quedó mirando, respiró y la volvió a armar más ancha abajo.">${esc(st.obs || '')}</textarea></div>
@@ -3176,7 +3185,7 @@ function guardarPilar(){
   const c = prCentro(), p = pilPilares(c).find(x => x.id === st.pilar);
   if (!p) { toast('Elige el pilar'); return; }
   const ns = ordenar(st.ninos.map(nino).filter(Boolean));
-  if (!ns.length) { toast('Elige de quién es'); return; }
+  if (!ns.length) { faltaQuien('Elige arriba de quién es'); return; }
   const obs = String(st.obs || '').trim(), dijo = String(st.dijo || '').trim();
   if (!obs && !dijo) { toast('Anota lo que viste para guardar'); return; }
   const q = p.preguntas.find(x => x.id === st.preg), iso = /^\d{4}-\d{2}-\d{2}$/.test(st.fecha || '') ? st.fecha : hoyISO();
@@ -3215,17 +3224,16 @@ function regPersonalidad(){
     ${fijo ? `<p class="noprint" style="margin:-2px 0 10px"><a class="link" data-go="nino" data-nino="${fijo.id}">← Volver a su ficha</a></p>` : ''}
     <p class="lead">Para anotar cómo es, sin una experiencia de por medio.</p>
     <div class="note yellow" style="margin-bottom:14px">Se anota <b>lo que se ve, no una etiqueta</b>. Por ejemplo: «hoy esperó su turno para usar la lupa», en vez de «es paciente».</div>`;
-  if (!fijo) html += `<div class="field"><label class="lbl">¿De quién?</label><div class="help">Toca su nombre.</div><div class="chips">${ns.map(x => { const on = x.id === id; return `<span class="chip ${on ? 'on' : ''}" data-act="penino" data-v="${x.id}">${on ? '✓ ' : ''}${esc(x.nombre)}</span>`; }).join('')}</div>${ns.length ? '' : '<p class="muted small" style="margin-top:8px">Todavía no hay niños en tu grupo. Agrégalos en Mi grupo.</p>'}</div>`;
+  if (!fijo) html += `<div class="field"><label class="lbl">¿De quién?</label><div class="help">Toca su nombre.</div><div class="chips reg-quien">${ns.map(x => { const on = x.id === id; return `<span class="chip ${on ? 'on' : ''}" data-act="penino" data-v="${x.id}">${on ? '✓ ' : ''}${esc(x.nombre)}</span>`; }).join('')}</div>${ns.length ? '' : '<p class="muted small" style="margin-top:8px">Todavía no hay niños en tu grupo. Agrégalos en Mi grupo.</p>'}</div>`;
   html += `<div class="field"><label class="lbl" for="pe-fecha">Fecha</label><input class="inp" type="date" id="pe-fecha" value="${esc(s['pe-fecha'] || hoyISO())}" style="max-width:220px"></div>`;
-  if (!n) return html;
-  return html + comoCard(n) + `<div class="field"><label class="lbl" for="pe-forma">Lo que vas viendo de su forma de ser</label><div class="help">Lo que viste, con un ejemplo concreto. No una etiqueta: «hoy esperó su turno para usar la lupa», no «es paciente».</div>
+  return html + comoCard(n || ninoX()) + `<div class="field"><label class="lbl" for="pe-forma">Lo que vas viendo de su forma de ser</label><div class="help">Lo que viste, con un ejemplo concreto. No una etiqueta: «hoy esperó su turno para usar la lupa», no «es paciente».</div>
     <textarea class="inp" id="pe-forma" style="min-height:90px" placeholder="Ej.: Hoy esperó su turno para usar la lupa y, cuando terminó, se la pasó a su compañero.">${esc(s['pe-forma'] || '')}</textarea></div>
     <button class="btn btn-primary btn-big btn-block" data-act="peguardar">Guardar en su ficha</button>`;
 }
 function guardarPersonalidad(){
   syncForm();
   const s = state.nuevo, n = nino(s.fijo ? s.ninos[0] : s.perNino);
-  if (!n) { toast('Elige de quién es'); return; }
+  if (!n) { faltaQuien('Elige arriba de quién es'); return; }
   const d = s.porNino[n.id], como = d ? armarParte(n, d).como : {}, forma = String(s['pe-forma'] || '').trim();
   if (!Object.keys(como).length && !forma) { toast('Anota al menos una cosa para guardar'); return; }
   const iso = /^\d{4}-\d{2}-\d{2}$/.test(s['pe-fecha'] || '') ? s['pe-fecha'] : hoyISO();
@@ -4642,12 +4650,12 @@ document.addEventListener('click', e => {
   if (act === 'stborrar') { const x = sits().find(y => y.id === a.dataset.id), n = nino(a.dataset.n); if (!x || !n) return; const otros = x.ninos.filter(id => id !== n.id).map(nino).filter(Boolean);
     if (!confirm(otros.length ? '¿Sacar esta situación de la ficha de ' + n.nombre + '? En la de ' + joinY(otros.map(o => o.nombre)) + ' se queda.' : '¿Borrar esta situación? Esto no se puede deshacer.')) return;
     x.ninos = x.ninos.filter(id => id !== n.id); if (!x.ninos.length) sits().splice(sits().indexOf(x), 1); save(); keepScroll(); toast('Situación borrada'); return; }
-  if (act === 'penino') { syncForm(); state.nuevo.perNino = a.dataset.v; return renderKeep(); }
+  if (act === 'penino') { syncForm(); pasarX(a.dataset.v); state.nuevo.perNino = a.dataset.v; return renderKeep(); }
   if (act === 'peguardar') return guardarPersonalidad();
   if (act === 'peborrar') { const x = pers().find(y => y.id === a.dataset.id); if (!x || !confirm('¿Borrar esta anotación de personalidad? Esto no se puede deshacer.')) return; pers().splice(pers().indexOf(x), 1); save(); keepScroll(); toast('Borrada'); return; }
   if (act === 'copiacarpeta') { const t = carpetaForm(); copiarTexto(t).then(ok => toast(ok ? 'Copiado' : 'No pude copiarlo: selecciónalo y cópialo tú')); return; }
   /* Registrar: lo común, a quiénes, y la sección de cada niño (data-n) */
-  if (act === 'quienes') { syncForm(); const s = state.nuevo, v = a.dataset.v, i = s.ninos.indexOf(v); if (i >= 0) { s.ninos.splice(i, 1); if (s.abierto === v) s.abierto = null; } else { s.ninos.push(v); s.abierto = v; pn(v); } return renderKeep(); }
+  if (act === 'quienes') { syncForm(); const s = state.nuevo, v = a.dataset.v, i = s.ninos.indexOf(v); if (i >= 0) { s.ninos.splice(i, 1); if (s.abierto === v) s.abierto = null; } else { if (!s.ninos.length) pasarX(v); s.ninos.push(v); s.abierto = v; pn(v); } return renderKeep(); }
   if (act === 'abrir') { syncForm(); const s = state.nuevo; s.abierto = s.abierto === a.dataset.v ? null : a.dataset.v; renderKeep(); const h = document.querySelector('.accn-h[data-v="' + CSS.escape(a.dataset.v) + '"]'); if (h && h.getBoundingClientRect().top < 60) { h.scrollIntoView({block:'start'}); window.scrollBy(0, -70); } return; }
   if (act === 'ofr') { syncForm(); state.nuevo.ofreci = state.nuevo.ofreci === a.dataset.v ? '' : a.dataset.v; return renderKeep(); }
   if (act === 'como') { syncForm(); const d = pn(a.dataset.n), q = COMO_QS.find(x => x.k === a.dataset.k), o = q && q.o[+a.dataset.o]; if (!o) return; const arr = d.como[q.k] = comoArr(d.como[q.k]); const i = arr.indexOf(o); i >= 0 ? arr.splice(i, 1) : arr.push(o); return renderKeep(); }
@@ -4766,10 +4774,10 @@ document.addEventListener('click', e => {
   if (act === 'exportar') { exportarGrupo(a.dataset.g); return; }
   if (act === 'importar') { const f = document.getElementById('imp-file'); if (f) { f.value = ''; f.click(); } return; }
   if (act === 'regtipo') { if (state.regTipo === 'diag') diagSync(); else if (state.regTipo === 'sit') sitSync(); else if (state.regTipo === 'pil') prSync(); else syncForm(); state.regTipo = a.dataset.t; return keepScroll(); }
-  if (act === 'dgnino') { diagSync(); state.diag.nino = a.dataset.v; return keepScroll(); }
+  if (act === 'dgnino') { diagSync(); const d = state.diag, v = a.dataset.v; pasarX(v); if (d.gustosDe && d.gustosDe[NX]) { if (d.gustosDe[NX].length && !(d.gustosDe[v] || []).length) d.gustosDe[v] = d.gustosDe[NX]; delete d.gustosDe[NX]; } d.nino = v; return keepScroll(); }
   if (act === 'dgper') { diagSync(); state.diag.periodo = a.dataset.v; return keepScroll(); }
-  if (act === 'dggusto') { diagSync(); const arr = diagGustosSel(state.diag, state.diag.nino), v = a.dataset.v, i = arr.findIndex(y => normTxt(y) === normTxt(v)); i >= 0 ? arr.splice(i, 1) : arr.push(v); return keepScroll(); }
-  if (act === 'dggustootro') { diagSync(); const v = nombreLimpio(prompt('¿Qué más le gusta?')); if (!v) return; const arr = diagGustosSel(state.diag, state.diag.nino); if (!arr.some(y => normTxt(y) === normTxt(v))) arr.push(cap(v)); return keepScroll(); }
+  if (act === 'dggusto') { diagSync(); const arr = diagGustosSel(state.diag, state.diag.nino || NX), v = a.dataset.v, i = arr.findIndex(y => normTxt(y) === normTxt(v)); i >= 0 ? arr.splice(i, 1) : arr.push(v); return keepScroll(); }
+  if (act === 'dggustootro') { diagSync(); const v = nombreLimpio(prompt('¿Qué más le gusta?')); if (!v) return; const arr = diagGustosSel(state.diag, state.diag.nino || NX); if (!arr.some(y => normTxt(y) === normTxt(v))) arr.push(cap(v)); return keepScroll(); }
   if (act === 'dgadd') { const f = document.getElementById('dg-file'); if (f) { f.value = ''; f.click(); } return; }
   if (act === 'dgquitar') { diagSync(); state.diag.docs.splice(+a.dataset.i, 1); return keepScroll(); }
   if (act === 'dgguardar') { guardarDiag(); return; }
@@ -4946,7 +4954,7 @@ function guardarRegistro(){
   syncForm();
   const s = state.nuevo;
   const elegidos = ordenar(s.ninos.map(nino).filter(Boolean));
-  if (!elegidos.length) { toast('Elige a quiénes observaste'); return; }
+  if (!elegidos.length) { faltaQuien('Elige arriba a quiénes observaste'); return; }
   const p = proyecto(s['f-pr'] || '');
   const pregunta = p ? (p.preguntas.length > 1 ? (p.preguntas[s['f-preg'] != null && s['f-preg'] !== '' ? +s['f-preg'] : p.elegida] || '') : (p.preguntas[0] || '')) : '';
   const iso = /^\d{4}-\d{2}-\d{2}$/.test(s['f-fecha'] || '') ? s['f-fecha'] : hoyISO(), base = Date.now(), eid = 'e' + base;
