@@ -1848,16 +1848,16 @@ const COMO = [
   {s:'Sus emociones', qs:[
     {k:'emocion', l:'¿Estaba emocionada o emocionado con la experiencia?', c:'Emocionada o emocionado', o:['Sí', 'Tranquila o tranquilo', 'No mucho'], txts:[{k:'nota', l:'¿Cómo lo notaste?', ph:'Ej.: se reía y llamaba a sus compañeros para mostrarles'}]},
     {k:'frustra', l:'Cuando se frustra', c:'Cuando se frustra', o:['Se enoja', 'Se pone triste', 'Se asusta', 'Insiste', 'Pide ayuda', 'Se retira'], txts:[{k:'calma', l:'¿Qué le ayudó a volver a la calma?', ph:'Ej.: que me sentara a su lado sin apurarla'}, {k:'demora', l:'¿Cuánto se demoró en volver a estar bien?', ph:'Ej.: unos diez minutos', corto:true}]}]},
-  {s:'Cómo lo comunica', qs:[{k:'comunica', c:'Lo comunica', o:['Con palabras', 'Con gestos', 'Con el cuerpo', 'Con sonidos', 'Hace preguntas']},
-    {k:'invita', tipo:'invita', h:'¿Cómo comprende una invitación?', l:'¿Una invitación a qué?', c:'Invitación a', o:['Explorar', 'Jugar', 'Pintar', 'Crear', 'Construir', 'Escribir']},
-    {k:'comprende', l:'¿Cómo la comprendió?', c:'Comprende una invitación', o:['Entiende a la primera', 'Necesita que se lo muestres', 'Necesita que se lo repitas', 'Mira a otros para entender']}]},
+  {s:'Cómo lo comunica', qs:[{k:'comunica', c:'Lo comunica', o:['Con palabras', 'Con gestos', 'Con el cuerpo', 'Con sonidos', 'Hace preguntas']}]},
   {s:'Ante algo nuevo o un error', qs:[{k:'ante', tipo:'pasos', o:['Observa', 'Se frustra', 'Lo vuelve a intentar', 'Prueba otra manera', 'Pide ayuda', 'Lo deja']}]},
   {s:'Cómo termina', qs:[{k:'termina', c:'Termina', o:['Termina solo', 'Cuando se le avisa', 'Le cuesta terminar', 'Quiere mostrar lo que hizo', 'Ordena lo que usó', 'Quiere seguir después', 'Le pone nombre a lo que hizo', 'Se lo regala a alguien', 'Se va de a poco a otro espacio']}]}
 ];
 const COMO_QS = COMO.flatMap(x => x.qs);
 const COMO_TXTS = COMO_QS.flatMap(q => q.txts || []);
 /* respuestas antiguas que ya no se preguntan así: se siguen mostrando ("uso" no, porque se sacó) */
-const COMO_VIEJAS = [{k:'texturas', c:'Con texturas como barro o pintura'}, {k:'nuevo', c:'Ante algo nuevo o un error'}];
+/* «Cómo comprende una invitación» se sacó el 23/12 (Dani: muy parecida a otra de más arriba); lo ya marcado se sigue viendo */
+const COMO_VIEJAS = [{k:'texturas', c:'Con texturas como barro o pintura'}, {k:'nuevo', c:'Ante algo nuevo o un error'}, {k:'invita', c:'Invitación a'}, {k:'comprende', c:'Comprende una invitación'}];
+const INVITA_O = ['Explorar', 'Jugar', 'Pintar', 'Crear', 'Construir', 'Escribir'];
 /* una respuesta antigua de una sola opción se lee como un arreglo de una */
 const comoArr = v => Array.isArray(v) ? v.filter(x => typeof x === 'string' && x) : (typeof v === 'string' && v ? [v] : []);
 const minus = o => o ? o[0].toLowerCase() + o.slice(1) : '';
@@ -2214,7 +2214,7 @@ function esNina(n){ if (n.genero) return n.genero === 'f'; return /a$/.test(sinT
 const fm = (n, f, m) => esNina(n) ? f : m;
 function diasDesde(iso){ const a = new Date(hoyISO() + 'T12:00:00'), b = new Date(iso + 'T12:00:00'); return Math.round((a - b) / 864e5); }
 /* qué sección de "Cómo es" tiene alguna respuesta (las 9 del borrador) */
-const SECC_DE = Object.fromEntries(COMO.flatMap((sec, i) => sec.qs.map(q => [q.k, i])).concat([['uso', 1], ['texturas', 1], ['nuevo', 7]]));
+const SECC_DE = Object.fromEntries(COMO.flatMap((sec, i) => sec.qs.map(q => [q.k, i])).concat([['uso', 1], ['texturas', 1], ['nuevo', 7], ['invita', 6], ['comprende', 6]]));
 function seccionesRespondidas(n){
   const st = new Set();
   comoDeNino(n).forEach(r => { const c = r.como && r.como[n.id]; if (!c) return; Object.keys(c).forEach(k => { if (!(k in SECC_DE)) return; const v = c[k]; const ok = k === 'tex' ? texFilas(v).length : k === 'ante' ? !!anteTxt(v) : comoArr(v).length; if (ok) st.add(SECC_DE[k]); }); });
@@ -2329,10 +2329,10 @@ function asiSeMuestra(n){
   /* cómo comprende una invitación, por tipo (y las respuestas sin tipo aparte) */
   const tipos = [];
   rs.forEach(r => { const c = r.como[n.id]; if (!comoArr(c.comprende).length) return; const ts = comoArr(c.invita); (ts.length ? ts : ['']).forEach(t => { if (!tipos.includes(t)) tipos.push(t); }); });
-  const base = COMO_QS.find(q => q.k === 'invita').o;
+  const base = INVITA_O;
   tipos.sort((x, y) => (x === '') - (y === '') || (base.indexOf(x) < 0 ? 99 : base.indexOf(x)) - (base.indexOf(y) < 0 ? 99 : base.indexOf(y)) || x.localeCompare(y, 'es'));
   const comp = tipos.length ? tipos.map(t => linea(t ? 'Invitación a ' + minus(t) : 'Invitación (sin tipo)', 'Entiende a la primera', 'Necesita que se lo muestres o repitas', 'comp', t)).join('')
-    : `<details class="asi-tema"><summary><span class="asi-t">Cómo comprende una invitación</span>${falta}</summary><p class="tiny">Todavía no hay registros con respuestas para este tema.</p></details>`;
+    : '';
   /* frustración y calma */
   const fr = rs.filter(r => { const c = r.como[n.id]; return comoArr(c.frustra).length || (c.ante && (c.ante.primero === 'Se frustra' || c.ante.despues === 'Se frustra')); });
   const reac = {}; fr.forEach(r => comoArr(r.como[n.id].frustra).forEach(o => reac[o] = (reac[o] || 0) + 1));
@@ -4581,7 +4581,7 @@ document.addEventListener('click', e => {
     syncForm(); const d = pn(a.dataset.n), arr = d.como.invita = comoArr(d.como.invita);
     if (a.dataset.v) { const i = arr.indexOf(a.dataset.v); if (i >= 0) arr.splice(i, 1); return renderKeep(); }
     const v = nombreLimpio(prompt('¿Una invitación a qué?')); if (!v) return;
-    const base = COMO_QS.find(x => x.k === 'invita').o, ya = base.concat(arr).find(x => normTxt(x) === normTxt(v)) || cap(v);
+    const base = INVITA_O, ya = base.concat(arr).find(x => normTxt(x) === normTxt(v)) || cap(v);
     if (!arr.includes(ya)) arr.push(ya);
     return renderKeep();
   }
