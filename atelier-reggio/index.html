@@ -5642,9 +5642,11 @@ function horHoyProys(g, l, d){
    computador y en cualquier centro); lo que no calza queda con el color de su tipo. [fondo, borde, letra] */
 const HOR_PAL = {
   amarillo:['#FBF3D2', '#E3CD78', '#5F4F10'],      // Sala Stella: el amarillo que ya había
-  celeste:['#DCEFFA', '#9FCDEB', '#1F4E6B'],       // Sala Luna-Sole
+  celeste:['#DCEFFA', '#9FCDEB', '#1F4E6B'],       // Sala Luna (y la Sala Luna-Sole del Taller de Verano)
+  mandarina:['#FBB778', '#E58E3C', '#5C2E05'],     // Sala Sole (cuando vuelva a estar sola): naranjo más prendido que el Atelier de arte
   rojo:['#F5BDB7', '#DE8379', '#6E1D16'],
-  verde:['#C4E3B6', '#8FC27D', '#2C5320'],
+  verdeMedio:['#9FCB8B', '#6FA65A', '#1F3D14'],    // Patio verde: el verde más oscuro de los pastel (el Puente sigue aparte)
+  verde:['#C4E3B6', '#8FC27D', '#2C5320'],         // Huerto (el verde que tenía el Patio verde)
   amarilloFuerte:['#F8DB63', '#D6B42C', '#4A3A04'], // Patio de ruedas (el patio amarillo): más prendido que la Sala Stella
   gris:['#E1E1DE', '#B5B5B0', '#3B3B38'],
   morado:['#E1D3F4', '#BBA2E2', '#482C70'],
@@ -5655,15 +5657,14 @@ const HOR_PAL = {
   blanco:['#FFFFFF', '#C9C1B1', '#2B2B2B'],         // Baño
   fucsia:['#F3AAD6', '#D671AF', '#5E1446'],         // Atelier del cuerpo (Dani: «así estaba antes», rosado)
   rosado:['#FBDBEC', '#EBACCD', '#76274F'],         // Gran atelier: rosa pastel, más suave que el Atelier del cuerpo
-  verdeClaro:['#E9F6CC', '#BCDB86', '#3E5A16'],
   cafe:['#DDBE89', '#BE9852', '#4E340B'],
   verdeOscuro:['#4E7A5B', '#3B6347', '#FFFFFF']
 };
 function horPal(g, L){
   if (!L) return null;
   const w = slug(L.nombre).split('-'), h = (...p) => p.some(x => w.includes(x));
-  if (L.tipo === 'sala') { const z = w.concat(slug(g).split('-')); return z.includes('stella') ? 'amarillo' : z.includes('luna') || z.includes('sole') ? 'celeste' : null; }
-  if (h('patio')) { if (h('rojo')) return 'rojo'; if (h('verde')) return 'verde'; if (h('azul')) return 'azulFuerte'; if (h('amarillo')) return 'amarilloFuerte'; if (h('techado')) return 'gris'; }
+  if (L.tipo === 'sala') { const z = w.concat(slug(g).split('-')); return z.includes('stella') ? 'amarillo' : z.includes('luna') ? 'celeste' : z.includes('sole') ? 'mandarina' : null; }
+  if (h('patio')) { if (h('rojo')) return 'rojo'; if (h('verde')) return 'verdeMedio'; if (h('azul')) return 'azulFuerte'; if (h('amarillo')) return 'amarilloFuerte'; if (h('techado')) return 'gris'; }
   if (h('ruedas')) return 'amarilloFuerte';
   if (h('luz')) return 'morado';
   if (h('cuerpo', 'movimiento', 'mov')) return 'fucsia';
@@ -5672,7 +5673,7 @@ function horPal(g, L){
   if (h('gran') && h('atelier')) return 'rosado';
   if (h('bano', 'banos')) return 'blanco';
   if (h('arte')) return 'naranjo';
-  if (h('huerto')) return 'verdeClaro';
+  if (h('huerto')) return 'verde';
   if (h('granjita', 'granja')) return 'cafe';
   if (h('puente')) return 'verdeOscuro';
   return null;
