@@ -5649,12 +5649,12 @@ const HOR_PAL = {
   amarilloFuerte:['#F8DB63', '#D6B42C', '#4A3A04'], // Patio de ruedas (el patio amarillo): más prendido que la Sala Stella
   gris:['#E1E1DE', '#B5B5B0', '#3B3B38'],
   morado:['#E1D3F4', '#BBA2E2', '#482C70'],
-  rosado:['#FBDBEC', '#EBACCD', '#76274F'],
+  azulFuerte:['#8DAEE8', '#5F86D2', '#102A5C'],    // Atelier del cuerpo (Dani: «azul como el color del suelo»): más fuerte que el Patio azul
   verdeAgua:['#C9EEE5', '#86CFBF', '#1C5A4F'],
   terracota:['#E6B79E', '#C98663', '#5E2912'],
   naranjo:['#FDD4A6', '#EFAA62', '#7A410E'],
   blanco:['#FFFFFF', '#C9C1B1', '#2B2B2B'],         // Baño
-  fucsia:['#F3AAD6', '#D671AF', '#5E1446'],         // Gran atelier (Dani: «dime tú»): más fuerte que el rosado del Atelier del cuerpo
+  fucsia:['#F3AAD6', '#D671AF', '#5E1446'],         // Gran atelier (Dani: «dime tú»)
   verdeClaro:['#E9F6CC', '#BCDB86', '#3E5A16'],
   cafe:['#DDBE89', '#BE9852', '#4E340B'],
   verdeOscuro:['#4E7A5B', '#3B6347', '#FFFFFF']
@@ -5666,7 +5666,7 @@ function horPal(g, L){
   if (h('patio')) { if (h('rojo')) return 'rojo'; if (h('verde')) return 'verde'; if (h('azul')) return 'azul'; if (h('amarillo')) return 'amarilloFuerte'; if (h('techado')) return 'gris'; }
   if (h('ruedas')) return 'amarilloFuerte';
   if (h('luz')) return 'morado';
-  if (h('cuerpo', 'movimiento', 'mov')) return 'rosado';
+  if (h('cuerpo', 'movimiento', 'mov')) return 'azulFuerte';
   if (h('gusto')) return 'verdeAgua';
   if (h('terraza')) return 'terracota';
   if (h('gran') && h('atelier')) return 'fucsia';
