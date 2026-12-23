@@ -821,7 +821,7 @@ hr.soft{border:none;border-top:1px solid var(--border);margin:14px 0}
 .hor-b.corto .hor-b-n{font-weight:600}
 .hor-b-h{font-size:11px;opacity:.8;font-variant-numeric:tabular-nums;white-space:nowrap}
 .hor-atelier{background:var(--green-pastel);color:var(--moss);border-color:var(--green-mid)}
-.hor-patio{background:var(--yellow-soft);color:#5F4F10;border-color:#E9D78E}
+.hor-patio{background:#EFE9DD;color:#4A4030;border-color:#D3C8B2}
 .hor-sala{background:#F1ECE2;color:var(--dark);border-color:#DCD3C2}
 .hor-vacio{background:transparent;color:var(--gray-light);border:1px dashed #D5CDBD}
 .hor-b.hor-ch{box-shadow:inset 3px 0 0 #C0562A}
@@ -3521,6 +3521,7 @@ const PY_ESP_BS = [
   ['patio', 'Patio rojo', ['Cuerpo/Movimiento/Gestual', 'Materia/Sensorial']],
   ['patio', 'Patio azul', ['Cuerpo/Movimiento/Gestual', 'Materia/Sensorial']],
   ['patio', 'Patio verde', ['Naturaleza', 'Cuerpo/Movimiento/Gestual']],
+  ['patio', 'Patio amarillo', ['Cuerpo/Movimiento/Gestual', 'Materia/Sensorial']],
   ['patio', 'Terraza', ['Luz/Sombra/Espacio', 'Gráfica/Dibujo/Plástica/Visual', 'Naturaleza']],
   ['patio', 'Huerto', ['Naturaleza']],
   ['patio', 'Puente', ['Cuerpo/Movimiento/Gestual']],
@@ -3530,7 +3531,7 @@ const PY_ESP_BS = [
 const PY_ESP_TIPOS = [['atelier', 'Ateliers'], ['patio', 'Patios y otros espacios']];
 /* 22/12 (Dani): espacios que se suman después a los computadores que ya tenían su lista. Se agregan una sola vez:
    si alguien lo quita, no vuelve; si ya tenía uno con ese nombre, no se repite */
-const PY_ESP_NUEVOS = ['bano'];
+const PY_ESP_NUEVOS = ['bano', 'patio-amarillo'];  // 23/12: Patio amarillo (Dani lo nombró al elegir los colores)
 const pyCentroDe = gid => (GRUPOS[gid] || {}).centro || 'Bianca Stella';
 function pyCentroCfg(c){
   const r = pyRaiz(); c = c || pyCentroDe(r.cur);
@@ -5615,6 +5616,44 @@ function horHoyProys(g, l, d){
   return horOrden(h).filter(horValida).map(f => { const L = horLugar(g, horDiaDe(h, l, d)[f.id]), ps = L ? horProys(g, l, d, f.id) : []; return ps.length ? horH(f.desde) + ' ' + L.nombre + ' (' + ps.map(p => p.hilo).join(', ') + ')' : ''; }).filter(Boolean);
 }
 
+/* 23/12 (Dani): cada lugar con su color en el calendario, todos pastel. Se reconoce por el nombre (sirve en cualquier
+   computador y en cualquier centro); lo que no calza queda con el color de su tipo. [fondo, borde, letra] */
+const HOR_PAL = {
+  amarillo:['#FBF3D2', '#E3CD78', '#5F4F10'],      // Sala Stella: el amarillo que ya había
+  celeste:['#DCEFFA', '#9FCDEB', '#1F4E6B'],       // Sala Luna-Sole
+  rojo:['#F5BDB7', '#DE8379', '#6E1D16'],
+  verde:['#C4E3B6', '#8FC27D', '#2C5320'],
+  azul:['#C3D3F3', '#8CA9E0', '#1E3B70'],
+  amarilloFuerte:['#F8DB63', '#D6B42C', '#4A3A04'], // más prendido que la Sala Stella
+  gris:['#E1E1DE', '#B5B5B0', '#3B3B38'],
+  morado:['#E1D3F4', '#BBA2E2', '#482C70'],
+  rosado:['#FBDBEC', '#EBACCD', '#76274F'],
+  verdeAgua:['#C9EEE5', '#86CFBF', '#1C5A4F'],
+  terracota:['#E6B79E', '#C98663', '#5E2912'],
+  naranjo:['#FDD4A6', '#EFAA62', '#7A410E'],
+  blanco:['#FFFFFF', '#C9C1B1', '#2B2B2B'],
+  verdeClaro:['#E9F6CC', '#BCDB86', '#3E5A16'],
+  cafe:['#DDBE89', '#BE9852', '#4E340B'],
+  verdeOscuro:['#4E7A5B', '#3B6347', '#FFFFFF']
+};
+function horPal(g, L){
+  if (!L) return null;
+  const w = slug(L.nombre).split('-'), h = (...p) => p.some(x => w.includes(x));
+  if (L.tipo === 'sala') { const z = w.concat(slug(g).split('-')); return z.includes('stella') ? 'amarillo' : z.includes('luna') || z.includes('sole') ? 'celeste' : null; }
+  if (h('patio')) { if (h('rojo')) return 'rojo'; if (h('verde')) return 'verde'; if (h('azul')) return 'azul'; if (h('amarillo')) return 'amarilloFuerte'; if (h('techado')) return 'gris'; }
+  if (h('luz')) return 'morado';
+  if (h('cuerpo', 'movimiento', 'mov')) return 'rosado';
+  if (h('gusto')) return 'verdeAgua';
+  if (h('terraza')) return 'terracota';
+  if (h('gran') && h('atelier')) return 'blanco';
+  if (h('arte')) return 'naranjo';
+  if (h('huerto')) return 'verdeClaro';
+  if (h('granjita', 'granja')) return 'cafe';
+  if (h('puente')) return 'verdeOscuro';
+  return null;
+}
+const horPalCss = (g, L) => { const k = horPal(g, L), c = k && HOR_PAL[k]; return c ? `background:${c[0]};border-color:${c[1]};color:${c[2]};` : ''; };
+
 /* ---------- el calendario semanal (o.l = el lunes de la semana; o.px = escala; o.print = para la hoja) ---------- */
 function horSemanaHTML(g, o){
   o = o || {};
@@ -5623,7 +5662,8 @@ function horSemanaHTML(g, o){
   const t0 = Math.floor(Math.min(...fs.map(f => horMin(f.desde))) / 60) * 60, t1 = Math.max(...fs.map(f => horMin(f.hasta))), alto = Math.round((t1 - t0) * PX), y = m => Math.round((m - t0) * PX);
   const horas = []; for (let m = t0; m <= t1; m += 60) horas.push(m);
   const lineas = horas.map(m => `<span class="hor-linea" style="top:${y(m)}px"></span>`).join('');
-  let hayCh = false, hayP = false;
+  let hayCh = false, hayP = false, hayV = false;
+  const usados = {};
   const cab = PY_DIAS.map(([d, D], di) => { const sn = horSinDia(g, pyMas(l, di)); return `<div class="hor-dh"><b>${esc(D)}</b><small>${esc(pyDM(pyMas(l, di)))}</small>${sn ? `<small class="hor-sn-t">Sin niños: ${esc(sn.titulo || calTipoNom(sn.tipo))}</small>` : ''}</div>`; }).join('');
   const cols = PY_DIAS.map(([d, D], di) => {
     const sn = horSinDia(g, pyMas(l, di));
@@ -5632,18 +5672,22 @@ function horSemanaHTML(g, o){
       const hh = Math.max(Math.round((horMin(f.hasta) - horMin(f.desde)) * PX) - 2, 10), corto = hh < 36, nom = L ? L.nombre : 'Sin lugar';
       if (ch.length) hayCh = true;
       if (p) hayP = true;
+      if (L) usados[L.id] = L; else hayV = true;
       /* en el bloque, «Habitar el agua + 2»; en el título, todos con su pregunta */
       const tit = D + ' ' + horRango(f) + ': ' + nom + (ps.length ? ' · ' + ps.map(x => { const q = horPreg(g, l, x); return x.hilo + (q ? ' (' + q + ')' : ''); }).join('; ') : '') + (ch.length ? '. ' + ch.join('. ') : '');
       const pp = p ? `<span class="hor-b-p">${esc(horPsCorto(ps))}</span>` : '';
-      return `<div class="hor-b ${L ? 'hor-' + L.tipo : 'hor-vacio'}${ch.length ? ' hor-ch' : ''}${corto ? ' corto' : ''}" style="top:${y(horMin(f.desde))}px;height:${hh}px" title="${esc(tit)}">${corto
+      return `<div class="hor-b ${L ? 'hor-' + L.tipo : 'hor-vacio'}${ch.length ? ' hor-ch' : ''}${corto ? ' corto' : ''}" style="${horPalCss(g, L)}top:${y(horMin(f.desde))}px;height:${hh}px" title="${esc(tit)}">${corto
         ? `<span class="hor-b-n">${ch.length ? '⚠ ' : ''}${esc(horH(f.desde))} ${esc(nom)}${p ? ' · ' + pp : ''}</span>`
         : `<span class="hor-b-n">${ch.length ? '⚠ ' : ''}${esc(nom)}</span>${pp}${!p || hh >= 52 ? `<span class="hor-b-h">${esc(horRango(f))}</span>` : ''}`}</div>`;
     }).join('')}</div>`;
   }).join('');
   const eje = `<div class="hor-eje">${horas.map(m => `<span class="hor-eje-h" style="top:${y(m)}px">${Math.floor(m / 60)}:00</span>`).join('')}</div>`;
   const quien = o.print ? '' : horQuien(horSemDe(h, l));
+  /* la leyenda: cada lugar de esta semana con su color (primero la sala, después ateliers y patios en el orden del centro) */
+  const ley = [usados[HOR_SALA]].concat(PY_ESP_TIPOS.flatMap(([t]) => horEspacios(g).filter(e => (e.tipo === 'atelier' ? 'atelier' : 'patio') === t && usados[e.id]).map(e => usados[e.id]))).filter(Boolean)
+    .map(L => `<span><i class="hor-${L.tipo}" style="${horPalCss(g, L)}"></i>${esc(L.nombre)}</span>`).join('');
   return `<div class="hor-wrap"><div class="hor-sem" style="--alto:${alto}px" aria-label="Horario de ${esc((GRUPOS[g] || {}).nombre || g)}, semana ${esc(horRangoSem(l))}"><div class="hor-dh"></div>${cab}${eje}${cols}</div></div>
-    <div class="hor-ley"><span><i class="hor-atelier"></i>Atelier</span><span><i class="hor-patio"></i>Patio u otro espacio</span><span><i class="hor-sala"></i>Su sala</span><span><i class="hor-vacio"></i>Sin lugar</span>${hayP ? '<span><em>En cursiva, el ' + horOPil(g, 'proyecto o pilar', 'proyecto') + ' que se trabaja ahí</em></span>' : ''}${hayCh ? '<span>⚠ Otro grupo tiene ese espacio a esa hora</span>' : ''}</div>
+    <div class="hor-ley">${ley}${hayV ? '<span><i class="hor-vacio"></i>Sin lugar</span>' : ''}${hayP ? '<span><em>En cursiva, el ' + horOPil(g, 'proyecto o pilar', 'proyecto') + ' que se trabaja ahí</em></span>' : ''}${hayCh ? '<span>⚠ Otro grupo tiene ese espacio a esa hora</span>' : ''}</div>
     ${o.print ? '' : quien ? `<p class="tiny" style="margin:0 0 12px">${esc(quien)}</p>` : '<div style="margin-bottom:12px"></div>'}`;
 }
 
