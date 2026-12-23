@@ -5643,7 +5643,6 @@ function horHoyProys(g, l, d){
 const HOR_PAL = {
   amarillo:['#FBF3D2', '#E3CD78', '#5F4F10'],      // Sala Stella: el amarillo que ya había
   celeste:['#DCEFFA', '#9FCDEB', '#1F4E6B'],       // Sala Luna (y la Sala Luna-Sole del Taller de Verano)
-  mandarina:['#FBB778', '#E58E3C', '#5C2E05'],     // Sala Sole (cuando vuelva a estar sola): naranjo más prendido que el Atelier de arte
   rojo:['#F5BDB7', '#DE8379', '#6E1D16'],
   verdeMedio:['#9FCB8B', '#6FA65A', '#1F3D14'],    // Patio verde: el verde más oscuro de los pastel (el Puente sigue aparte)
   verde:['#C4E3B6', '#8FC27D', '#2C5320'],         // Huerto (el verde que tenía el Patio verde)
@@ -5653,7 +5652,8 @@ const HOR_PAL = {
   azulFuerte:['#8DAEE8', '#5F86D2', '#102A5C'],    // Patio azul
   verdeAgua:['#C9EEE5', '#86CFBF', '#1C5A4F'],
   terracota:['#E6B79E', '#C98663', '#5E2912'],
-  naranjo:['#FDD4A6', '#EFAA62', '#7A410E'],
+  naranjo:['#FDD4A6', '#EFAA62', '#7A410E'],        // Sala Sole (cuando vuelva a estar sola; Dani)
+  lila:['#C8AAEE', '#9F7BDB', '#2F1460'],           // Atelier de arte (Dani: «quizás lila»): más fuerte que el morado del Atelier de luz
   blanco:['#FFFFFF', '#C9C1B1', '#2B2B2B'],         // Baño
   fucsia:['#F3AAD6', '#D671AF', '#5E1446'],         // Atelier del cuerpo (Dani: «así estaba antes», rosado)
   rosado:['#FBDBEC', '#EBACCD', '#76274F'],         // Gran atelier: rosa pastel, más suave que el Atelier del cuerpo
@@ -5663,7 +5663,7 @@ const HOR_PAL = {
 function horPal(g, L){
   if (!L) return null;
   const w = slug(L.nombre).split('-'), h = (...p) => p.some(x => w.includes(x));
-  if (L.tipo === 'sala') { const z = w.concat(slug(g).split('-')); return z.includes('stella') ? 'amarillo' : z.includes('luna') ? 'celeste' : z.includes('sole') ? 'mandarina' : null; }
+  if (L.tipo === 'sala') { const z = w.concat(slug(g).split('-')); return z.includes('stella') ? 'amarillo' : z.includes('luna') ? 'celeste' : z.includes('sole') ? 'naranjo' : null; }
   if (h('patio')) { if (h('rojo')) return 'rojo'; if (h('verde')) return 'verdeMedio'; if (h('azul')) return 'azulFuerte'; if (h('amarillo')) return 'amarilloFuerte'; if (h('techado')) return 'gris'; }
   if (h('ruedas')) return 'amarilloFuerte';
   if (h('luz')) return 'morado';
@@ -5672,7 +5672,7 @@ function horPal(g, L){
   if (h('terraza')) return 'terracota';
   if (h('gran') && h('atelier')) return 'rosado';
   if (h('bano', 'banos')) return 'blanco';
-  if (h('arte')) return 'naranjo';
+  if (h('arte')) return 'lila';
   if (h('huerto')) return 'verde';
   if (h('granjita', 'granja')) return 'cafe';
   if (h('puente')) return 'verdeOscuro';
