@@ -1841,8 +1841,9 @@ const COMO = [
     {k:'ritmo', l:'Ritmo', c:'Ritmo', o:['Calmado', 'Rápido']}]},
   {s:'Su atención', qs:[{k:'atencion', o:['Se queda en lo suyo mucho rato', 'Cambia cuando ve otro material', 'Cambia cuando un compañero usa algo', 'Cambia de acción']}]},
   {s:'Con los demás', qs:[
-    {k:'juega', l:'¿Cómo juega?', o:['Juega solo', 'Al lado de otros', 'Con otros']},
-    {k:'comparte', l:'¿Comparte el material?', o:['Comparte el material', 'Le cuesta compartir']},
+    {k:'juega', l:'¿Cómo juega?', c:'Cómo juega', o:['Juega solo', 'Al lado de otros', 'Con otros', 'Liderando', 'Aportando ideas', 'Esperando instrucciones de los demás']},
+    /* Dani 23/12: no se trata de que preste lo que está usando; lo que importa es qué hace cuando termina (el material es de todos) */
+    {k:'suelta', l:'¿Qué hace cuando termina de usar un material?', ay:'Mientras lo usa no tiene por qué prestarlo. Cuando termina, el material es de todos.', c:'Cuando termina con el material', o:['Lo deja disponible para los demás', 'Se lo pasa a quien lo estaba esperando', 'Le cuesta soltarlo']},
     {k:'imita', l:'¿Imita a otros o propone ideas?', o:['Imita a otros', 'Propone ideas a otros']},
     /* Dani 23/12: el cómo, sobre todo cuando juega con otros o imita a otros (sin nombrar a quién) */
     {k:'adulto', l:'Busca al adulto', c:'Busca al adulto', o:['Para mostrar', 'Para pedir ayuda', 'Para confirmar'], txts:[{k:'demasDesc', l:'Descríbelo: ¿cómo lo hace con los demás?', ph:'Ej.: cuando juega con otros, propone a qué jugar; imita un gesto y después lo cambia'}]}]},
@@ -1859,7 +1860,7 @@ const COMO_QS = COMO.flatMap(x => x.qs);
 const COMO_TXTS = COMO_QS.flatMap(q => q.txts || []);
 /* respuestas antiguas que ya no se preguntan así: se siguen mostrando ("uso" no, porque se sacó) */
 /* «Cómo comprende una invitación» se sacó el 23/12 (Dani: muy parecida a otra de más arriba); lo ya marcado se sigue viendo */
-const COMO_VIEJAS = [{k:'texturas', c:'Con texturas como barro o pintura'}, {k:'nuevo', c:'Ante algo nuevo o un error'}, {k:'invita', c:'Invitación a'}, {k:'comprende', c:'Comprende una invitación'}];
+const COMO_VIEJAS = [{k:'texturas', c:'Con texturas como barro o pintura'}, {k:'nuevo', c:'Ante algo nuevo o un error'}, {k:'invita', c:'Invitación a'}, {k:'comprende', c:'Comprende una invitación'}, {k:'comparte', c:'Compartir (pregunta anterior)'}];
 const INVITA_O = ['Explorar', 'Jugar', 'Pintar', 'Crear', 'Construir', 'Escribir'];
 /* una respuesta antigua de una sola opción se lee como un arreglo de una */
 const comoArr = v => Array.isArray(v) ? v.filter(x => typeof x === 'string' && x) : (typeof v === 'string' && v ? [v] : []);
@@ -2039,7 +2040,7 @@ function comoCard(n, cf){
           const an = c.ante || {};
           return `<p class="tiny" style="margin:2px 0 4px">En dos pasos, una opción en cada uno.</p>${[['primero', 'Primero'], ['despues', 'Después']].map(([k, t]) => `<div class="como-q">${t}</div><div class="chips como-ch">${q.o.map((o, oi) => chip(an[k] === o, `data-act="ante" data-n="${n.id}" data-p="${k}" data-o="${oi}"`, o)).join('')}</div>`).join('')}`;
         }
-        return `${q.l ? `<div class="como-q${q.k === 'comprende' ? ' como-sq' : ''}">${esc(cf.periodo && q.k === 'emocion' ? '¿Se emociona con lo que hace?' : q.l)}</div>` : ''}<div class="chips como-ch">${q.o.map((o, oi) => chip(onC(q, o), `data-act="como" data-n="${n.id}" data-k="${q.k}" data-o="${oi}"`, o)).join('')}</div>${(q.txts || []).map(t => `<div class="como-txt"><label for="como-${sk}-${t.k}">${esc(t.l)}</label>${t.corto ? `<input class="inp" id="como-${sk}-${t.k}" data-n="${n.id}" data-comotxt="${t.k}" value="${esc(c[t.k] || '')}" placeholder="${esc(t.ph)}" autocomplete="off">` : `<textarea class="inp" id="como-${sk}-${t.k}" data-n="${n.id}" data-comotxt="${t.k}" style="min-height:56px" placeholder="${esc(t.ph)}">${esc(c[t.k] || '')}</textarea>`}</div>`).join('')}`;
+        return `${q.l ? `<div class="como-q${q.k === 'comprende' ? ' como-sq' : ''}">${esc(cf.periodo && q.k === 'emocion' ? '¿Se emociona con lo que hace?' : q.l)}</div>` : ''}${q.ay ? `<p class="tiny" style="margin:-2px 0 6px">${esc(q.ay)}</p>` : ''}<div class="chips como-ch">${q.o.map((o, oi) => chip(onC(q, o), `data-act="como" data-n="${n.id}" data-k="${q.k}" data-o="${oi}"`, o)).join('')}</div>${(q.txts || []).map(t => `<div class="como-txt"><label for="como-${sk}-${t.k}">${esc(t.l)}</label>${t.corto ? `<input class="inp" id="como-${sk}-${t.k}" data-n="${n.id}" data-comotxt="${t.k}" value="${esc(c[t.k] || '')}" placeholder="${esc(t.ph)}" autocomplete="off">` : `<textarea class="inp" id="como-${sk}-${t.k}" data-n="${n.id}" data-comotxt="${t.k}" style="min-height:56px" placeholder="${esc(t.ph)}">${esc(c[t.k] || '')}</textarea>`}</div>`).join('')}`;
       }).join('')}</div>`).join('')}
     </div>`;
 }
@@ -2217,7 +2218,7 @@ function esNina(n){ if (n.genero) return n.genero === 'f'; return /a$/.test(sinT
 const fm = (n, f, m) => esNina(n) ? f : m;
 function diasDesde(iso){ const a = new Date(hoyISO() + 'T12:00:00'), b = new Date(iso + 'T12:00:00'); return Math.round((a - b) / 864e5); }
 /* qué sección de "Cómo es" tiene alguna respuesta (las 9 del borrador) */
-const SECC_DE = Object.fromEntries(COMO.flatMap((sec, i) => sec.qs.map(q => [q.k, i])).concat([['uso', 1], ['texturas', 1], ['nuevo', 7], ['invita', 6], ['comprende', 6]]));
+const SECC_DE = Object.fromEntries(COMO.flatMap((sec, i) => sec.qs.map(q => [q.k, i])).concat([['uso', 1], ['texturas', 1], ['nuevo', 7], ['invita', 6], ['comprende', 6], ['comparte', 4]]));
 function seccionesRespondidas(n){
   const st = new Set();
   comoDeNino(n).forEach(r => { const c = r.como && r.como[n.id]; if (!c) return; Object.keys(c).forEach(k => { if (!(k in SECC_DE)) return; const v = c[k]; const ok = k === 'tex' ? texFilas(v).length : k === 'ante' ? !!anteTxt(v) : comoArr(v).length; if (ok) st.add(SECC_DE[k]); }); });
@@ -2347,7 +2348,7 @@ function asiSeMuestra(n){
     ${dem ? `<p class="small" style="margin-top:6px">Cuánto se demoró en volver a estar bien: ${esc(dem.como[n.id].demora)} <span class="tiny">· ${esc(dem.fecha)}</span></p>` : ''}
     ${lista(fr.map(r => ({r, t:[comoArr(r.como[n.id].frustra).map(minus).join(', '), comoArr(r.como[n.id].frustraCom).length ? 'lo comunica ' + joinY(comoArr(r.como[n.id].frustraCom).map(minus)) : '', String(r.como[n.id].frustraDesc || '').trim(), anteTxt(r.como[n.id].ante)].filter(Boolean).join(' · ')})))}</details>`;
   /* con los demás: reparto */
-  const JUEGA = ['Juega solo', 'Al lado de otros', 'Con otros'], cj = Object.fromEntries(JUEGA.map(o => [o, 0]));
+  const JUEGA = COMO_QS.find(q => q.k === 'juega').o, cj = Object.fromEntries(JUEGA.map(o => [o, 0]));
   const rj = rs.filter(r => comoArr(r.como[n.id].juega).length); rj.forEach(r => comoArr(r.como[n.id].juega).forEach(o => { if (o in cj) cj[o]++; }));
   const totJ = JUEGA.reduce((s, o) => s + cj[o], 0);
   const demas = `<details class="asi-tema"><summary aria-label="${esc(rj.length >= 3 ? 'Con los demás: ' + JUEGA.map(o => minus(o) + ' ' + cj[o]).join(', ') + ', en ' + pl(rj.length, 'registro', 'registros') : 'Con los demás: todavía no hay suficientes registros')}"><span class="asi-t">Con los demás</span>${rj.length >= 3 ? `<span class="asi-rep" aria-hidden="true">${JUEGA.map(o => `<span class="asi-rep-f"><span class="asi-rep-l">${esc(o)}</span><span class="asi-rep-b"><span style="width:${totJ ? (cj[o] / totJ * 100).toFixed(1) : 0}%"></span></span><span class="asi-rep-v">${cj[o]}</span></span>`).join('')}</span><span class="tiny asi-n">en ${pl(rj.length, 'registro', 'registros')}</span>` : falta}</summary>
