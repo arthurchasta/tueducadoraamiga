@@ -1413,7 +1413,7 @@ SCREENS.nino = () => {
   const ints = interesesConteo(rs, n.id), citas = citasDeNino(n), como = comoResumen(n);
   return `<a class="link noprint" data-go="ninos">← ${esc(GRUPOS[n.grupo].nombre)}</a>
     ${state.editNino === n.id && !isDir() ? `<div class="card" style="margin:12px 0 16px">${nombreForm(n)}</div>` : `<div class="row" style="margin:12px 0 16px">${avatar(n, 'lg')}<div style="min-width:0"><div class="row" style="gap:6px;flex-wrap:wrap"><h1 class="h1" style="margin:0">${esc(n.nombre)}</h1>${isDir() ? '' : editBtn(n)}</div><div class="muted small">${esc(edadDe(n))}${cumpleDe(n) ? ' · cumple el ' + esc(cumpleDe(n)) : ''}${jorTxt(n) ? ' · ' + esc(jorTxt(n)) : ''} · ${esc(GRUPOS[n.grupo].nombre)}</div></div></div>`}
-    <button class="btn btn-primary btn-big btn-block noprint" style="margin-bottom:14px" data-go="registrar" data-pre="${n.id}">${I.plus} Registrar a ${esc(n.nombre)}</button>
+    <button class="btn btn-primary btn-big btn-block noprint" style="margin-bottom:14px" data-go="registrar" data-pre="${n.id}"${diags().some(x => x.nino === n.id) ? '' : ' data-tipo="diag"'}>${I.plus} Registrar a ${esc(n.nombre)}</button>
     ${diagFicha(n)}
     <div class="grid2">
       <div class="card"><div class="eyebrow">Le interesa</div><div class="chips">${ints.length ? ints.map(x => `<span class="chip acc static">${esc(x.t)} · ${x.n}</span>`).join('') : '<span class="small muted">Todavía nada</span>'}</div>${ints.length ? '<p class="tiny" style="margin-top:6px">Cuántas veces apareció en sus registros.</p>' : ''}</div>
@@ -1563,7 +1563,16 @@ async function textoDe(file){
 }
 const tamTxt = b => b >= 1048576 ? (b / 1048576).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB';
 const palabras = t => String(t || '').split(/\s+/).filter(Boolean).length;
-function diagVacio(pre){ return {nino:pre || null, fijo:!!pre, fecha:hoyISO(), periodo:'', autor:yo(), texto:'', docs:[]}; }
+function diagVacio(pre){ return {nino:pre || null, fijo:!!pre, fecha:hoyISO(), periodo:'', autor:yo(), texto:'', docs:[], gustosDe:{}}; }
+/* Dani 23/12: sin informe, el diagnóstico arma la idea de lo que le gusta y de cómo es. Lo que le gusta: los temas de siempre
+   (los mismos de Intereses y preguntas), los intereses que ya salieron en el grupo y los que agreguen */
+const diagGustosSel = (d, id) => { d.gustosDe = d.gustosDe || {}; return d.gustosDe[id] = d.gustosDe[id] || []; };
+function diagGustos(n, d){
+  const sel = diagGustosSel(d, n.id);
+  const ops = TEMAS.map(t => t.titulo).concat(opcionesInteres(n.grupo).map(cap), sel).filter((x, i, a) => x && a.findIndex(y => normTxt(y) === normTxt(x)) === i);
+  return `<div class="field"><label class="lbl">¿Qué le gusta?</label><div class="help">Toca lo que has visto que le gusta. Puedes marcar varios o agregar otro.</div>
+    <div class="chips">${ops.map(o => { const on = sel.some(y => normTxt(y) === normTxt(o)); return `<span class="chip ${on ? 'on' : ''}" data-act="dggusto" data-v="${esc(o)}">${on ? '✓ ' : ''}${esc(o)}</span>`; }).join('')}<span class="chip" data-act="dggustootro">+ Otro</span></div></div>`;
+}
 function diagSync(){
   const d = state.diag; if (!d) return;
   [['dg-periodo', 'periodo'], ['dg-fecha', 'fecha'], ['dg-autor', 'autor'], ['dg-texto', 'texto']].forEach(([id, k]) => { const el = document.getElementById(id); if (el) d[k] = el.value; });
@@ -1571,19 +1580,21 @@ function diagSync(){
 }
 function regDiag(){
   const pre = state.nuevo && state.nuevo.fijo ? state.nuevo.ninos[0] : null;
+  if (!state.nuevo) state.nuevo = nuevoVacio();
   if (!state.diag) state.diag = diagVacio(pre);
   const d = state.diag, gs = gruposVisibles(), ns = ordenar(db.ninos.filter(x => gs.includes(x.grupo))), n = nino(d.nino);
   const y = (d.fecha || hoyISO()).slice(0, 4), leyendo = d.docs.some(x => x.leyendo);
   let h = `<div class="eyebrow">Nuevo diagnóstico o informe</div><h1 class="h1">${n && d.fijo ? 'Diagnóstico o informe de ' + esc(n.nombre) : 'Un diagnóstico, informe o documento'}</h1>
     ${n && d.fijo ? `<p class="noprint" style="margin:-2px 0 10px"><a class="link" data-go="nino" data-nino="${n.id}">← Volver a su ficha</a></p>` : ''}
-    <p class="lead">Lo que observaron de un niño o niña en un período (el año, un semestre), sin proyecto ni experiencia. Puedes escribirlo aquí, adjuntar sus informes, o las dos cosas. Queda en su ficha y le da más información a la IA para proyectar.</p>`;
+    <p class="lead">Lo que han visto de un niño o niña en un período (el comienzo del año, un semestre), sin proyecto ni experiencia. Si no hay informe, anota lo que le gusta y cómo es; si hay informes (también de sus terapeutas), adjúntalos. O las dos cosas. Queda en su ficha y le da más información a la IA para proyectar.</p>`;
   if (!d.fijo) h += `<div class="field"><label class="lbl">¿De quién?</label><div class="chips reg-quien">${ns.map(x => `<span class="chip ${x.id === d.nino ? 'on' : ''}" data-act="dgnino" data-v="${x.id}">${x.id === d.nino ? '✓ ' : ''}${esc(x.nombre)}</span>`).join('')}</div>${ns.length ? '' : '<p class="muted small" style="margin-top:8px">Todavía no hay niños en tu grupo. Agrégalos en Mi grupo.</p>'}</div>`;
   h += `<div class="field"><label class="lbl" for="dg-periodo">¿De qué período?</label>
       <div class="chips" style="margin-bottom:8px">${['Año ' + y, '1er semestre ' + y, '2º semestre ' + y].map(pp => `<span class="chip ${d.periodo === pp ? 'on' : ''}" data-act="dgper" data-v="${esc(pp)}">${esc(pp)}</span>`).join('')}</div>
       <input class="inp" id="dg-periodo" value="${esc(d.periodo)}" placeholder="Ej.: Año 2026, 1er semestre 2026, marzo a junio" autocomplete="off"></div>
     <div class="row" style="gap:12px;flex-wrap:wrap;align-items:flex-end"><div class="field"><label class="lbl" for="dg-fecha">Fecha</label><input class="inp" type="date" id="dg-fecha" value="${esc(d.fecha)}" style="max-width:200px"></div>
       <div class="field" style="flex:1;min-width:200px"><label class="lbl" for="dg-autor">¿Quién lo escribió?</label><input class="inp" id="dg-autor" value="${esc(d.autor)}" autocomplete="off"></div></div>
-    <div class="field"><label class="lbl" for="dg-texto">Lo que observamos <span class="tiny">(opcional si adjuntas un informe)</span></label>
+    ${n ? diagGustos(n, d) + comoCard(n, {sub:'Lo que han visto en este período, no una etiqueta', periodo:true}) : '<p class="small muted" style="margin:0 0 16px">Elige de quién es para anotar lo que le gusta y cómo es.</p>'}
+    <div class="field"><label class="lbl" for="dg-texto">Lo que observamos <span class="tiny">(opcional)</span></label>
       <textarea class="inp" id="dg-texto" style="min-height:140px" placeholder="Cómo llegó y cómo está hoy, lo que le interesa, cómo se relaciona con los demás y con los materiales, qué lo ayuda, lo que nos preocupa...">${esc(d.texto)}</textarea></div>
     <div class="field"><label class="lbl">Documentos</label><div class="help">Sus informes, diagnósticos o evaluaciones, en PDF o Word, con sus fotos. Puedes poner uno o varios. La app lee su texto para que la IA lo tenga en cuenta.</div>
       ${d.docs.map((x, i) => `<div class="dg-doc"><div style="flex:1;min-width:0"><div class="dg-n">${esc(x.nombre)} <span class="tiny">${tamTxt(x.tam)}</span></div>
@@ -1607,13 +1618,15 @@ async function guardarDiag(){
   diagSync();
   const d = state.diag, n = d && nino(d.nino);
   if (!n) { toast('Elige de quién es'); return; }
-  if (!conTexto(d.texto) && !d.docs.length) { toast('Escribe lo que observaron o adjunta un documento'); return; }
+  const gustos = diagGustosSel(d, n.id).slice(), como = comoLimpio(pn(n.id).como);
+  if (!conTexto(d.texto) && !d.docs.length && !gustos.length && !Object.keys(como).length) { toast('Anota algo: lo que le gusta, cómo es, lo que observaron o un documento'); return; }
   if (d.docs.some(x => x.leyendo)) { toast('Espera: todavía estoy leyendo un documento'); return; }
   let sinArchivo = 0;
   for (const x of d.docs) { try { await idbPut(x.id, x.blob); } catch (e) { x.sinArchivo = true; sinArchivo++; } }
-  diags().push({id:'d' + Date.now(), nino:n.id, fechaISO:/^\d{4}-\d{2}-\d{2}$/.test(d.fecha || '') ? d.fecha : hoyISO(), periodo:nombreLimpio(d.periodo), autor:nombreLimpio(d.autor), texto:String(d.texto || '').trim(),
+  diags().push({id:'d' + Date.now(), nino:n.id, fechaISO:/^\d{4}-\d{2}-\d{2}$/.test(d.fecha || '') ? d.fecha : hoyISO(), periodo:nombreLimpio(d.periodo), autor:nombreLimpio(d.autor), texto:String(d.texto || '').trim(), gustos, como,
     docs:d.docs.map(x => ({id:x.id, nombre:x.nombre, tipo:x.tipo, tam:x.tam, desc:nombreLimpio(x.desc), texto:x.texto || '', sinArchivo:!!x.sinArchivo}))});
   save(); state.diag = null; state.regTipo = 'exp';
+  if (state.nuevo && state.nuevo.porNino[n.id]) state.nuevo.porNino[n.id].como = {tex:[{cual:'', o:[]}]};
   go('nino', {nino:n.id});
   toast(sinArchivo ? 'Guardado. Ojo: ' + pl(sinArchivo, 'archivo no se pudo', 'archivos no se pudieron') + ' guardar en este computador (quedó su texto)' : 'Guardado en la ficha de ' + n.nombre);
 }
@@ -1621,10 +1634,11 @@ function diagFicha(n){
   const ds = diags().filter(x => x.nino === n.id).sort((a, b) => (b.fechaISO > a.fechaISO) - (b.fechaISO < a.fechaISO));
   return `<div class="card" style="margin-bottom:14px"><div class="row between" style="gap:8px;align-items:center;flex-wrap:wrap"><div class="eyebrow" style="margin:0">Diagnósticos y documentaciones · su trayectoria</div>${isDir() ? '' : `<button type="button" class="btn btn-ghost noprint" style="padding:6px 16px;border-radius:999px;font-size:13.5px;border:1.5px solid var(--dark)" data-go="registrar" data-pre="${n.id}" data-tipo="diag">+ Agregar</button>`}</div>
     ${ds.length ? ds.map((x, k) => `<div class="dg-item ${k ? '' : 'primero'}"><div class="small"><b>${esc(x.periodo || 'Sin período')}</b> · ${esc(nacDMA(x.fechaISO))}${x.autor ? ' · ' + esc(x.autor) : ''}</div>
+      ${(x.gustos || []).length ? `<p class="small" style="margin-top:6px"><b>Le gusta:</b> ${esc(joinY(x.gustos.map(minus)))}</p>` : ''}${x.como && comoTiene(x.como) ? comoMini({como:{[n.id]:x.como}}) : ''}
       ${conTexto(x.texto) ? `<details style="margin-top:4px"><summary class="small">Lo que observaron</summary><div class="dg-texto">${esc(x.texto)}</div></details>` : ''}
       ${x.docs.map(dc => `<div style="margin-top:8px"><div class="row" style="gap:8px;align-items:center;flex-wrap:wrap"><button type="button" class="btn btn-ghost noprint" style="padding:6px 12px" data-act="dgabrir" data-id="${esc(dc.id)}" ${dc.sinArchivo ? 'disabled title="El archivo no se guardó en este computador"' : ''}>Abrir ${esc(dc.nombre)}</button>${dc.desc ? `<span class="small muted">${esc(dc.desc)}</span>` : ''}</div>${dc.texto ? `<details class="small" style="margin-top:4px"><summary>Ver su texto</summary><div class="dg-texto">${esc(dc.texto)}</div></details>` : ''}</div>`).join('')}
       ${isDir() ? '' : `<button type="button" class="link small noprint" style="margin-top:8px;color:#9b2c2c" data-act="dgborrar" data-id="${esc(x.id)}">Borrar este diagnóstico</button>`}</div>`).join('')
-    : `<p class="small muted" style="margin-top:6px">Todavía no hay. Aquí van sus informes de años o semestres anteriores y sus diagnósticos (puedes adjuntar PDF o Word): su trayectoria completa.</p>`}</div>`;
+    : `<p class="small muted" style="margin-top:6px">Todavía no hay. Aquí van sus informes de años o semestres anteriores y sus diagnósticos (puedes adjuntar PDF o Word): su trayectoria completa. Si no hay informe, anota lo que le gusta y cómo es.</p>`}</div>`;
 }
 /* lo que la IA necesita para proyectar: quiénes son, su edad y jornada, y lo que dicen sus diagnósticos e informes */
 function ninosParaClaude(g){
@@ -1634,7 +1648,7 @@ function ninosParaClaude(g){
   let t = 'Los niños del grupo:\n' + ns.map(x => '- ' + x.nombre + (dato(x) ? ' (' + dato(x) + ')' : '')).join('\n');
   const con = ns.filter(x => diags().some(dd => dd.nino === x.id));
   if (con.length) t += '\n\nLo que dicen sus diagnósticos e informes (escritos por el equipo):' + con.map(x => '\n\n### ' + x.nombre + (dato(x) ? ' (' + dato(x) + ')' : '') + diags().filter(dd => dd.nino === x.id).map(dd =>
-    '\n[' + (dd.periodo || 'Sin período') + (dd.autor ? ', ' + dd.autor : '') + ']' + (conTexto(dd.texto) ? '\n' + dd.texto : '') + dd.docs.filter(dc => dc.texto).map(dc => '\n--- ' + (dc.desc || dc.nombre) + ' ---\n' + dc.texto).join('')).join('')).join('');
+    '\n[' + (dd.periodo || 'Sin período') + (dd.autor ? ', ' + dd.autor : '') + ']' + ((dd.gustos || []).length ? '\nLe gusta: ' + joinY(dd.gustos.map(minus)) : '') + (comoPlano(dd.como) ? '\nCómo es: ' + comoPlano(dd.como) : '') + (conTexto(dd.texto) ? '\n' + dd.texto : '') + dd.docs.filter(dc => dc.texto).map(dc => '\n--- ' + (dc.desc || dc.nombre) + ' ---\n' + dc.texto).join('')).join('')).join('');
   const conP = ns.filter(x => pers().some(p => p.nino === x.id));
   if (conP.length) t += '\n\nPersonalidad (lo que el equipo ha visto de su forma de ser):' + conP.map(x => '\n\n### ' + x.nombre + pers().filter(p => p.nino === x.id).map(p => '\n[' + nacDMA(p.fechaISO) + (p.autor ? ', ' + p.autor : '') + '] ' + [p.forma || '', comoPlano(p.como)].filter(Boolean).join(' · ')).join('')).join('');
   const sg = sits().filter(x => (x.ninos || []).some(id => ns.some(y => y.id === id)));
@@ -1943,7 +1957,7 @@ function interesesConteo(regs, ninoId){
 }
 const regsDeNino = n => db.registros.filter(r => r.ninos.includes(n.id));
 /* las respuestas de "Cómo es": las de sus registros y las de Personalidad (Dani 18/12) */
-const comoDeNino = n => regsDeNino(n).filter(r => r.como && r.como[n.id]).concat(pers().filter(p => p.nino === n.id && p.como && Object.keys(p.como).length).map(p => ({id:p.id, ninos:[n.id], como:{[n.id]:p.como}, fecha:fechaTxt(p.fechaISO), fechaISO:p.fechaISO, personalidad:true})));
+const comoDeNino = n => regsDeNino(n).filter(r => r.como && r.como[n.id]).concat(diags().filter(x => x.nino === n.id && x.como && comoTiene(x.como)).map(x => ({id:x.id, ninos:[n.id], como:{[n.id]:x.como}, fecha:fechaTxt(x.fechaISO), fechaISO:x.fechaISO, diagnostico:true}))).concat(pers().filter(p => p.nino === n.id && p.como && Object.keys(p.como).length).map(p => ({id:p.id, ninos:[n.id], como:{[n.id]:p.como}, fecha:fechaTxt(p.fechaISO), fechaISO:p.fechaISO, personalidad:true})));
 function citasDeNino(n){ const out = []; regsDeNino(n).forEach(r => citasDe(r).forEach(c => { if (!c.ninoId || c.ninoId === n.id) out.push({texto:c.texto, fecha:r.fecha}); })); return out; }
 /* "Cómo es": lo que más se repite en cada pregunta, contado sobre los registros donde la respondiste */
 function comoResumen(n){
@@ -1979,20 +1993,24 @@ function pnVacio(){ return {como:{tex:[{cual:'', o:[]}]}, bloques:[{interes:'', 
 function pn(id){ const s = state.nuevo; if (!s.porNino[id]) s.porNino[id] = pnVacio(); return s.porNino[id]; }
 /* nada es obligatorio: con una cosa basta (un interés con texto o con lenguajes, una cita, una respuesta de "Cómo es",
    una textura o la hipótesis; al editar, también los lenguajes del registro anterior) */
+const comoTiene = c => Object.keys(c || {}).some(k => { const v = c[k]; if (k === 'tex') return texFilas(v).length > 0; if (k === 'ante') return !!anteTxt(v); return Array.isArray(v) ? v.length : String(v || '').trim(); });
 function tieneAlgo(d){
   if (!d) return false;
   const acc = d.bloques.some(b => String(b.texto || '').trim() || (b.lenguajes || []).length);
   const cit = d.citas.some(t => String(t || '').trim());
-  const com = Object.keys(d.como).some(k => { const v = d.como[k]; if (k === 'tex') return texFilas(v).length > 0; if (k === 'ante') return !!anteTxt(v); return Array.isArray(v) ? v.length : String(v || '').trim(); });
-  return !!(acc || cit || com || String(d.hip || '').trim() || (d.viejos || []).length);
+  return !!(acc || cit || comoTiene(d.como) || String(d.hip || '').trim() || (d.viejos || []).length);
 }
-function comoCard(n){
+/* Dani 23/12: la experiencia va según el foco; «Cómo es» (lo que le gusta, cómo reacciona) va en el diagnóstico.
+   Solo al editar un registro antiguo que ya traía «Cómo es» se sigue mostrando, para poder corregirlo. */
+const sinComo = d => d && !(state.nuevo && state.nuevo.conComo) ? Object.assign({}, d, {como:{}}) : d;
+function comoCard(n, cf){
+  cf = cf || {};
   const d = pn(n.id), c = d.como, sk = slug(n.id);
   const onC = (q, o) => comoArr(c[q.k]).includes(o);
   const chip = (on, attrs, o) => `<span class="chip ${on ? 'on' : ''}" ${attrs}>${on ? '✓ ' : ''}${esc(o)}</span>`;
   return `<div class="card como-blq">
       <h2 class="como-t">Cómo es ${esc(n.nombre)}</h2>
-      <p class="small muted como-sub">Describe lo de hoy, no una etiqueta</p>
+      <p class="small muted como-sub">${esc(cf.sub || 'Describe lo de hoy, no una etiqueta')}</p>
       <p class="tiny">En cada pregunta puedes marcar más de una opción.</p>
       ${COMO.map(sec => `<div class="como-sec"><div class="como-s">${esc(sec.s)}</div>${sec.qs.map(q => {
         if (q.tipo === 'texturas') {
@@ -2011,7 +2029,7 @@ function comoCard(n){
           const an = c.ante || {};
           return `<p class="tiny" style="margin:2px 0 4px">En dos pasos, una opción en cada uno.</p>${[['primero', 'Primero'], ['despues', 'Después']].map(([k, t]) => `<div class="como-q">${t}</div><div class="chips como-ch">${q.o.map((o, oi) => chip(an[k] === o, `data-act="ante" data-n="${n.id}" data-p="${k}" data-o="${oi}"`, o)).join('')}</div>`).join('')}`;
         }
-        return `${q.l ? `<div class="como-q${q.k === 'comprende' ? ' como-sq' : ''}">${esc(q.l)}</div>` : ''}<div class="chips como-ch">${q.o.map((o, oi) => chip(onC(q, o), `data-act="como" data-n="${n.id}" data-k="${q.k}" data-o="${oi}"`, o)).join('')}</div>${(q.txts || []).map(t => `<div class="como-txt"><label for="como-${sk}-${t.k}">${esc(t.l)}</label>${t.corto ? `<input class="inp" id="como-${sk}-${t.k}" data-n="${n.id}" data-comotxt="${t.k}" value="${esc(c[t.k] || '')}" placeholder="${esc(t.ph)}" autocomplete="off">` : `<textarea class="inp" id="como-${sk}-${t.k}" data-n="${n.id}" data-comotxt="${t.k}" style="min-height:56px" placeholder="${esc(t.ph)}">${esc(c[t.k] || '')}</textarea>`}</div>`).join('')}`;
+        return `${q.l ? `<div class="como-q${q.k === 'comprende' ? ' como-sq' : ''}">${esc(cf.periodo && q.k === 'emocion' ? '¿Se emociona con lo que hace?' : q.l)}</div>` : ''}<div class="chips como-ch">${q.o.map((o, oi) => chip(onC(q, o), `data-act="como" data-n="${n.id}" data-k="${q.k}" data-o="${oi}"`, o)).join('')}</div>${(q.txts || []).map(t => `<div class="como-txt"><label for="como-${sk}-${t.k}">${esc(t.l)}</label>${t.corto ? `<input class="inp" id="como-${sk}-${t.k}" data-n="${n.id}" data-comotxt="${t.k}" value="${esc(c[t.k] || '')}" placeholder="${esc(t.ph)}" autocomplete="off">` : `<textarea class="inp" id="como-${sk}-${t.k}" data-n="${n.id}" data-comotxt="${t.k}" style="min-height:56px" placeholder="${esc(t.ph)}">${esc(c[t.k] || '')}</textarea>`}</div>`).join('')}`;
       }).join('')}</div>`).join('')}
     </div>`;
 }
@@ -2020,7 +2038,7 @@ function seccionNino(n){
   const onC = (q, o) => comoArr(c[q.k]).includes(o);
   const chip = (on, attrs, o) => `<span class="chip ${on ? 'on' : ''}" ${attrs}>${on ? '✓ ' : ''}${esc(o)}</span>`;
   const ops = opcionesInteres(n.grupo).concat(s.extraInt || []).filter((x, i, a) => a.findIndex(y => normTxt(y) === normTxt(x)) === i).sort((x, y) => x.localeCompare(y, 'es', {sensitivity:'base'}));
-  return comoCard(n) + `
+  return (s.conComo ? comoCard(n) : '') + `
     <div class="field"><label class="lbl">Lo que observé</label><div class="help">Ordenado por interés: arriba el interés y debajo lo que observaste con él.</div>
       ${d.bloques.map((b, bi) => {
         const algo = b.interes || String(b.texto || '').trim();
@@ -2061,9 +2079,9 @@ function regExperiencia(){
   let html = fijo
     ? `<div class="eyebrow">${s.editId ? 'Editar registro' : 'Nuevo registro'}</div><h1 class="h1">${s.editId ? 'Editar el registro de ' : 'Registro de '}${esc(fijo.nombre)}</h1>
        <p class="noprint" style="margin:-2px 0 10px"><a class="link" data-go="nino" data-nino="${fijo.id}">← Volver a su ficha</a></p>
-       <p class="lead">Primero cómo es ${esc(fijo.nombre)} hoy y después lo que observaste, cada cosa por separado. La interpretación viene al final, si quieres, y siempre es una hipótesis en construcción.</p>`
+       <p class="lead">Lo que observaste de ${esc(fijo.nombre)} en esta experiencia, por interés, y sus palabras. La interpretación viene al final, si quieres, y siempre es una hipótesis en construcción. Cómo es (lo que le gusta, cómo reacciona) va en su diagnóstico.</p>`
     : `<div class="eyebrow">Nuevo registro</div><h1 class="h1">Registrar una experiencia</h1>
-       <p class="lead">Primero lo común de la experiencia y después lo de cada niño o niña que observaste. Lo de cada uno queda en su ficha. ¿Es de un solo niño? También puedes registrar desde su ficha.</p>`;
+       <p class="lead">Primero lo común de la experiencia y después lo de cada niño o niña que observaste. Lo de cada uno queda en su ficha. ¿Es de un solo niño? También puedes registrar desde su ficha. Cómo es cada uno (lo que le gusta, cómo reacciona) va en su diagnóstico.</p>`;
   html += `<div class="field"><label class="lbl" for="f-fecha">Fecha</label><input class="inp" type="date" id="f-fecha" value="${esc(s['f-fecha'] || hoyISO())}" style="max-width:220px"></div>
     <div class="field"><label class="lbl" for="f-pr">¿De qué proyecto?</label><select class="inp" id="f-pr" data-act="prsel">${prs.map(p => `<option value="${p.id}" ${p.id === prSel ? 'selected' : ''}>${esc(p.hilo)}</option>`).join('')}<option value="" ${!pSel ? 'selected' : ''}>Ninguno todavía</option></select>
       <div class="help" id="f-pr-hint" style="margin:7px 0 0" ${pSel ? 'hidden' : ''}>Al comienzo del año, registra sin proyecto: los proyectos nacen de lo que observas.</div></div>
@@ -2078,7 +2096,7 @@ function regExperiencia(){
     html += `<div class="field"><label class="lbl">¿A quiénes observaste?</label><div class="help">Toca sus nombres. Puedes marcar varios.</div>
       <div class="chips reg-quien">${ns.map(x => { const on = s.ninos.includes(x.id); return `<span class="chip ${on ? 'on' : ''}" data-act="quienes" data-v="${x.id}">${on ? '✓ ' : ''}${esc(x.nombre)}</span>`; }).join('')}</div>
       ${ns.length ? '' : '<p class="muted small" style="margin-top:8px">Todavía no hay niños en tu grupo. Agrégalos en Mi grupo.</p>'}</div>`;
-    if (elegidos.length) html += `<div class="acc-ninos">${elegidos.map(n => { const ab = n.id === s.abierto, ok = tieneAlgo(s.porNino[n.id]); return `<section class="accn ${ab ? 'open' : ''}">
+    if (elegidos.length) html += `<div class="acc-ninos">${elegidos.map(n => { const ab = n.id === s.abierto, ok = tieneAlgo(sinComo(s.porNino[n.id])); return `<section class="accn ${ab ? 'open' : ''}">
         <button type="button" class="accn-h" data-act="abrir" data-v="${n.id}" aria-expanded="${ab}">${avatar(n)}<span class="accn-n">${esc(n.nombre)}</span><span class="accn-m ${ok ? 'ok' : ''}">${ok ? '✓ Con algo anotado' : 'Sin anotar todavía'}</span><span class="accn-c">${ab ? '−' : '+'}</span></button>
         ${ab ? `<div class="accn-b">${seccionNino(n)}</div>` : ''}</section>`; }).join('')}</div>`;
   }
@@ -2353,6 +2371,7 @@ function frasesInteres(texto, max, nombre){
 function trasVerbo(f){ const x = sinTildes(f), m = INT_VERBO.exec(x); return m ? x.slice(m.index + m[0].length, m.index + m[0].length + 110) : ''; }
 function frasesDeNino(n, max){
   const out = [];
+  diags().filter(d => d.nino === n.id && (d.gustos || []).length).forEach(d => { const f = 'Le gusta: ' + joinY(d.gustos.map(minus)); if (!out.includes(f)) out.push(f); });
   diags().filter(d => d.nino === n.id).forEach(d => [d.texto].concat((d.docs || []).map(dc => dc.texto)).forEach(t => frasesInteres(t, max, n.nombre).forEach(f => { if (!out.includes(f)) out.push(f); })));
   return out;
 }
@@ -2378,7 +2397,7 @@ const TEMAS = [
   {id:'luz', titulo:'La luz y la sombra', banco:'luz', re:/\b(luz\b|luces\b|sombras?\b|linternas?\b|reflej|proyectarse)/},
   {id:'agua', titulo:'El agua', banco:'agua', re:/\b(agua\b|charcos?\b)/},
   {id:'tierra', titulo:'La tierra, la arena y el barro', banco:'tierra', re:/\b(tierra\b|barro\b|piedras?\b|arena\b|semola)/},
-  {id:'crece', titulo:'Lo que crece', banco:'crece', re:/\b(semillas?\b|hojas\b|plantas?\b|flores\b|jardin\b|huerto|regar\b|crecimiento de)/},
+  {id:'crece', titulo:'Lo que crece', banco:'crece', re:/\b(semillas?\b|hojas\b|plantas?\b|flores\b|jardin\b|huerto|regar\b|crecimiento de|lo que crece)/},
   {id:'insectos', titulo:'Los insectos', banco:'insectos', re:/\b(insect|bich|hormig|chanchito|mariposa|caracol|lombri)/},
   {id:'animales', titulo:'Los animales', re:/\b(animal|caball|perros?\b|gatos?\b|pajar|aves\b|ardilla|peces\b|vacas?\b|ovejas?\b|conejo)/},
   {id:'dinos', titulo:'Los dinosaurios', banco:'dinos', re:/\bdinosaur/},
@@ -2451,7 +2470,7 @@ SCREENS.proyectos = () => {
     <div class="card" style="margin:12px 0;background:var(--cream)"><h3 style="font-size:17px;margin:0 0 4px">Escoger un interés del banco</h3><p class="small muted" style="margin-bottom:10px">Hay intereses que aparecen todos los años, como el agua en el verano. Escógelo aunque todavía no esté en los registros: te lleva a armar el proyecto con sus preguntas${edadesDe(g) ? ' para ' + esc(edadesDe(g).txt) : ''}.</p><div class="chips">${bancoChips()}</div></div>
     ${info.con.length ? `<details class="card" style="margin-top:12px"><summary>Niño por niño (${info.con.length})</summary><div style="margin-top:10px">${info.con.map(x => `<div class="card" style="margin-bottom:10px"><div class="row" style="gap:10px;align-items:center">${avatar(x.n)}<div style="min-width:0"><a class="link" data-go="nino" data-nino="${x.n.id}"><b>${esc(x.n.nombre)}</b></a> <span class="tiny">${esc(edadDe(x.n))}</span></div></div>
       ${x.ints.length ? `<div class="tiny" style="font-weight:700;margin-top:10px">De sus registros</div><div class="chips" style="margin-top:4px">${x.ints.map(i => `<span class="chip acc static">${esc(i.t)} · ${i.n}</span>`).join('')}</div>` : ''}
-      ${x.frases.length ? `<div class="tiny" style="font-weight:700;margin-top:10px">De su informe</div>${x.frases.map(f => `<p class="small" style="margin:4px 0">«${esc(f)}»</p>`).join('')}` : ''}</div>`).join('')}</div></details>` : ''}
+      ${x.frases.length ? `<div class="tiny" style="font-weight:700;margin-top:10px">De su diagnóstico o informe</div>${x.frases.map(f => `<p class="small" style="margin:4px 0">«${esc(f)}»</p>`).join('')}` : ''}</div>`).join('')}</div></details>` : ''}
     <div class="sec"><h2>Proyectos de ${esc(G.nombre)}</h2></div>
     ${mine.map(p => card(p, true)).join('') || `<p class="small muted">Todavía no hay proyectos en ${esc(G.nombre)}. Nacen de los intereses: <a class="link" data-go="delinteres">Del interés al proyecto</a>.</p>`}
     <details class="card" style="margin-top:14px"><summary>Banco de preguntas${edadesDe(g) ? ' para ' + esc(edadesDe(g).txt) : ''}: otros intereses (${resto.length})</summary><p class="small muted" style="margin:8px 0 10px">¿Tus niños están con otro interés? Aquí hay preguntas para empezar: escoge el interés y arma el proyecto. El banco lo arma Dani y va creciendo.</p>${resto.map(b => bancoCard(b)).join('')}</details>
@@ -4655,6 +4674,8 @@ document.addEventListener('click', e => {
   if (act === 'regtipo') { if (state.regTipo === 'diag') diagSync(); else if (state.regTipo === 'sit') sitSync(); else if (state.regTipo === 'pil') prSync(); else syncForm(); state.regTipo = a.dataset.t; return keepScroll(); }
   if (act === 'dgnino') { diagSync(); state.diag.nino = a.dataset.v; return keepScroll(); }
   if (act === 'dgper') { diagSync(); state.diag.periodo = a.dataset.v; return keepScroll(); }
+  if (act === 'dggusto') { diagSync(); const arr = diagGustosSel(state.diag, state.diag.nino), v = a.dataset.v, i = arr.findIndex(y => normTxt(y) === normTxt(v)); i >= 0 ? arr.splice(i, 1) : arr.push(v); return keepScroll(); }
+  if (act === 'dggustootro') { diagSync(); const v = nombreLimpio(prompt('¿Qué más le gusta?')); if (!v) return; const arr = diagGustosSel(state.diag, state.diag.nino); if (!arr.some(y => normTxt(y) === normTxt(v))) arr.push(cap(v)); return keepScroll(); }
   if (act === 'dgadd') { const f = document.getElementById('dg-file'); if (f) { f.value = ''; f.click(); } return; }
   if (act === 'dgquitar') { diagSync(); state.diag.docs.splice(+a.dataset.i, 1); return keepScroll(); }
   if (act === 'dgguardar') { guardarDiag(); return; }
@@ -4786,7 +4807,7 @@ function renderKeep(){ const y = window.scrollY; render(); FORM_IDS.forEach(id =
 /* la marca "con algo anotado" de cada niño se actualiza mientras escribes */
 function marcaNino(id){
   const m = document.querySelector('.accn-h[data-v="' + CSS.escape(id) + '"] .accn-m'); if (!m) return;
-  const ok = tieneAlgo(state.nuevo.porNino[id]); m.classList.toggle('ok', ok); m.textContent = ok ? '✓ Con algo anotado' : 'Sin anotar todavía';
+  const ok = tieneAlgo(sinComo(state.nuevo.porNino[id])); m.classList.toggle('ok', ok); m.textContent = ok ? '✓ Con algo anotado' : 'Sin anotar todavía';
 }
 /* un texto por interés: si el interés ya tiene su bloque, no se crea otro; se va a ese texto (y si ya habías escrito algo, se suma ahí) */
 function focoObs(id, b, alFinal){ const t = document.querySelector('[data-n="' + CSS.escape(id) + '"][data-obs="' + b + '"]'); if (!t) return; t.focus({preventScroll:true}); if (alFinal) { t.setSelectionRange(t.value.length, t.value.length); t.scrollIntoView({block:'center'}); } }
@@ -4802,17 +4823,22 @@ function elegirInteres(id, b, v){
 }
 /* Cada niño queda como su propio registro, ligado a la experiencia (experienciaId) y con los datos comunes copiados.
    Los elegidos sin nada anotado no se guardan y se avisa. */
-/* la parte de un niño o niña, tal como se guarda */
-function armarParte(n, d){
-  const acciones = d.bloques.filter(b => String(b.texto || '').trim() || (b.lenguajes || []).length).map(b => ({interes:nombreLimpio(b.interes), texto:String(b.texto || '').trim(), lenguajes:(b.lenguajes || []).slice()}));
-  const citas = d.citas.map(t => String(t || '').trim()).filter(Boolean).map(texto => ({texto}));
+/* «Cómo es» tal como se guarda: solo lo respondido */
+function comoLimpio(como){
   const c = {};
-  Object.keys(d.como).forEach(key => {
-    const v = d.como[key];
+  Object.keys(como || {}).forEach(key => {
+    const v = como[key];
     if (key === 'tex') { const filas = texFilas(v).map(f => ({cual:nombreLimpio(f.cual), o:comoArr(f.o)})); if (filas.length) c.tex = filas; return; }
     if (key === 'ante') { if (anteTxt(v)) c.ante = {primero:v.primero || '', despues:v.despues || ''}; return; }
     if (Array.isArray(v) ? v.length : String(v || '').trim()) c[key] = Array.isArray(v) ? v.slice() : String(v).trim();
   });
+  return c;
+}
+/* la parte de un niño o niña, tal como se guarda */
+function armarParte(n, d){
+  const acciones = d.bloques.filter(b => String(b.texto || '').trim() || (b.lenguajes || []).length).map(b => ({interes:nombreLimpio(b.interes), texto:String(b.texto || '').trim(), lenguajes:(b.lenguajes || []).slice()}));
+  const citas = d.citas.map(t => String(t || '').trim()).filter(Boolean).map(texto => ({texto}));
+  const c = comoLimpio(d.como);
   /* los lenguajes del registro anterior que siguen ahí (solo al editar uno antiguo) */
   const vs = (d.viejos || []).filter(x => x && x.l);
   return {como:c, acciones, citas, lenguajes:vs.map(x => x.l), lengDet:Object.fromEntries(vs.filter(x => String(x.det || '').trim()).map(x => [x.l, String(x.det).trim()])),
@@ -4836,7 +4862,7 @@ function guardarRegistro(){
   const comunes = {experienciaId:eid, fecha:fechaTxt(iso), fechaISO:iso, proyecto:p ? p.id : '', pregunta, ofreci, acuerdos, foto, nucleos:s.nucleos.slice(), carpeta};
   const nuevos = [], omitidos = [];
   elegidos.forEach((n, k) => {
-    const d = s.porNino[n.id];
+    const d = sinComo(s.porNino[n.id]);
     if (!tieneAlgo(d)) { omitidos.push(n.nombre); return; }
     const parte = armarParte(n, d);
     nuevos.push(Object.assign({id:'r' + base + '-' + k, ninos:[n.id]}, JSON.parse(JSON.stringify(comunes)), parte, {como:Object.keys(parte.como).length ? {[n.id]:parte.como} : {}}));
@@ -4876,6 +4902,7 @@ function editarRegistro(id){
   d.viejos = lengsViejos(r);
   d.hip = r.hipotesis || '';
   s.porNino[nid] = d;
+  s.conComo = comoTiene(d.como);
   s.extraInt = bl.map(b => b.interes).filter(Boolean);
   state.nuevo = s;
   go('registrar');
