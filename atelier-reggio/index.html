@@ -3521,7 +3521,6 @@ const PY_ESP_BS = [
   ['patio', 'Patio rojo', ['Cuerpo/Movimiento/Gestual', 'Materia/Sensorial']],
   ['patio', 'Patio azul', ['Cuerpo/Movimiento/Gestual', 'Materia/Sensorial']],
   ['patio', 'Patio verde', ['Naturaleza', 'Cuerpo/Movimiento/Gestual']],
-  ['patio', 'Patio amarillo', ['Cuerpo/Movimiento/Gestual', 'Materia/Sensorial']],
   ['patio', 'Terraza', ['Luz/Sombra/Espacio', 'Gráfica/Dibujo/Plástica/Visual', 'Naturaleza']],
   ['patio', 'Huerto', ['Naturaleza']],
   ['patio', 'Puente', ['Cuerpo/Movimiento/Gestual']],
@@ -3531,7 +3530,21 @@ const PY_ESP_BS = [
 const PY_ESP_TIPOS = [['atelier', 'Ateliers'], ['patio', 'Patios y otros espacios']];
 /* 22/12 (Dani): espacios que se suman después a los computadores que ya tenían su lista. Se agregan una sola vez:
    si alguien lo quita, no vuelve; si ya tenía uno con ese nombre, no se repite */
-const PY_ESP_NUEVOS = ['bano', 'patio-amarillo'];  // 23/12: Patio amarillo (Dani lo nombró al elegir los colores)
+const PY_ESP_NUEVOS = ['bano'];
+/* 23/12 (Dani): «Patio amarillo» era el Patio de ruedas («ya no se llama amarillo»). Se saca una sola vez de los computadores
+   que lo recibieron y, si alguien ya lo había puesto en el horario o en el material, eso pasa al Patio de ruedas */
+const PY_ESP_FUERA = [['patio-amarillo', 'patio de ruedas']];
+function pyEspCambiar(c, de, a){
+  const H = db.horarios && typeof db.horarios === 'object' ? db.horarios : {};
+  Object.keys(H).forEach(g => { if (pyCentroDe(g) !== c || !H[g] || !H[g].semanas) return;
+    Object.values(H[g].semanas).forEach(w => w && w.dias && Object.values(w.dias).forEach(dd => { if (dd && typeof dd === 'object') Object.keys(dd).forEach(f => { if (dd[f] === de) dd[f] = a; }); })); });
+  const G = (pyRaiz().g) || {};
+  Object.keys(G).forEach(g => { if (pyCentroDe(g) !== c || !G[g] || !G[g].semanas) return;
+    Object.values(G[g].semanas).forEach(sm => { if (!sm) return;
+      const o = sm.provocaLugar;
+      if (o && typeof o === 'object' && de in o) { if (conTexto(o[de])) o[a] = conTexto(o[a]) ? String(o[a]).replace(/\s+$/, '') + '\n' + o[de] : o[de]; delete o[de]; }
+      if (sm.provocaVacio && typeof sm.provocaVacio === 'object') delete sm.provocaVacio[de]; }); });
+}
 const pyCentroDe = gid => (GRUPOS[gid] || {}).centro || 'Bianca Stella';
 function pyCentroCfg(c){
   const r = pyRaiz(); c = c || pyCentroDe(r.cur);
@@ -3547,6 +3560,15 @@ function pyCentroCfg(c){
       x.espNuevos.push(id);
       const n = PY_ESP_BS.find(e => e.id === id);
       if (n && !x.espacios.some(e => e && (e.id === id || normTxt(e.nombre) === normTxt(n.nombre)))) x.espacios.push(JSON.parse(JSON.stringify(n)));
+    });
+    if (!Array.isArray(x.espFuera)) x.espFuera = [];
+    PY_ESP_FUERA.forEach(([id, a]) => {
+      if (x.espFuera.includes(id)) return;
+      x.espFuera.push(id);
+      const i = x.espacios.findIndex(e => e && e.id === id); if (i < 0) return;
+      const dest = x.espacios.find(e => e && e.id !== id && normTxt(e.nombre) === a);
+      x.espacios.splice(i, 1);
+      if (dest) pyEspCambiar(c, id, dest.id);
     });
   }
   if (![2, 3, 4].includes(x.exps)) x.exps = 2;
@@ -5624,14 +5646,15 @@ const HOR_PAL = {
   rojo:['#F5BDB7', '#DE8379', '#6E1D16'],
   verde:['#C4E3B6', '#8FC27D', '#2C5320'],
   azul:['#C3D3F3', '#8CA9E0', '#1E3B70'],
-  amarilloFuerte:['#F8DB63', '#D6B42C', '#4A3A04'], // más prendido que la Sala Stella
+  amarilloFuerte:['#F8DB63', '#D6B42C', '#4A3A04'], // Patio de ruedas (el patio amarillo): más prendido que la Sala Stella
   gris:['#E1E1DE', '#B5B5B0', '#3B3B38'],
   morado:['#E1D3F4', '#BBA2E2', '#482C70'],
   rosado:['#FBDBEC', '#EBACCD', '#76274F'],
   verdeAgua:['#C9EEE5', '#86CFBF', '#1C5A4F'],
   terracota:['#E6B79E', '#C98663', '#5E2912'],
   naranjo:['#FDD4A6', '#EFAA62', '#7A410E'],
-  blanco:['#FFFFFF', '#C9C1B1', '#2B2B2B'],
+  blanco:['#FFFFFF', '#C9C1B1', '#2B2B2B'],         // Baño
+  fucsia:['#F3AAD6', '#D671AF', '#5E1446'],         // Gran atelier (Dani: «dime tú»): más fuerte que el rosado del Atelier del cuerpo
   verdeClaro:['#E9F6CC', '#BCDB86', '#3E5A16'],
   cafe:['#DDBE89', '#BE9852', '#4E340B'],
   verdeOscuro:['#4E7A5B', '#3B6347', '#FFFFFF']
@@ -5641,11 +5664,13 @@ function horPal(g, L){
   const w = slug(L.nombre).split('-'), h = (...p) => p.some(x => w.includes(x));
   if (L.tipo === 'sala') { const z = w.concat(slug(g).split('-')); return z.includes('stella') ? 'amarillo' : z.includes('luna') || z.includes('sole') ? 'celeste' : null; }
   if (h('patio')) { if (h('rojo')) return 'rojo'; if (h('verde')) return 'verde'; if (h('azul')) return 'azul'; if (h('amarillo')) return 'amarilloFuerte'; if (h('techado')) return 'gris'; }
+  if (h('ruedas')) return 'amarilloFuerte';
   if (h('luz')) return 'morado';
   if (h('cuerpo', 'movimiento', 'mov')) return 'rosado';
   if (h('gusto')) return 'verdeAgua';
   if (h('terraza')) return 'terracota';
-  if (h('gran') && h('atelier')) return 'blanco';
+  if (h('gran') && h('atelier')) return 'fucsia';
+  if (h('bano', 'banos')) return 'blanco';
   if (h('arte')) return 'naranjo';
   if (h('huerto')) return 'verdeClaro';
   if (h('granjita', 'granja')) return 'cafe';
