@@ -627,6 +627,11 @@ hr.soft{border:none;border-top:1px solid var(--border);margin:14px 0}
 .py-weeks .chip small{font-weight:500;opacity:.85}
 .py-sub{font-size:13.5px;color:var(--gray);margin-bottom:10px}
 .py-h{font-size:17px;margin:26px 0 4px;display:flex;align-items:center}
+.py-indice{position:sticky;top:56px;z-index:15;display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px;padding:8px 0;background:rgba(251,247,238,.97);backdrop-filter:blur(8px);border-bottom:1px solid var(--border)}
+.py-ind{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:13px;font-weight:600;line-height:1.2;padding:5px 11px 5px 5px;border-radius:999px;background:var(--white);border:1px solid var(--border);color:var(--gray);white-space:nowrap;cursor:pointer}
+.py-ind .n{display:inline-flex;align-items:center;justify-content:center;width:21px;height:21px;border-radius:50%;background:var(--yellow);color:var(--yellow-text);font-size:11.5px;flex-shrink:0}
+.py-ind.on{background:var(--sage);color:#fff;border-color:var(--sage)}
+@media(max-width:899px){.py-indice{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-left:-16px;margin-right:-16px;padding-left:16px;padding-right:16px}.py-indice::-webkit-scrollbar{display:none}}
 .py-h .n{display:inline-flex;align-items:center;justify-content:center;width:25px;height:25px;border-radius:50%;background:var(--yellow);color:var(--yellow-text);font-size:13px;margin-right:8px;flex-shrink:0}
 .py-fl{display:block;font-weight:700;font-size:12.5px;margin:10px 0 4px;color:var(--dark)}
 .py-rango{display:grid;gap:10px;margin-top:4px}
@@ -1309,6 +1314,7 @@ function render(){
   renderNav();
   const fn = SCREENS[state.screen] || SCREENS.hoy;
   document.getElementById('main').innerHTML = (state.aviso ? `<div class="note yellow aviso noprint" role="status">${esc(state.aviso)}</div>` : '') + fn() + `<div class="foot noprint"><p class="reggio-note">Una mirada inspirada en la filosofía de Reggio Emilia. No es un programa oficial de Reggio Children.</p>Maqueta para conversar</div>`;
+  if (state.screen === 'proyectar') pyIndiceVivo();
   if (state.screen === 'documentar') { const c = document.getElementById('chatend'); if (c && state.doc && state.doc.step > 0) c.scrollIntoView({block:'end'}); }
 }
 
@@ -4360,10 +4366,38 @@ SCREENS.proyectar = () => {
       <p class="tiny" style="margin-top:8px">${corto ? 'Periodo corto (como el Taller de Verano): se proyecta desde la primera semana, con los proyectos que salen de lo que el equipo ya sabe de sus niños.' : 'Año escolar: el primer mes se observa y después se escogen los proyectos.'}</p>` : ''}</div>`;
   html += `<div class="py-tabs noprint" role="tablist">${PY_TABS.map(([k, t]) => `<button role="tab" aria-selected="${st.tab === k}" class="${st.tab === k ? 'on' : ''}" data-pya="tab" data-v="${k}">${t}</button>`).join('')}</div>`;
   if ((st.tab === 'semana' || st.tab === 'reunion') && ws.length) html += `<div class="py-weeks noprint">${ws.map((w, i) => { const sw = y.semanas[w]; return `<span class="chip ${w === l ? 'on' : ''}" data-pya="sem" data-v="${w}">Semana ${i + 1} <small>${esc(pyCorta(w))} al ${esc(pyCorta(pyMas(w, 4)))}</small>${(sw && pySemTiene(sw)) || horTieneSem(pyGid(), w) ? ' ·' : ''}</span>`; }).join('')}</div>`;
-  html += st.tab === 'reunion' ? pyTabReunion() : pyTabSemana();
+  html += st.tab === 'reunion' ? pyTabReunion() : pyIndice(pyTabSemana());
   if (st.tab === 'semana' && l) html += `<div class="py-print">${pyHoja(l)}</div>`;
   return html;
 };
+
+/* Dani 23/12: «que quede arriba todas las secciones y que podamos apretar la que queramos» (era latero bajar buscando).
+   Barra fija con el número y un nombre corto de cada sección; al apretar baja a esa sección; al bajar, marca en cuál van. */
+const PY_SEC_CORTO = [[/^Sus proyectos/, 'Proyectos y pregunta'], [/^Cómo los llevan/, 'Lenguajes'], [/^Cada hora/, 'Cada hora'], [/^La semana:/, 'Experiencias por día'], [/^Mi aula/, 'Mi aula/atelier'], [/^Notas/, 'Notas'], [/^Lo que hay que preparar/, 'Lo que hay que preparar'], [/^Mi semana/, 'Mi semana'], [/^La hoja/, 'La hoja para la sala']];
+function pyIndice(h){
+  const secs = [];
+  const out = h.replace(/<h2 class="py-h"><span class="n">(\d+)<\/span>([\s\S]*?)<\/h2>/g, (m, n, t) => { secs.push({n, t:t.replace(/<[^>]+>/g, '').trim()}); return `<h2 class="py-h" id="py-sec-${n}"><span class="n">${n}</span>${t}</h2>`; });
+  if (secs.length < 3) return out;
+  return `<nav class="py-indice noprint" id="py-indice" aria-label="Secciones de la semana">${secs.map(x => { const c = PY_SEC_CORTO.find(([re]) => re.test(x.t)); return `<button type="button" class="py-ind" data-pya="ir" data-v="${x.n}" title="${x.t}"><span class="n">${x.n}</span>${c ? c[1] : x.t}</button>`; }).join('')}</nav>` + out;
+}
+function pyFijoAlto(){ const tb = document.querySelector('.topbar'), ind = document.getElementById('py-indice'); return (tb ? tb.offsetHeight : 0) + (ind ? ind.offsetHeight : 0); }
+function pyIr(n){
+  const el = document.getElementById('py-sec-' + n); if (!el) return;
+  const top = Math.max(0, el.getBoundingClientRect().top + window.scrollY - pyFijoAlto() - 8);
+  window.scrollTo({top, behavior:Math.abs(top - window.scrollY) > 1600 ? 'auto' : 'smooth'});
+}
+function pyIndiceVivo(){
+  const ind = document.getElementById('py-indice'); if (!ind) return;
+  const tb = document.querySelector('.topbar'), alto = tb ? tb.offsetHeight : 0;
+  if (ind.style.top !== alto + 'px') ind.style.top = alto + 'px';
+  const linea = pyFijoAlto() + 24, bs = [...ind.querySelectorAll('.py-ind')];
+  let act = bs[0];
+  bs.forEach(b => { const el = document.getElementById('py-sec-' + b.dataset.v); if (el && el.getBoundingClientRect().top <= linea) act = b; });
+  if ((window.innerHeight + window.scrollY) >= document.documentElement.scrollHeight - 4) { const fin = bs.filter(b => { const el = document.getElementById('py-sec-' + b.dataset.v); return el && el.getBoundingClientRect().top < window.innerHeight; }).pop(); if (fin && bs.indexOf(fin) > bs.indexOf(act)) act = fin; }
+  bs.forEach(b => { const on = b === act; if (b.classList.contains('on') !== on) { b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); } });
+  if (act && ind.scrollWidth > ind.clientWidth && (act.offsetLeft < ind.scrollLeft || act.offsetLeft + act.offsetWidth > ind.scrollLeft + ind.clientWidth)) ind.scrollLeft = act.offsetLeft - 16;
+}
+{ let raf = 0; window.addEventListener('scroll', () => { if (raf || state.screen !== 'proyectar') return; raf = requestAnimationFrame(() => { raf = 0; pyIndiceVivo(); }); }, {passive:true}); window.addEventListener('resize', () => { if (state.screen === 'proyectar') pyIndiceVivo(); }); }
 
 /* tarjeta en Hoy y foco al registrar */
 function pyHoyCard(){
@@ -4504,6 +4538,7 @@ document.addEventListener('click', e => {
   if (act === 'obs') { const x = s.agenda[a.dataset.k][+a.dataset.i]; if (!x) return; x.obs = !x.obs; save(); return keepScroll(); }
   if (act === 'ag-copiar') { const ps = y.semanas[pyMas(l, -7)]; if (!ps) return; s.agenda = JSON.parse(JSON.stringify(ps.agenda || {})); pySem(l); save(); keepScroll(); toast('Copiada: ajústala a esta semana'); return; }
   if (act === 'deshacer') { if (st.deshacer) { st.deshacer.fn(); st.deshacer = null; save(); keepScroll(); toast('Listo, volvió'); } return; }
+  if (act === 'ir') { pyIr(v); return; }
   if (act === 'prep-fuera') { pySet(['semanas', l, 'prepFuera', a.dataset.k], true); save(); return keepScroll(); }
   if (act === 'prep-vuelve') { pySet(['semanas', l, 'prepFuera'], {}); save(); return keepScroll(); }
   if (act === 'tareas') { const el = document.getElementById('py-prep'), fecha = pyDM(pyMas(l, -3)); let n = 0;
