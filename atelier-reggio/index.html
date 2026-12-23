@@ -1842,8 +1842,9 @@ const COMO = [
   {s:'Su atención', qs:[{k:'atencion', o:['Se queda en lo suyo mucho rato', 'Cambia cuando ve otro material', 'Cambia cuando un compañero usa algo', 'Cambia de acción']}]},
   {s:'Con los demás', qs:[
     {k:'juega', l:'¿Cómo juega?', c:'Cómo juega', o:['Juega solo', 'Al lado de otros', 'Con otros', 'Liderando', 'Aportando ideas', 'Esperando instrucciones de los demás']},
-    /* Dani 23/12: no se trata de que preste lo que está usando; lo que importa es qué hace cuando termina (el material es de todos) */
-    {k:'suelta', l:'¿Qué hace cuando termina de usar un material?', ay:'Mientras lo usa no tiene por qué prestarlo. Cuando termina, el material es de todos.', c:'Cuando termina con el material', o:['Lo deja disponible para los demás', 'Se lo pasa a quien lo estaba esperando', 'Le cuesta soltarlo']},
+    /* Dani 23/12: no se trata de que preste lo que está usando; el material es de todos: no se acapara y, cuando termina, queda para los demás.
+       «Se acaparan de todo, entonces hay que hablarles de compartir con los amigos» */
+    {k:'suelta', l:'¿Cómo se relaciona con el material de todos?', ay:'Mientras usa algo no tiene por qué prestarlo. Pero el material es de todos: no se acapara y, cuando termina, queda para los demás.', c:'Con el material de todos', o:['Toma lo que va a usar', 'Acapara todo el material', 'Necesita que le conversemos de compartir con los amigos', 'Cuando termina, lo deja disponible para los demás', 'Cuando termina, se lo pasa a quien lo estaba esperando', 'Cuando termina, le cuesta soltarlo']},
     {k:'imita', l:'¿Imita a otros o propone ideas?', o:['Imita a otros', 'Propone ideas a otros']},
     /* Dani 23/12: el cómo, sobre todo cuando juega con otros o imita a otros (sin nombrar a quién) */
     {k:'adulto', l:'Busca al adulto', c:'Busca al adulto', o:['Para mostrar', 'Para pedir ayuda', 'Para confirmar'], txts:[{k:'demasDesc', l:'Descríbelo: ¿cómo lo hace con los demás?', ph:'Ej.: cuando juega con otros, propone a qué jugar; imita un gesto y después lo cambia'}]}]},
