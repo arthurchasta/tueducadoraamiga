@@ -5648,15 +5648,15 @@ const HOR_PAL = {
   verde:['#C4E3B6', '#8FC27D', '#2C5320'],         // Huerto (el verde que tenía el Patio verde)
   amarilloFuerte:['#F8DB63', '#D6B42C', '#4A3A04'], // Patio de ruedas (el patio amarillo): más prendido que la Sala Stella
   gris:['#E1E1DE', '#B5B5B0', '#3B3B38'],
-  morado:['#8A5EC4', '#6C42A8', '#FFFFFF'],        // Atelier de luz: morado de verdad, con letra blanca (Dani: «uno lila y el otro morado»)
+  morado:['#E1D3F4', '#BBA2E2', '#482C70'],        // Atelier de luz: morado pastel (Dani: «dejémoslo como estaba»)
   azulFuerte:['#8DAEE8', '#5F86D2', '#102A5C'],    // Patio azul
   verdeAgua:['#C9EEE5', '#86CFBF', '#1C5A4F'],
   terracota:['#E6B79E', '#C98663', '#5E2912'],
   naranjo:['#FDD4A6', '#EFAA62', '#7A410E'],        // Sala Sole (cuando vuelva a estar sola; Dani)
-  lila:['#E2CDF5', '#BFA0E6', '#3E2470'],           // Atelier de arte: lila claro
   blanco:['#FFFFFF', '#C9C1B1', '#2B2B2B'],         // Baño
   fucsia:['#F3AAD6', '#D671AF', '#5E1446'],         // Atelier del cuerpo (Dani: «así estaba antes», rosado)
-  rosado:['#FBDBEC', '#EBACCD', '#76274F'],         // Gran atelier: rosa pastel, más suave que el Atelier del cuerpo
+  rosado:['#FBDBEC', '#EBACCD', '#76274F'],         // Atelier de arte: el rosa pastel (Dani), más suave que el Atelier del cuerpo
+  lima:['#DCEB97', '#B2CB52', '#3C4706'],           // Gran atelier (propuesta mía): verde lima, distinto de los otros verdes y del amarillo
   cafe:['#DDBE89', '#BE9852', '#4E340B'],
   verdeOscuro:['#4E7A5B', '#3B6347', '#FFFFFF']
 };
@@ -5670,9 +5670,9 @@ function horPal(g, L){
   if (h('cuerpo', 'movimiento', 'mov')) return 'fucsia';
   if (h('gusto')) return 'verdeAgua';
   if (h('terraza')) return 'terracota';
-  if (h('gran') && h('atelier')) return 'rosado';
+  if (h('gran') && h('atelier')) return 'lima';
   if (h('bano', 'banos')) return 'blanco';
-  if (h('arte')) return 'lila';
+  if (h('arte')) return 'rosado';
   if (h('huerto')) return 'verde';
   if (h('granjita', 'granja')) return 'cafe';
   if (h('puente')) return 'verdeOscuro';
