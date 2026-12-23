@@ -1578,6 +1578,15 @@ function diagSync(){
   [['dg-periodo', 'periodo'], ['dg-fecha', 'fecha'], ['dg-autor', 'autor'], ['dg-texto', 'texto']].forEach(([id, k]) => { const el = document.getElementById(id); if (el) d[k] = el.value; });
   document.querySelectorAll('[data-dgdesc]').forEach(el => { const x = d.docs[+el.dataset.dgdesc]; if (x) x.desc = el.value; });
 }
+/* Dani 23/12: primero el documento; lo que le gusta, cómo es y lo que observamos se rellena abajo si no hay informe.
+   Con un documento ya puesto, eso queda plegado (se abre solo si ya anotaste algo) */
+function diagRelleno(n, d){
+  const algo = conTexto(d.texto) || diagGustosSel(d, n.id).length > 0 || comoTiene(pn(n.id).como);
+  const dentro = diagGustos(n, d) + comoCard(n, {sub:'Lo que han visto en este período, no una etiqueta', periodo:true}) + `<div class="field"><label class="lbl" for="dg-texto">Lo que observamos <span class="tiny">(opcional)</span></label>
+      <textarea class="inp" id="dg-texto" style="min-height:140px" placeholder="Cómo llegó y cómo está hoy, lo que le interesa, cómo se relaciona con los demás y con los materiales, qué lo ayuda, lo que nos preocupa...">${esc(d.texto)}</textarea></div>`;
+  if (d.docs.length) return `<details style="margin:4px 0 18px" ${algo ? 'open' : ''}><summary class="lbl" style="cursor:pointer">Además del informe, si quieres: lo que le gusta y cómo es</summary><div style="margin-top:12px">${dentro}</div></details>`;
+  return `<div style="margin-top:6px"><h2 class="como-t" style="margin:0 0 2px">¿No tienes informe?</h2><p class="small muted" style="margin-bottom:12px">Anota aquí lo que han visto de ${esc(n.nombre)}: lo que le gusta y cómo es.</p>${dentro}</div>`;
+}
 function regDiag(){
   const pre = state.nuevo && state.nuevo.fijo ? state.nuevo.ninos[0] : null;
   if (!state.nuevo) state.nuevo = nuevoVacio();
@@ -1586,23 +1595,21 @@ function regDiag(){
   const y = (d.fecha || hoyISO()).slice(0, 4), leyendo = d.docs.some(x => x.leyendo);
   let h = `<div class="eyebrow">Nuevo diagnóstico o informe</div><h1 class="h1">${n && d.fijo ? 'Diagnóstico o informe de ' + esc(n.nombre) : 'Un diagnóstico, informe o documento'}</h1>
     ${n && d.fijo ? `<p class="noprint" style="margin:-2px 0 10px"><a class="link" data-go="nino" data-nino="${n.id}">← Volver a su ficha</a></p>` : ''}
-    <p class="lead">Lo que han visto de un niño o niña en un período (el comienzo del año, un semestre), sin proyecto ni experiencia. Si no hay informe, anota lo que le gusta y cómo es; si hay informes (también de sus terapeutas), adjúntalos. O las dos cosas. Queda en su ficha y le da más información a la IA para proyectar.</p>`;
+    <p class="lead">Lo que han visto de un niño o niña en un período (el comienzo del año, un semestre), sin proyecto ni experiencia. Primero, sus informes si los tienes (también de sus terapeutas). Si no hay informe, anota abajo lo que le gusta y cómo es. Queda en su ficha y le da más información a la IA para proyectar.</p>`;
   if (!d.fijo) h += `<div class="field"><label class="lbl">¿De quién?</label><div class="chips reg-quien">${ns.map(x => `<span class="chip ${x.id === d.nino ? 'on' : ''}" data-act="dgnino" data-v="${x.id}">${x.id === d.nino ? '✓ ' : ''}${esc(x.nombre)}</span>`).join('')}</div>${ns.length ? '' : '<p class="muted small" style="margin-top:8px">Todavía no hay niños en tu grupo. Agrégalos en Mi grupo.</p>'}</div>`;
   h += `<div class="field"><label class="lbl" for="dg-periodo">¿De qué período?</label>
       <div class="chips" style="margin-bottom:8px">${['Año ' + y, '1er semestre ' + y, '2º semestre ' + y].map(pp => `<span class="chip ${d.periodo === pp ? 'on' : ''}" data-act="dgper" data-v="${esc(pp)}">${esc(pp)}</span>`).join('')}</div>
       <input class="inp" id="dg-periodo" value="${esc(d.periodo)}" placeholder="Ej.: Año 2026, 1er semestre 2026, marzo a junio" autocomplete="off"></div>
     <div class="row" style="gap:12px;flex-wrap:wrap;align-items:flex-end"><div class="field"><label class="lbl" for="dg-fecha">Fecha</label><input class="inp" type="date" id="dg-fecha" value="${esc(d.fecha)}" style="max-width:200px"></div>
       <div class="field" style="flex:1;min-width:200px"><label class="lbl" for="dg-autor">¿Quién lo escribió?</label><input class="inp" id="dg-autor" value="${esc(d.autor)}" autocomplete="off"></div></div>
-    ${n ? diagGustos(n, d) + comoCard(n, {sub:'Lo que han visto en este período, no una etiqueta', periodo:true}) : '<p class="small muted" style="margin:0 0 16px">Elige de quién es para anotar lo que le gusta y cómo es.</p>'}
-    <div class="field"><label class="lbl" for="dg-texto">Lo que observamos <span class="tiny">(opcional)</span></label>
-      <textarea class="inp" id="dg-texto" style="min-height:140px" placeholder="Cómo llegó y cómo está hoy, lo que le interesa, cómo se relaciona con los demás y con los materiales, qué lo ayuda, lo que nos preocupa...">${esc(d.texto)}</textarea></div>
-    <div class="field"><label class="lbl">Documentos</label><div class="help">Sus informes, diagnósticos o evaluaciones, en PDF o Word, con sus fotos. Puedes poner uno o varios. La app lee su texto para que la IA lo tenga en cuenta.</div>
+    <div class="field"><label class="lbl">¿Tienes su informe o algún documento?</label><div class="help">Sus informes, diagnósticos o evaluaciones (también de sus terapeutas), en PDF o Word, con sus fotos. Puedes poner uno o varios. La app lee su texto para que la IA lo tenga en cuenta.</div>
       ${d.docs.map((x, i) => `<div class="dg-doc"><div style="flex:1;min-width:0"><div class="dg-n">${esc(x.nombre)} <span class="tiny">${tamTxt(x.tam)}</span></div>
         <div class="tiny">${x.leyendo ? 'Leyendo el texto…' : x.texto ? 'Texto leído: ' + pl(palabras(x.texto), 'palabra', 'palabras') : 'No pude leer su texto' + (x.error ? ' (' + esc(x.error) + ')' : '') + ': igual queda guardado.'}</div>
         <input class="inp" data-dgdesc="${i}" value="${esc(x.desc || '')}" placeholder="¿Qué es? Ej.: Mis cien lenguajes 2026, informe de la fonoaudióloga" style="margin-top:6px" autocomplete="off"></div>
         <button type="button" class="link small" data-act="dgquitar" data-i="${i}">Quitar</button></div>`).join('')}
       <input type="file" id="dg-file" multiple accept=".pdf,.docx,.doc,.txt,.md" hidden>
       <button type="button" class="btn btn-ghost" style="margin-top:10px" data-act="dgadd">+ Añadir documento</button></div>
+    ${n ? diagRelleno(n, d) : '<p class="small muted" style="margin:0 0 16px">Elige de quién es para anotar lo que le gusta y cómo es.</p>'}
     <button class="btn btn-primary btn-big btn-block" data-act="dgguardar" ${leyendo ? 'disabled' : ''}>${leyendo ? 'Leyendo los documentos…' : 'Guardar' + (n ? ' en la ficha de ' + esc(n.nombre) : '')}</button>`;
   return h;
 }
