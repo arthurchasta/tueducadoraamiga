@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Atelier Reggio: lista de espera | Tu Educadora Amiga</title>
+  <meta name="description" content="Atelier Reggio, la app de Dani Meniconi para educadoras: registrar, documentar y llevar lo aprendido a tu sala. La está probando todo enero: déjame tu correo y te aviso cuando abra.">
+  <meta property="og:title" content="Atelier Reggio: lista de espera">
+  <meta property="og:description" content="La app para educadoras de Tu Educadora Amiga. La estoy probando todo enero: te aviso cuando abra.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://tueducadoraamiga.com/atelier">
+  <meta property="og:image" content="https://tueducadoraamiga.com/img/atelier_reggio_v2.jpg">
+  <meta name="theme-color" content="#FDF6F0">
+  <!-- LISTA DE ESPERA de la app Atelier Reggio (01/01/2027). La guía "Tu camino para
+       documentar" (Hotmart) apunta aquí en lugar de Skool. Cuando la app abra, esta
+       página pasa a ser la de venta o una redirección: la guía no se vuelve a subir. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400;1,600&family=Raleway:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/img/icon-32.png">
+  <link rel="apple-touch-icon" href="/img/icon-180.png">
+  <link rel="stylesheet" href="../css/styles.css">
+</head>
+<body>
+
+  <main class="page page--vuelta">
+
+    <header class="lockup">
+      <a href="../" style="display:flex;align-items:center;gap:11px;">
+        <img class="lockup-avatar" src="../img/foto_dani_bio.jpg" alt="Dani Meniconi">
+        <div class="lockup-txt">
+          <h1>Tu Educadora Amiga</h1>
+          <p class="tagline">Presencia y asombro</p>
+        </div>
+      </a>
+    </header>
+
+    <section class="lmh">
+      <span class="chip">Lista de espera</span>
+
+      <img class="lmh-cover" style="width:100%;max-width:420px;border-radius:12px" src="../img/atelier_reggio_v2.jpg" alt="Atelier Reggio de Tu Educadora Amiga: piedras, plumas, hojas y piñas sobre una mesa" fetchpriority="high">
+
+      <h2 class="hero-titulo">Atelier Reggio: no necesitas más cosas, solo transformar tu mirada</h2>
+
+      <p class="hero-bajada">
+        Estoy creando una app para educadoras. Sé que casi no te queda tiempo para ser
+        tan reflexiva como quisieras, y que aunque aprendes mucho, cuesta bajarlo a la sala.
+        El Atelier Reggio te ayuda a registrar, documentar y ordenar tu semana, para que te
+        quede tiempo para lo importante: acompañar a tus niños y niñas, escucharlos y ver su pensamiento.
+      </p>
+
+      <ul class="trae">
+        <li>Registrar lo que observas en pocos minutos, en el computador o el celular</li>
+        <li>Ideas para documentar a partir de tus propios registros</li>
+        <li>Tus tareas en un solo lugar</li>
+        <li>Mis masterclass y las plantillas de cada tema</li>
+      </ul>
+
+      <form class="lm-form" id="lmForm" novalidate>
+        <p class="lm-para-quien">La estoy probando todo enero. Déjame tu correo y te aviso apenas abra.</p>
+        <input class="lm-input" type="text" id="lmName" name="name" placeholder="Nombre" autocomplete="given-name">
+        <input class="lm-input" type="email" id="lmEmail" name="email" placeholder="Email" autocomplete="email" required>
+        <button type="submit" class="lm-submit" id="lmBtn">Avísame cuando abra</button>
+        <p class="lm-error" id="lmError" hidden>Escribe un email válido.</p>
+        <p class="lm-fine">
+          No pagas nada por anotarte. Solo te escribo para avisarte cuando abra.
+          <a href="/privacidad/">Así cuido tus datos</a>.
+        </p>
+      </form>
+
+      <div class="lm-success" id="lmSuccess" hidden>
+        <h4>¡Listo!</h4>
+        <p>Te aviso por correo apenas abra.</p>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <p>
+        <a href="https://instagram.com/tueducadoraamiga" target="_blank" rel="noopener">@tueducadoraamiga</a>
+        <span class="dot">·</span>
+        <a href="mailto:tueducadoraamiga@gmail.com">tueducadoraamiga@gmail.com</a>
+        <span class="dot">·</span>
+        <a href="/privacidad/">Privacidad</a>
+      </p>
+      <p class="footer-fine">Tu Educadora Amiga · Por Dani Meniconi</p>
+    </footer>
+
+  </main>
+
+  <script>
+    /* ---- Envío directo a MailerLite (mismo patrón que progettazione/) ----
+       Form "Lista de espera Atelier Reggio" -> solo el grupo del mismo nombre
+       (id 208469738165110432), sin carta semanal.
+       Form creado 01/01/2027 (duplicado del de Progettazione; reCAPTCHA y double opt-in apagados). */
+    (function () {
+      var FORM_ID = "208470478074938911";
+      var EP = "https://assets.mailerlite.com/jsonp/2268802/forms/" + FORM_ID + "/subscribe";
+      var form = document.getElementById('lmForm');
+      if (!form) return;
+      var btn = document.getElementById('lmBtn');
+      var err = document.getElementById('lmError');
+      var TXT_VALIDA = err.textContent;
+      var TXT_FALLO = 'No pudimos anotarte. Inténtalo de nuevo o escríbeme a tueducadoraamiga@gmail.com';
+
+      function post(action, name, email) {
+        var body = new URLSearchParams();
+        body.append('fields[name]', name);
+        body.append('fields[email]', email);
+        body.append('ml-submit', '1');
+        body.append('anticsrf', 'true');
+        return fetch(action, { method: 'POST', body: body })
+          .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
+          .then(function (d) { if (!d || d.success !== true) return Promise.reject(d); });
+      }
+
+      var enviando = false;
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (enviando) return;
+        var email = (document.getElementById('lmEmail').value || '').trim();
+        var name = (document.getElementById('lmName').value || '').trim();
+        if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+          err.textContent = TXT_VALIDA;
+          err.hidden = false;
+          return;
+        }
+        err.hidden = true;
+        enviando = true;
+        var textoBtn = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = 'Enviando…';
+        post(EP, name, email).then(function () {
+          form.hidden = true;
+          document.getElementById('lmSuccess').hidden = false;
+        }).catch(function () {
+          enviando = false;
+          btn.disabled = false;
+          btn.textContent = textoBtn;
+          err.textContent = TXT_FALLO;
+          err.hidden = false;
+        });
+      });
+    })();
+  </script>
+
+</body>
+</html>

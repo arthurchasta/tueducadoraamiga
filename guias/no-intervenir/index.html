@@ -3,159 +3,18 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>La infancia no necesita que resolvamos todo por ella — Guía gratuita | Tu Educadora Amiga</title>
-  <meta name="description" content="Guía gratuita de Dani Meniconi: qué escucha la infancia cuando resolvemos por ella, qué decir cuando no puedes esperar y seis preguntas para hacerte antes de intervenir. Para el aula.">
-  <meta property="og:title" content="La infancia no necesita que resolvamos todo por ella">
-  <meta property="og:description" content="No intervenir también es acompañar. Guía gratuita para mirar un poquito más antes de actuar.">
-  <meta property="og:type" content="website">
-  <meta property="og:url" content="https://tueducadoraamiga.com/guias/no-intervenir">
-  <meta property="og:image" content="https://tueducadoraamiga.com/img/cover_no_intervenir.jpg">
-  <meta name="theme-color" content="#FDF6F0">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400;1,600&family=Raleway:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <title>Tu Educadora Amiga</title>
+  <!-- 01/01/2027: la guía gratuita «No intervenir también es acompañar» se retiró (Dani:
+       nada gratis por inscribirse; se guarda para el Atelier Reggio). Lleva a la carta semanal. -->
+  <link rel="canonical" href="https://tueducadoraamiga.com/#carta">
+  <meta http-equiv="refresh" content="0; url=/#carta">
+  <meta name="robots" content="noindex">
+  <script>location.replace("/#carta");</script>
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="/img/icon-32.png">
   <link rel="apple-touch-icon" href="/img/icon-180.png">
-  <link rel="stylesheet" href="../../css/styles.css">
 </head>
 <body>
-
-  <main class="page page--vuelta">
-
-    <!-- CABECERA COMPACTA -->
-    <header class="lockup">
-      <a href="../../" style="display:flex;align-items:center;gap:11px;">
-        <img class="lockup-avatar" src="../../img/foto_dani_bio.jpg" alt="Dani Meniconi">
-        <div class="lockup-txt">
-          <h1>Tu Educadora Amiga</h1>
-          <p class="tagline">Presencia y asombro</p>
-        </div>
-      </a>
-    </header>
-
-    <!-- ============ EL LEAD MAGNET ============ -->
-    <section class="lmh">
-      <span class="chip">Guía gratuita</span>
-
-      <img class="lmh-cover" src="../../img/cover_no_intervenir.jpg" alt="La infancia no necesita que resolvamos todo por ella — guía de Tu Educadora Amiga" fetchpriority="high">
-
-      <h2 class="hero-titulo">La infancia no necesita que resolvamos todo por ella</h2>
-
-      <p class="hero-bajada">
-        Ayudamos antes de que nos pidan ayuda, con la mejor intención. Y esa demora
-        que queremos evitar suele ser justo el momento en que están pensando. Esta
-        guía es para mirar un poquito más antes de actuar en el aula.
-      </p>
-
-      <ul class="trae">
-        <li>Qué escucha la infancia cuando resolvemos por ella</li>
-        <li>El puzzle y los zapatos: dos escenas de todos los días</li>
-        <li>Qué decir cuando de verdad no puedes esperar</li>
-        <li>Seis preguntas para hacerte antes de intervenir</li>
-      </ul>
-
-      <!-- Form custom: POST directo a MailerLite, sin librería.
-           Solo AULA desde nov 2026: las cartas para familias (en casa) estan cerradas.
-           El grupo que dispara la guía cuelga del form de AULA. -->
-      <form class="lm-form" id="lmForm" novalidate>
-        <p class="lm-para-quien">Para educadoras y equipos que acompañan a la infancia en el aula.</p>
-        <input class="lm-input" type="text" id="lmName" name="name" placeholder="Nombre" autocomplete="given-name">
-        <input class="lm-input" type="email" id="lmEmail" name="email" placeholder="Email" autocomplete="email" required>
-        <button type="submit" class="lm-submit" id="lmBtn">Quiero la guía</button>
-        <p class="lm-error" id="lmError" hidden>Escribe un email válido.</p>
-        <p class="lm-fine">
-          Se descarga al instante. Al inscribirte te suscribes a mi carta
-          semanal; te puedes dar de baja cuando quieras.
-          <a href="/privacidad/">Así cuido tus datos</a>.
-        </p>
-      </form>
-
-      <div class="lm-success" id="lmSuccess" hidden>
-        <h4>¡Listo!</h4>
-        <p id="lmSuccessTxt">Aquí está tu guía. También te la mando al correo.</p>
-        <a class="lm-submit lm-descarga" href="/guias/no-intervenir/No-Intervenir-Tambien-Es-Acompanar-Tu-Educadora-Amiga.pdf" download>Descargar la guía</a>
-        <p class="lm-success-fine" id="lmSuccessFine">Y cada semana te llega mi carta.</p>
-      </div>
-    </section>
-
-    <!-- FOOTER -->
-    <footer class="footer">
-      <p>
-        <a href="https://instagram.com/tueducadoraamiga" target="_blank" rel="noopener">@tueducadoraamiga</a>
-        <span class="dot">·</span>
-        <a href="mailto:tueducadoraamiga@gmail.com">tueducadoraamiga@gmail.com</a>
-        <span class="dot">·</span>
-        <a href="/privacidad/">Privacidad</a>
-      </p>
-      <p class="footer-fine">Tu Educadora Amiga — Por Dani Meniconi</p>
-    </footer>
-
-  </main>
-
-  <script>
-    /* ---- Envío directo a MailerLite (soporta ambas casillas en un solo submit) ---- */
-    (function () {
-      var EP = {
-        aula: "https://assets.mailerlite.com/jsonp/2268802/forms/195354452339721842/subscribe"
-      };
-      var form = document.getElementById('lmForm');
-      if (!form) return;
-      var btn = document.getElementById('lmBtn');
-      var err = document.getElementById('lmError');
-      var TXT_VALIDA = err.textContent;
-      var TXT_FALLO = 'No pudimos inscribirte. Inténtalo de nuevo o escríbenos a tueducadoraamiga@gmail.com';
-
-      // El endpoint responde access-control-allow-origin:* -> se puede LEER la
-      // respuesta. Antes iba con sendBeacon + no-cors (disparar y olvidar): la
-      // página decía "¡Listo!" aunque MailerLite no hubiera recibido nada.
-      function post(action, name, email) {
-        var body = new URLSearchParams();
-        body.append('fields[name]', name);
-        body.append('fields[email]', email);
-        body.append('ml-submit', '1');
-        body.append('anticsrf', 'true');
-        return fetch(action, { method: 'POST', body: body })
-          .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
-          .then(function (d) { if (!d || d.success !== true) return Promise.reject(d); });
-      }
-
-      var enviando = false;
-      form.addEventListener('submit', function (e) {
-        e.preventDefault();
-        if (enviando) return;
-
-        var email = (document.getElementById('lmEmail').value || '').trim();
-        var name = (document.getElementById('lmName').value || '').trim();
-        var okEmail = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email);
-        if (!okEmail) {
-          err.textContent = TXT_VALIDA;
-          err.hidden = false;
-          return;
-        }
-        err.hidden = true;
-
-        enviando = true;
-        var textoBtn = btn.textContent;
-        btn.disabled = true;
-        btn.textContent = 'Enviando…';
-
-        post(EP.aula, name, email).then(function () {
-          // La guía se entrega AQUI, no por correo: el boton de descarga solo
-          // aparece despues de que MailerLite confirmo. Asi el correo ya quedo
-          // capturado y la entrega no depende de una automatizacion.
-          form.hidden = true;
-          document.getElementById('lmSuccess').hidden = false;
-        }).catch(function () {
-          enviando = false;
-          btn.disabled = false;
-          btn.textContent = textoBtn;
-          err.textContent = TXT_FALLO;
-          err.hidden = false;
-        });
-      });
-    })();
-  </script>
-
+  <p><a href="/#carta">Ir a mi carta semanal</a>.</p>
 </body>
 </html>
